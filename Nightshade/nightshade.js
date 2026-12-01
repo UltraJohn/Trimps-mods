@@ -504,12 +504,13 @@ input:focus, select:focus, textarea:focus, #searchSettings:focus {
 /* =====================================================================
    Battle panel, grid, formations
    ===================================================================== */
+/* No padding around the cells, so effects the game paints on the grid itself (like the green
+   gradient over Zones 60-80) stay inside the cells, as in the game's themes. */
 #grid, #mapGrid {
 	background: rgba(255, 255, 255, 0.05);
-	border-radius: var(--nt-radius-sm);
-	padding: 2px;
+	padding: 0;
 }
-.battleCell { border: 1px solid var(--nt-bg) !important; border-radius: 3px; }
+.battleCell { border: 1px solid var(--nt-bg) !important; }
 /* .battleCell.* so killed and current cells also win over the empowerment colours below, as in the
    game's own themes. The game's Living and Darkness map rules are more specific and still win. */
 .cellColorBeaten, .battleCell.cellColorBeaten     { background: #38a169 !important; color: #0b1f15 !important; }
@@ -572,7 +573,7 @@ input:focus, select:focus, textarea:focus, #searchSettings:focus {
 .spire ul li.spireCell.cellColorNotBeaten { background: #718096; }
 .spire ul li.spireCell.cellColorNotBeaten.Corruption { background: var(--nt-void); }
 .spireMetals, .spireMetalsMsg { color: var(--nt-warning); }
-#grid.liquid { border: 0; border-radius: var(--nt-radius-sm); overflow: hidden; color: #744210; }
+#grid.liquid { border: 0; overflow: hidden; color: #744210; }
 /* Same strength as the game's own .liquid rule, so Corrupted, Healthy, Magma and mutated cells keep
    their colours in a liquified Zone (the Spire too). The current cell blends in, as in the game. */
 .liquid ul li { background: #f6e05e; }
