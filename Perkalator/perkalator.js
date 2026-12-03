@@ -1,4 +1,4 @@
-// Trimps – Perkalator 2.0.0 (Steam mod, formerly Nice Perks)
+// Trimps – Perkalator 2.1.0 (Steam mod, formerly Nice Perks)
 //
 // Adds a perk preset list and an Optimize button next to Cancel and Respec in the Portal and
 // View Perks windows. Optimize works out the best perks for the chosen preset (Perky in
@@ -22,7 +22,10 @@
 //   variables and the trinket count (props.zone was never set, now the target zone). Four Surky
 //   details follow the Surky site (nsheetz.github.io/perks) again instead of SadAugust's copy:
 //   Pheromones are worth nothing at the breed cap (3, not 3.001), no Bait dump, Bait is valued for
-//   the Trappa preset before the run starts, and Potions of Finding default to 0.
+//   the Trappa preset before the run starts, and Potions of Finding default to 0. Fixes for
+//   Trimps 5.8-5.10 that neither copy has: the Glass Radon bonus stops at Z400, the Runed mutator
+//   raises the Runetrinket cap to 1,500 per Observation level, mutated enemies from Z201 scale
+//   1.01x attack and 1.02x health per zone, and Tauntimp Farming counts to the target zone.
 //
 // The game files are never changed. Two game functions are called (not wrapped): respecPerks and
 // importPerks. Both are compared with a fingerprint of the version this was made for; if a Trimps
@@ -36,7 +39,7 @@
 (function () {
 	'use strict';
 
-	const VERSION = '2.0.0';
+	const VERSION = '2.1.0';
 	const IGNORE_VERSION_CHECK = false;
 	const FINGERPRINTS = {
 		respecPerks: 'd7dac3ed',
@@ -631,7 +634,9 @@
 			mutationMult: u2Mutations.tree.Trimps.purchased ? 1.5 : 1,
 			expandingTauntimp: game.global.expandingTauntimp,
 			hubsEnabled: game.global.exterminateDone,
-			glassCap: 400,
+			glassCap: 400, // the game stops the Glass Radon bonus at Z400
+			// Runetrinket cap per Observation level: 1,000, or 1,500 with the Runed mutator
+			trinketsPerLevel: game.portal.Observation.trinketsPerLevel * (u2Mutations.tree.Runed && u2Mutations.tree.Runed.purchased ? 1.5 : 1),
 			potency: 0.0085,
 			carpNeeded: 0,
 			bestPerk: '',
@@ -779,6 +784,8 @@
 		const logEnemyAttackScaling = Math.log(Math.sqrt(3.27) * 1.15 * 1.32);
 		props.logEnemyScaling = logEnemyHealthScaling + logEnemyAttackScaling + Math.log(1 + 1 / props.targetZone);
 		if (props.targetZone >= 300) props.logEnemyScaling += 2 * Math.log(1.15);
+		// mutated enemies from Z201 also gain 1% attack and 2% health per zone
+		if (props.targetZone >= 201) props.logEnemyScaling += Math.log(1.01) + Math.log(1.02);
 
 		// equipment resource scaling for attack/health from weapon/armor levels
 		const wLevScaling = Math.pow((props.weaponLevels + 1) / props.weaponLevels, 1 / Math.log(1.2));
@@ -807,7 +814,7 @@
 		if (u2Mutations.tree.Randimp2 && u2Mutations.tree.Randimp2.purchased) randimpAmt++;
 		let expectedExotics = cells * (exoticChance / 100);
 		expectedExotics += (cells * 0.02) / (5 / randimpAmt);
-		if (u2Mutations.tree.Tauntimps && u2Mutations.tree.Tauntimps.purchased) expectedExotics += Math.floor(game.global.world / 10) * 2;
+		if (u2Mutations.tree.Tauntimps && u2Mutations.tree.Tauntimps.purchased) expectedExotics += Math.floor(props.targetZone / 10) * 2;
 		props.impsExpected = Math.floor(expectedExotics);
 		props.imperzone = exoticChance + 3.0 / (5 / randimpAmt);
 
@@ -912,8 +919,8 @@
 		const obsLevel = Math.max(1, 1 + perks.Observation.level);
 		let shinies = game.portal.Observation.trinkets + surkyShinyCollect(perks.Observation.level + 1, props);
 		if (game.portal.Observation.trinkets === 0) shinies += 10; // first Obs level gives 10 trinkets
-		shinies = Math.min(shinies, obsLevel * 1000);
-		const cappedBaseTrinkets = Math.min(game.portal.Observation.trinkets, obsLevel * 1000);
+		shinies = Math.min(shinies, obsLevel * props.trinketsPerLevel);
+		const cappedBaseTrinkets = Math.min(game.portal.Observation.trinkets, obsLevel * props.trinketsPerLevel);
 		const marginalShinePerRun = (100 + shinies * obsLevel) / (100 + cappedBaseTrinkets * obsLevel);
 		const marginalShinePerTrinket = 1 + obsLevel / (100 + shinies * obsLevel);
 		const res = [];
@@ -938,16 +945,16 @@
 	function surkyObservationGains(levels, props, perks) {
 		const obsLevel = 1 + perks.Observation.level;
 		let shinies = game.portal.Observation.trinkets + surkyShinyCollect(obsLevel, props);
-		shinies = Math.min(shinies, obsLevel * 1000);
+		shinies = Math.min(shinies, obsLevel * props.trinketsPerLevel);
 		let shiniesNext = game.portal.Observation.trinkets + surkyShinyCollect(obsLevel + levels, props);
 		if (game.portal.Observation.trinkets === 0) shiniesNext += 10;
-		shiniesNext = Math.min(shiniesNext, (obsLevel + levels) * 1000);
+		shiniesNext = Math.min(shiniesNext, (obsLevel + levels) * props.trinketsPerLevel);
 		const directGain = (100 + shiniesNext * (obsLevel + levels)) / (100 + shinies * obsLevel);
 		let maxDirectGain = Infinity;
-		if (shinies >= obsLevel * 1000) maxDirectGain = (100 + (obsLevel + levels) * (obsLevel + levels) * 1000) / (100 + obsLevel * shinies);
+		if (shinies >= obsLevel * props.trinketsPerLevel) maxDirectGain = (100 + (obsLevel + levels) * (obsLevel + levels) * props.trinketsPerLevel) / (100 + obsLevel * shinies);
 		let moreTrinkets;
-		if (game.portal.Observation.trinkets >= (obsLevel + levels) * 1000) moreTrinkets = 0;
-		else if (game.portal.Observation.trinkets >= obsLevel * 1000) moreTrinkets = Math.max(0, shiniesNext - game.portal.Observation.trinkets);
+		if (game.portal.Observation.trinkets >= (obsLevel + levels) * props.trinketsPerLevel) moreTrinkets = 0;
+		else if (game.portal.Observation.trinkets >= obsLevel * props.trinketsPerLevel) moreTrinkets = Math.max(0, shiniesNext - game.portal.Observation.trinkets);
 		else moreTrinkets = shiniesNext - shinies;
 		return [directGain, moreTrinkets, maxDirectGain];
 	}
@@ -1029,14 +1036,14 @@
 		Va *= Math.pow(1.25, pushZones * (1 - Math.min(1, coordAdjust)));
 		Vh *= Math.pow(1.25, pushZones * (1 - Math.min(1, coordAdjust)));
 
-		if (props.clearWeight >= 0 && props.glassRadon) Vrad *= Math.pow(1.1, Math.min(pushZones, props.glassCap));
+		if (props.clearWeight >= 0 && props.glassRadon) Vrad *= Math.pow(1.1, Math.min(pushZones, Math.max(0, props.glassCap - props.vmZone)));
 
 		if (props.scruffyLevel >= 3) {
 			Vrad *= Math.pow(1.03, pushZones);
 			Vrad *= 1 + (0.6 * pushZones) / (props.glassCap + props.targetZone);
 		}
 		let moreTrinkets = pushZones * trinketRate;
-		const trinketMax = 1000 * obsLevel;
+		const trinketMax = props.trinketsPerLevel * obsLevel;
 		if (moreTrinkets + trinkets > trinketMax) moreTrinkets = trinketMax - trinkets;
 		if (moreTrinkets < 0) throw 'Unexpectedly tried to value more trinkets than our trinket max!: ' + trinkets;
 		const trinketGain = 1 + (moreTrinkets * obsLevel) / (100 + trinkets * obsLevel);
