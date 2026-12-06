@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.0.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.1.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -30,6 +30,11 @@
 //    per Trimp gets the same highlight as the game's Highlight Equipment. Compared by gems per Trimp
 //    once gem housing is unlocked, by food per Trimp before that. It can be set to hide while
 //    AutoStructure is on.
+//  * Heirloom drops list (Settings > Mods, Compact by default): the game's "You Found an Heirloom!"
+//    popup shows only the newest drop. When more drop while it's open (Void Maps in a row), the
+//    earlier ones are listed under it, newest first; hover one for its full tooltip. Follows the
+//    game's Heirloom popup setting (Pop Highest Heirloom lists only top-tier drops) and clears when
+//    the popup closes. Compact puts the mods on one line, Detailed on their own line, Off hides it.
 //  * Right-click to remove (Settings > Mods, on by default): right-click a job to fire workers, or a
 //    perk in the portal or View Perks to remove levels, without switching to Fire or Remove. Uses
 //    your buy amount (so Shift for Max and Alt for Custom work too) and the game's own Fire and
@@ -41,10 +46,10 @@
 //
 // Works with any theme (matches Nightshade when it's on).
 //
-// The game files are never changed. At runtime four game functions are wrapped (the wrapper
+// The game files are never changed. At runtime six game functions are wrapped (the wrapper
 // calls the game's original, then adds one step): drawGrid (put the grid icons back after each
 // redraw), mapsSwitch (hide the strip while the map chooser is open), updateButtonColor (mark
-// prestige upgrades and the best housing after the game colours them) and tooltip (the extra prestige line). Before wrapping, each
+// prestige upgrades and the best housing after the game colours them) tooltip (the extra prestige line), displaySelectedHeirloom and closeHeirPopup (the heirloom drops list). Before wrapping, each
 // is compared with a fingerprint of the version this mod was made for. If a Trimps update
 // changed one, that part stays off and a warning names the function and its new fingerprint;
 // set IGNORE_VERSION_CHECK = true below to wrap it anyway. (Without the mapsSwitch wrapper the
@@ -70,6 +75,8 @@
 		mapsSwitch: 'd1e6c1bd',
 		updateButtonColor: '76eac7c6',
 		tooltip: '6a625f44',
+		displaySelectedHeirloom: '32cf1692',
+		closeHeirPopup: '627615da',
 	};
 
 	/* ------------------------------------------------------------------ Styles */
@@ -175,9 +182,35 @@
 .nfHeir.heirloomRare9 { color: #9d86ff; }
 .nfHeir.heirloomRare11 { color: #4fb3f0; }
 
+/* Heirloom drops list: inside the game's "You Found an Heirloom!" popup, under the big heirloom. */
+#nfHeirDrops { border-top: 0.15vw solid #444; font-size: 1.05vw; text-align: left; }
+.nfDropsHead { padding: 0.2vw 0.7vw; background: #262626; color: #bbb; font-size: 0.95vw; }
+.nfDropsList { max-height: 13vw; overflow-y: auto; }
+.nfDrop { display: flex; align-items: center; gap: 0.7vw; padding: 0.3vw 0.7vw; border-top: 1px solid #222; }
+.nfDrop:first-child { border-top: 0; }
+.nfDrop:hover { background: #1d1d1d; }
+.nfDrop.nfGone { opacity: 0.45; }
+.nfDropIcon { flex: 0 0 1.6vw; text-align: center; font-size: 1.3vw; }
+.nfDropBody { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 0.7vw; }
+.nfDropName { flex: 0 0 auto; font-weight: bold; }
+.nfDropMods { flex: 1 1 auto; min-width: 0; color: #999; font-size: 0.85vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.nfHeirDropsDetailed .nfDrop { align-items: flex-start; }
+body.nfHeirDropsDetailed .nfDropBody { display: block; }
+body.nfHeirDropsDetailed .nfDropMods { display: block; white-space: normal; margin-top: 0.15vw; }
+/* The dark rarity colours, brightened for small text (as in the heirloom strip). Glow effects off. */
+.nfDrop [class*="heirloomRare"] { text-shadow: none; animation: none; }
+.nfDrop .heirloomRare1 { color: #5fcf5f; }
+.nfDrop .heirloomRare2 { color: #8c8cff; }
+.nfDrop .heirloomRare3 { color: #d77ad7; }
+.nfDrop .heirloomRare5 { color: #ff7a7a; }
+.nfDrop .heirloomRare7 { color: #ff7043; }
+.nfDrop .heirloomRare8 { color: #4cc94c; }
+.nfDrop .heirloomRare9 { color: #9d86ff; }
+.nfDrop .heirloomRare11 { color: #4fb3f0; }
+
 /* Mods tab on/off settings */
 body.nfNoImpIcons .nfCellIcon, body.nfNoPanel #nfPanel,
-body.nfNoNature #nfNature, body.nfNoHeirSwap #nfHeirlooms, body.nfNoStory #nfStoryBtn,
+body.nfNoNature #nfNature, body.nfNoHeirSwap #nfHeirlooms, body.nfNoStory #nfStoryBtn, body.nfNoHeirDrops #nfHeirDrops,
 body.nfNoNature.nfNoHeirSwap.nfNoStory #nfStrip { display: none !important; }
 
 /* Prestige warnings. --nt-shadow-sm only exists in Nightshade; elsewhere the fallback is no shadow. */
@@ -348,6 +381,16 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			onToggle: function () { applyBodyClasses(); },
 		},
 		{
+			key: 'nfHeirDrops',
+			titles: ['Heirloom Drops: Off', 'Heirloom Drops: Compact', 'Heirloom Drops: Detailed'],
+			fallback: 1,
+			description: 'When several Heirlooms drop while the Heirloom popup is open (Void Maps in a row), '
+				+ 'the earlier ones are listed under the big one, newest first; hover one to see it in full (Toolbelt mod). '
+				+ 'Compact: name and mods on one line. Detailed: mods on their own line. '
+				+ 'Follows the Heirloom popup setting, so with Pop Highest Heirloom only the top tier drops are listed.',
+			onToggle: function () { applyBodyClasses(); fitPopup(); },
+		},
+		{
 			key: 'nfStory',
 			titles: ['Story Button: Off', 'Story Button: On'],
 			fallback: 1,
@@ -427,6 +470,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		setBodyClass('nfNoNature', optionValue('nfNature') !== 1);
 		setBodyClass('nfNoHeirSwap', optionValue('nfHeirSwap') !== 1);
 		setBodyClass('nfNoStory', optionValue('nfStory') !== 1);
+		setBodyClass('nfNoHeirDrops', optionValue('nfHeirDrops') === 0);
+		setBodyClass('nfHeirDropsDetailed', optionValue('nfHeirDrops') === 2);
 		applyThemeClasses();
 	}
 
@@ -663,6 +708,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		mapsSwitch: 'the strip hides up to a second late in the map screen',
 		updateButtonColor: 'prestige warnings and the housing highlight are off',
 		tooltip: 'the prestige line in upgrade tooltips is off',
+		displaySelectedHeirloom: 'the heirloom drops list is off',
+		closeHeirPopup: 'the heirloom drops list clears up to a second after the popup closes',
 	};
 	function wrap(name, after) {
 		const original = window[name];
@@ -941,6 +988,116 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			});
 			box.appendChild(group);
 		});
+	}
+
+	/* ------------------------------------------------------------------ Heirloom drops list */
+	// The game's "You Found an Heirloom!" popup shows only the newest drop. Every heirloom it has shown
+	// since it was last closed is kept here, and the earlier ones are listed inside the popup under the
+	// big one. The game decides which drops get the popup (its Heirloom popup setting, such as Pop
+	// Highest Heirloom), so the list follows that setting by itself.
+	let dropShown = null; // the heirloom in the big popup
+	const dropEarlier = []; // earlier ones, oldest first
+
+	function popupOpen() {
+		const pop = document.getElementById('heirloomsPopup');
+		return !!pop && pop.style.display !== 'none';
+	}
+
+	function clearDrops() {
+		dropShown = null;
+		dropEarlier.length = 0;
+		const box = document.getElementById('nfHeirDrops');
+		if (box) box.remove();
+		fitPopup();
+	}
+
+	// The popup sits at 40% from the top; with the list under it, move it up just enough to stay on
+	// screen, and back when the list goes.
+	function fitPopup() {
+		const pop = document.getElementById('heirloomsPopup');
+		if (!pop) return;
+		pop.style.top = '';
+		if (!document.getElementById('nfHeirDrops') || !popupOpen()) return;
+		const r = pop.getBoundingClientRect();
+		const over = r.bottom - (window.innerHeight - 8);
+		if (over > 0) pop.style.top = Math.max(8, pop.offsetTop - over) + 'px';
+	}
+
+	// Where an heirloom is now, as [location, index] for the game's Heirloom tooltip; null once it's
+	// been recycled.
+	function findHeirloom(h) {
+		const lists = ['heirloomsExtra', 'heirloomsCarried'];
+		for (let i = 0; i < lists.length; i++) {
+			const at = (game.global[lists[i]] || []).indexOf(h);
+			if (at > -1) return [lists[i], at];
+		}
+		const slots = ['ShieldEquipped', 'StaffEquipped', 'CoreEquipped'];
+		for (let i = 0; i < slots.length; i++) if (game.global[slots[i]] === h) return [slots[i], -1];
+		return null;
+	}
+
+	function dropModsText(h) {
+		return h.mods.filter(function (m) { return m[0] !== 'empty' && game.heirlooms[h.type][m[0]]; }).map(function (m) {
+			return prettify(scaleHeirloomModUniverse(h.type, m[0], m[1])) + '% ' + game.heirlooms[h.type][m[0]].name;
+		}).join(' · ');
+	}
+
+	function renderDrops() {
+		let box = document.getElementById('nfHeirDrops');
+		if (!dropEarlier.length || !popupOpen()) { if (box) box.remove(); fitPopup(); return; }
+		if (!box) {
+			box = el('div');
+			box.id = 'nfHeirDrops';
+			document.getElementById('heirloomsPopup').appendChild(box);
+		}
+		box.innerHTML = '';
+		box.appendChild(el('div', 'nfDropsHead', 'Also found (' + dropEarlier.length + ')'));
+		const list = el('div', 'nfDropsList');
+		dropEarlier.slice().reverse().forEach(function (h) {
+			const row = el('div', 'nfDrop');
+			const rare = 'heirloomRare' + h.rarity;
+			const icon = el('span', 'nfDropIcon ' + rare);
+			icon.appendChild(el('span', getHeirloomIcon(h)));
+			const body = el('span', 'nfDropBody');
+			body.appendChild(el('span', 'nfDropName ' + rare, h.name));
+			body.appendChild(el('span', 'nfDropMods', dropModsText(h)));
+			row.appendChild(icon);
+			row.appendChild(body);
+			row.addEventListener('mouseover', function (e) {
+				const at = findHeirloom(h);
+				row.classList.toggle('nfGone', !at);
+				if (!at) return;
+				tooltip('Heirloom', null, e, null, at[1], at[0]);
+				// The game's tooltip sits below the popup (z-index 7 against 10); lift it while here.
+				document.getElementById('tooltipDiv').style.zIndex = '11';
+			});
+			row.addEventListener('mouseout', function () {
+				tooltip('hide');
+				document.getElementById('tooltipDiv').style.zIndex = '';
+			});
+			list.appendChild(row);
+		});
+		box.appendChild(list);
+		fitPopup();
+	}
+
+	function watchHeirloomDrops() {
+		if (!wrap('displaySelectedHeirloom', function (result, args) {
+			if (!args[5] || !popupOpen()) return; // args[5]: fromPopup
+			const h = getSelectedHeirloom(args[3], args[4]);
+			if (!h || h === dropShown) return;
+			if (dropShown) dropEarlier.push(dropShown);
+			dropShown = h;
+			renderDrops();
+		})) return;
+		wrap('closeHeirPopup', function () { clearDrops(); });
+	}
+
+	// From the once-a-second update: a backup for the closeHeirPopup wrapper, and keeps the popup on
+	// screen when the window is resized.
+	function checkDropsClosed() {
+		if (dropShown && !popupOpen()) clearDrops();
+		else if (document.getElementById('nfHeirDrops')) fitPopup();
 	}
 
 	// --- Story
@@ -1289,6 +1446,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		watchGrids();
 		buildPanel();
 		buildStrip();
+		watchHeirloomDrops();
 		// Every switch between world, map chooser and map goes through mapsSwitch.
 		wrap('mapsSwitch', function () { updateStripVisibility(); });
 		// Prestige warnings: after the game colours an upgrade button, and in its tooltip.
@@ -1312,7 +1470,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		// Panel and strip values change in many places in the game, so refresh them once a
 		// second. Visibility too, for a save loaded straight into the map chooser.
 		setInterval(function () {
-			try { updatePanel(); updateStrip(); updateStripVisibility(); applyBodyClasses(); } catch (e) { console.error('[Toolbelt]', e); }
+			try { updatePanel(); updateStrip(); updateStripVisibility(); applyBodyClasses(); checkDropsClosed(); } catch (e) { console.error('[Toolbelt]', e); }
 		}, 1000);
 		updatePanel();
 		updateStrip();
