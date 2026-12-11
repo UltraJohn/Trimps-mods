@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.1.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.1.1 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -182,20 +182,22 @@
 .nfHeir.heirloomRare9 { color: #9d86ff; }
 .nfHeir.heirloomRare11 { color: #4fb3f0; }
 
-/* Heirloom drops list: inside the game's "You Found an Heirloom!" popup, under the big heirloom. */
+/* Heirloom drops list: inside the game's "You Found an Heirloom!" popup, under the big heirloom.
+   Spacing uses margins, not flex gap: the Steam app runs Chromium 69, which has no gap for flexbox. */
 #nfHeirDrops { border-top: 0.15vw solid #444; font-size: 1.05vw; text-align: left; }
 .nfDropsHead { padding: 0.2vw 0.7vw; background: #262626; color: #bbb; font-size: 0.95vw; }
 .nfDropsList { max-height: 13vw; overflow-y: auto; }
-.nfDrop { display: flex; align-items: center; gap: 0.7vw; padding: 0.3vw 0.7vw; border-top: 1px solid #222; }
+.nfDrop { display: flex; align-items: center; padding: 0.3vw 0.7vw; border-top: 1px solid #222; }
 .nfDrop:first-child { border-top: 0; }
 .nfDrop:hover { background: #1d1d1d; }
 .nfDrop.nfGone { opacity: 0.45; }
-.nfDropIcon { flex: 0 0 1.6vw; text-align: center; font-size: 1.3vw; }
-.nfDropBody { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 0.7vw; }
-.nfDropName { flex: 0 0 auto; font-weight: bold; }
+.nfDropIcon { flex: 0 0 1.6vw; margin-right: 0.7vw; text-align: center; font-size: 1.3vw; }
+.nfDropBody { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; }
+.nfDropName { flex: 0 0 auto; margin-right: 0.7vw; font-weight: bold; }
 .nfDropMods { flex: 1 1 auto; min-width: 0; color: #999; font-size: 0.85vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.nfHeirDropsDetailed .nfDrop { align-items: flex-start; }
 body.nfHeirDropsDetailed .nfDropBody { display: block; }
+body.nfHeirDropsDetailed .nfDropName { margin-right: 0; }
 body.nfHeirDropsDetailed .nfDropMods { display: block; white-space: normal; margin-top: 0.15vw; }
 /* The dark rarity colours, brightened for small text (as in the heirloom strip). Glow effects off. */
 .nfDrop [class*="heirloomRare"] { text-shadow: none; animation: none; }
