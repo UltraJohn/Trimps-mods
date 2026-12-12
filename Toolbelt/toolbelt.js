@@ -1,10 +1,14 @@
-// Trimps – Toolbelt 2.1.1 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.2.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
 //    bone drops (Skeletimps) are in the current Zone or map. Hover a cell to see its enemy.
 //  * A small panel under the battle buttons with your exotic imp bonuses, Blacksmithery zone,
 //    Radortle (Universe 2) and Void Maps. Each row is the grid icon + value; hover it for details.
+//    Left click a Magnimp, Venimp or Whipimp row to switch it between the bonus, the kill count and
+//    both (Shift + click switches all three); the tooltip shows what the row hides. A green +N after
+//    an imp row is how many of that imp are still ahead in the current Zone, and the value glows
+//    when you kill one.
 //  * A strip under the grid with:
 //      - the coming Nature empowerments (Universe 1 from Z236), with "More" for the next 100 Zones
 //      - your carried Shields and Staffs: click one to equip it, hover for its mods
@@ -114,6 +118,16 @@
 .nfValue { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nfRow .nfIcon.nfLasting { color: #68d391; }
 .nfRow .nfIcon.nfOther   { color: var(--nt-accent, #8d9bff); }
+.nfRow.nfSwap { cursor: pointer; }
+.nfRow.nfSwap:hover { background: rgba(255, 255, 255, 0.06); }
+.nfImpLeft { flex: none; color: #68d391; font-size: 0.85em; }
+.nfImpLeft:empty { display: none; }
+/* Kill glow: starts green and fades back to the normal text (no end keyframe, so it returns to
+   whatever color the theme gives the panel). Flip: a short slide-in when a click swaps the row. */
+@keyframes nfPulse { 0%, 25% { color: #68d391; text-shadow: 0 0 4px #68d391, 0 0 8px rgba(104, 211, 145, 0.7); } }
+.nfValue.nfPulse { animation: nfPulse 1.5s ease-out; }
+@keyframes nfFlip { 0% { opacity: 0.2; transform: translateY(3px); } }
+.nfValue.nfFlip { display: inline-block; animation: nfFlip 0.18s ease-out; }
 
 /* Strip under the grid. No flex gap anywhere: the Steam build runs Chromium 69 (NW.js 0.33), which only
    supports gap in grid layouts, so flex spacing uses margins. */
@@ -364,9 +378,31 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			key: 'nfPanel',
 			titles: ['Bonus Panel: Off', 'Bonus Panel: On'],
 			fallback: 1,
-			description: 'The panel under the battle buttons with your exotic imp bonuses, Blacksmithery Zone, Radortle and Void Maps (Toolbelt mod).',
+			description: 'The panel under the battle buttons with your exotic imp bonuses, Blacksmithery Zone, Radortle and Void Maps (Toolbelt mod). '
+				+ 'Left click a Magnimp, Venimp or Whipimp row to switch between the bonus, the kill count and both. '
+				+ 'A green +N after a row is how many of that imp are still ahead in the current Zone.',
 			onToggle: function () { applyBodyClasses(); },
 		},
+		{
+			key: 'nfImpClick',
+			// Defaults sit on value 1 so their buttons are green (the game colors 0 red, 1 green, 2 yellow).
+			titles: ['Imp Click: All Rows', 'Imp Click: One Row'],
+			fallback: 1,
+			description: 'What a left click on an imp row of the bonus panel switches (Toolbelt mod). '
+				+ 'One Row: only the row you click. All Rows: the Magnimp, Venimp and Whipimp rows together. '
+				+ 'Shift and click always switches all of them.',
+			onToggle: function () {},
+		},
+		{
+			key: 'nfImpCount',
+			titles: ['Imp Count: 134', 'Imp Count: x134', 'Imp Count: 134 Kills'],
+			fallback: 1,
+			description: 'How the bonus panel writes an imp kill count when you switch a row to it (Toolbelt mod).',
+			onToggle: function () { updatePanel(); },
+		},
+		{ key: 'nfImpModeMagnimp', hidden: true, titles: ['bonus', 'count', 'both'], fallback: 0 },
+		{ key: 'nfImpModeVenimp', hidden: true, titles: ['bonus', 'count', 'both'], fallback: 0 },
+		{ key: 'nfImpModeWhipimp', hidden: true, titles: ['bonus', 'count', 'both'], fallback: 0 },
 		{
 			key: 'nfNature',
 			titles: ['Nature Forecast: Off', 'Nature Forecast: On'],
@@ -775,22 +811,67 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	}
 
 	// Each row: when to show it, what to show, and the hover text.
+	// Imp rows: a left click cycles a row through bonus, kill count and both (nfImpClick decides whether
+	// a click swaps one row or all of them; Shift + click always swaps all). The tooltip shows what the
+	// row hides. The modes are kept in the save through hidden settings, one per imp.
+	const IMP_NAMES = ['Magnimp', 'Venimp', 'Whipimp'];
+	const IMP_MODES = ['bonus', 'count', 'both'];
+	const impModeFallback = {}; // without the mod loader the modes last until a restart
+	function impModeKey(name) { return 'nfImpMode' + name; }
+	function impMode(name) {
+		const item = game.options.menu[impModeKey(name)];
+		const v = item ? item.enabled : impModeFallback[name];
+		return v >= 0 && v < IMP_MODES.length ? v : 0;
+	}
+	function setImpMode(name, v) {
+		if (window.TrimpsModLoader && game.options.menu[impModeKey(name)]) TrimpsModLoader.setValue(impModeKey(name), v);
+		else impModeFallback[name] = v;
+	}
+	function impKills(name) { return game.unlocks.impCount[name] || 0; }
+	function impCountText(name) {
+		const n = impKills(name), c = prettify(n), f = optionValue('nfImpCount');
+		if (f === 0) return c;
+		if (f === 2) return c + (n === 1 ? ' kill' : ' kills');
+		return 'x' + c;
+	}
+	function impValue(name) {
+		const mode = impMode(name);
+		if (mode === 1) return impCountText(name);
+		if (mode === 2) return impCountText(name) + ' (' + pct(impBonus(name)) + ')';
+		return pct(impBonus(name));
+	}
+	// Imps of this kind still ahead on the Zone grid (exotic imps only spawn in the world, not in maps).
+	function impsLeftOnGrid(name) {
+		const cells = game.global.gridArray;
+		if (!cells || !cells.length) return 0;
+		let left = 0;
+		for (let i = Math.max(0, game.global.lastClearedCell + 1); i < cells.length; i++) {
+			if (cells[i] && cells[i].name === name) left++;
+		}
+		return left;
+	}
+	function impRow(name, icon, what, bonusWord) {
+		return {
+			id: name, icon: icon, kind: 'nfLasting', label: name, imp: true,
+			value: function () { return impValue(name); },
+			grid: function () { const left = impsLeftOnGrid(name); return left ? '+' + left : ''; },
+			tip: function () {
+				const mode = impMode(name);
+				const kills = name + 's killed: ' + prettify(impKills(name));
+				const bonus = bonusWord + ' bonus: ' + pct(impBonus(name));
+				let text = 'Each ' + name + ' you\'ve killed this run gives +0.3% ' + what() + '.<br>'
+					+ (mode === 0 ? kills : mode === 1 ? bonus : kills + '<br>' + bonus);
+				const left = impsLeftOnGrid(name);
+				if (left) text += '<br>Left in this Zone: ' + left;
+				return text;
+			},
+		};
+	}
+
 	const ROWS = [
-		{
-			id: 'Magnimp', icon: 'glyphicon glyphicon-magnet', kind: 'nfLasting', label: 'Magnimp',
-			value: function () { return pct(impBonus('Magnimp')); },
-			tip: function () { return 'Each Magnimp you\'ve killed this run gives +0.3% loot from maps and Zones (compounding, not ' + heliumOrRadon() + ').<br>Magnimps killed: ' + prettify(game.unlocks.impCount.Magnimp); },
-		},
-		{
-			id: 'Venimp', icon: 'glyphicon glyphicon-baby-formula', kind: 'nfLasting', label: 'Venimp',
-			value: function () { return pct(impBonus('Venimp')); },
-			tip: function () { return 'Each Venimp you\'ve killed this run gives +0.3% Trimp breed speed (compounding).<br>Venimps killed: ' + prettify(game.unlocks.impCount.Venimp); },
-		},
-		{
-			id: 'Whipimp', icon: 'icomoon icon-area-graph', kind: 'nfLasting', label: 'Whipimp',
-			value: function () { return pct(impBonus('Whipimp')); },
-			tip: function () { return 'Each Whipimp you\'ve killed this run gives +0.3% Trimp resource production (compounding).<br>Whipimps killed: ' + prettify(game.unlocks.impCount.Whipimp); },
-		},
+		impRow('Magnimp', 'glyphicon glyphicon-magnet', function () { return 'loot from maps and Zones (compounding, not ' + heliumOrRadon() + ')'; }, 'Loot'),
+		impRow('Venimp', 'glyphicon glyphicon-baby-formula', function () { return 'Trimp breed speed (compounding)'; }, 'Breed speed'),
+		impRow('Whipimp', 'icomoon icon-area-graph', function () { return 'Trimp resource production (compounding)'; }, 'Production'),
 		{
 			id: 'Smithy', icon: 'icomoon icon-hammer', kind: 'nfOther', label: 'Prestige drops',
 			show: function () { return !!smithTalent(); },
@@ -830,27 +911,58 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			el.className = 'nfRow';
 			el.id = 'nfRow' + row.id;
 			el.innerHTML = '<span class="nfIcon ' + row.kind + ' ' + row.icon + '" aria-hidden="true"></span>' +
-				'<span class="nfValue"></span>';
+				'<span class="nfValue"></span>' + (row.imp ? '<span class="nfImpLeft"></span>' : '');
 			el.addEventListener('mouseover', function (e) { try { showTip(e, row.label, row.tip()); } catch (err) { /* game not ready */ } });
 			el.addEventListener('mouseout', function () { tooltip('hide'); });
+			if (row.imp) {
+				el.classList.add('nfSwap');
+				el.addEventListener('click', function (e) {
+					if (e.button !== 0) return;
+					const next = (impMode(row.id) + 1) % IMP_MODES.length;
+					const all = e.shiftKey || optionValue('nfImpClick') === 0;
+					const names = all ? IMP_NAMES : [row.id];
+					names.forEach(function (name) { setImpMode(name, next); });
+					updatePanel(names);
+					try { showTip(e, row.label, row.tip()); } catch (err) { /* game not ready */ }
+				});
+			}
 			panel.appendChild(el);
 		});
 		column.appendChild(panel);
 		updatePanel();
 	}
 
-	function updatePanel() {
+	// Restarts a CSS animation on an element (the class has to come off for a frame).
+	function replayAnimation(node, cls) {
+		node.classList.remove('nfFlip', 'nfPulse');
+		void node.offsetWidth;
+		node.classList.add(cls);
+	}
+
+	const lastImpKills = {};
+	// flipped: imp names whose mode was just swapped by a click (they get the flip animation).
+	function updatePanel(flipped) {
 		if (!document.getElementById('nfPanel')) return;
 		ROWS.forEach(function (row) {
 			const el = document.getElementById('nfRow' + row.id);
-			let shown = true, value = '';
+			let shown = true, value = '', grid = '';
 			try {
 				shown = row.show ? row.show() : true;
 				if (shown) value = row.value();
+				if (shown && row.grid) grid = row.grid();
 			} catch (e) { shown = false; }
 			if (el.hidden !== !shown) el.hidden = !shown;
-			const v = el.lastChild;
-			if (shown && v.textContent !== value) v.textContent = value;
+			if (!shown) return;
+			const v = el.querySelector('.nfValue');
+			if (v.textContent !== value) v.textContent = value;
+			if (!row.imp) return;
+			const left = el.querySelector('.nfImpLeft');
+			if (left.textContent !== grid) left.textContent = grid;
+			// Glow when the kill count goes up (not on the first update or after a Portal).
+			const kills = impKills(row.id), before = lastImpKills[row.id];
+			lastImpKills[row.id] = kills;
+			if (flipped && flipped.indexOf(row.id) !== -1) replayAnimation(v, 'nfFlip');
+			else if (before !== undefined && kills > before) replayAnimation(v, 'nfPulse');
 		});
 	}
 
