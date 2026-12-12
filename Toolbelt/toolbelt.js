@@ -5,12 +5,14 @@
 //    bone drops (Skeletimps) are in the current Zone or map. Hover a cell to see its enemy.
 //  * A small panel under the battle buttons with your exotic imp bonuses, Blacksmithery zone,
 //    Radortle (Universe 2), Void Map drops and Void Maps. Each row is the grid icon + value; hover it for details.
-//    The Void Map drop row (formerly the VoidsInfo mod, Settings > Mods, on by default) shows the cells
-//    cleared since your last Void Map over the average cells between drops with your setup; its tooltip
-//    has the cooldown, the chance on the next cell, the cells to expect and what a better shield or
-//    Golden Void would change. It copies the game's drop formula from checkVoidMap, so it turns off
-//    with a warning if a Trimps update changes that function. The idea comes from the VoidsInfo
-//    browser add-on (Void Map Clarifier) by stellar-demesne; none of its code is used.
+//    The Void Map drop row (Settings > Mods, on by default) shows the cells cleared since your last
+//    Void Map over the average cells between drops with your setup; its tooltip has the cooldown, the
+//    chance on the next cell, the cells to expect and what a better shield or Golden Void would change.
+//    It is the same as the standalone VoidsInfo mod (a box in the Science panel), for those who use
+//    Toolbelt; with both installed, turn one of them off in Settings > Mods. It copies the game's drop
+//    formula from checkVoidMap, so it turns off with a warning if a Trimps update changes that function.
+//    The idea comes from the VoidsInfo browser add-on (Void Map Clarifier) by stellar-demesne; none of
+//    its code is used.
 //    Left click a Magnimp, Venimp or Whipimp row to switch it between the bonus, the kill count and
 //    both (Shift + click switches all three); the tooltip shows what the row hides. A green +N after
 //    an imp row is how many of that imp are still ahead in the current Zone, and the value glows
@@ -888,7 +890,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		return Fluffy.isRewardActive('radortle2') ? game.global.highestRadonLevelCleared + 1 : game.global.lastRadonPortal;
 	}
 
-	// --- Void Map drops (formerly the VoidsInfo mod)
+	// --- Void Map drops (the same sums as the standalone VoidsInfo mod, voids-info.js)
 	// How the game drops Void Maps (checkVoidMap): after your first portal, every cell you clear counts
 	// up a cell counter. Nothing can drop until it passes a cooldown of 1000 cells (+13 per Zone of your
 	// recent best above Z80, counted up to Z200), lowered by the shield's Void Map Drop Chance and by

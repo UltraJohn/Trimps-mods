@@ -18,7 +18,7 @@ Status: not started (2026-11-25). Notes from talking it through, for when the mo
 
 - **A tag per mod version**, prefixed with the mod's name, matching the version in the header:
   `mod-loader-v1.3.0`, `nightshade-v3.0.0`, `toolbelt-v2.0.0`, `perkalator-v2.0.0`, `bone-ledger-v4.0.0`, and the
-  same for Graphs Only, MazIO, RunetrinketInfo and SeedsInfo (VoidsInfo is now part of Toolbelt). Use annotated tags
+  same for Graphs Only, MazIO, VoidsInfo, RunetrinketInfo and SeedsInfo. Use annotated tags
   (`git tag -a toolbelt-v2.0.0 -m "Toolbelt 2.0.0"`) and push them on their own (`git push origin toolbelt-v2.0.0`).
 - **A release on that tag with the mod's file attached**, for example:
   `gh release create toolbelt-v2.0.0 "Toolbelt/toolbelt.js" --title "Toolbelt 2.0.0" --notes "..."`
