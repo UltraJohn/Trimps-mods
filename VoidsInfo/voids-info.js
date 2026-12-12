@@ -1,4 +1,4 @@
-// VoidsInfo v1.0.0 — Trimps Steam mod (loaded by mods/mods.js)
+// VoidsInfo v1.1.0 — Trimps Steam mod (loaded by mods/mods.js)
 //
 // Settings > Mods has "Void Map Info: Off/On" in the VoidsInfo box (added by the Trimps Mod Loader,
 // mods.js; on by default, kept in the save). Off removes the box.
@@ -6,8 +6,9 @@
 // A small box in the corner of the Science panel shows how many cells you have cleared since your
 // last Void Map drop, over the average number of cells between drops with your current setup.
 // Hover it for the details: the drop cooldown, the chance per cell right now, how many more cells
-// to expect, how wide the spread is, what a better shield or the Golden Void upgrades would change,
-// and the guaranteed drops from a Hazardous (or better) shield.
+// to expect, how wide the spread is, what a better shield, no shield or the Golden Void upgrades
+// would change, the guaranteed drops from a Hazardous (or better) shield, how far away the next
+// Bone Void Maps duplicate is, and how many Void Maps you have found this run.
 //
 // How the game drops Void Maps (checkVoidMap): after your first portal, every cell you clear
 // counts up a cell counter. Nothing can drop until the counter passes a cooldown of 1000 cells
@@ -178,16 +179,37 @@
 			t += '<p>With the best Void Map Drop Chance for your shield rarity (' + prettify(best) + '%), the average would be '
 				+ cells(dropStats(cooldown(best, golden), 0).mean) + '.</p>';
 		}
+		const credit = hazardousCredit();
+		if (shieldPct > 0) {
+			t += '<p>Without your shield the average would be ' + cells(dropStats(cooldown(0, golden), 0).mean)
+				+ (credit !== null ? ', and the guaranteed Void Map every 1000 cells would stop' : '') + '.</p>';
+		}
 		const goldenNow = game.goldenUpgrades.Void.currentBonus;
 		if (goldenNow > 0) {
 			t += '<p>Without Golden Void (' + pct(goldenNow) + ') the average would be ' + cells(dropStats(cooldown(shieldPct, golden - goldenNow), 0).mean) + '.</p>';
 		}
-		const credit = hazardousCredit();
 		if (credit !== null) {
 			t += '<p>Your shield also gives a guaranteed Void Map every 1000 cells: ' + prettify(credit) + ' / 1000.</p>';
 		}
-		t += '<p>Void Maps owned: <b>' + prettify(game.global.totalVoidMaps) + '</b>.</p>';
+		const dupe = boneDupeText();
+		if (dupe) t += '<p>' + dupe + '</p>';
+		t += '<p>' + runText() + '</p>';
 		return t;
+	}
+
+	// Bone Void Maps: every Void Map found adds the levels owned to a tracker, and at 100 the map is
+	// duplicated (permaBoneBonuses.voidMaps.checkDupe).
+	function boneDupeText() {
+		const bone = game.permaBoneBonuses && game.permaBoneBonuses.voidMaps;
+		if (!bone || !(bone.owned > 0)) return '';
+		const left = Math.ceil((100 - bone.tracker) / bone.owned);
+		return left <= 1 ? 'Your next Void Map will be duplicated (Bone Void Maps).'
+			: 'Your next duplicated Void Map (Bone Void Maps) is <b>' + prettify(left) + '</b> Void Maps away.';
+	}
+
+	function runText() {
+		const owned = game.global.totalVoidMaps, cleared = game.stats.totalVoidMaps.value;
+		return 'Void Maps this run: <b>' + prettify(owned + cleared) + '</b> (' + prettify(cleared) + ' cleared, ' + prettify(owned) + ' still to run).';
 	}
 
 	function panel() { return document.getElementById('science'); }
