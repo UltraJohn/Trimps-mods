@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.2.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.3.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -13,6 +13,11 @@
 //      - the coming Nature empowerments (Universe 1 from Z236), with "More" for the next 100 Zones
 //      - your carried Shields and Staffs: click one to equip it, hover for its mods
 //      - "Story so far": every story message up to your highest Zone, newest first
+//  * Active challenge (Settings > Mods, Strip by default): the challenge you are running, on the main
+//    screen. Strip: a bar on the first line of the strip, next to Story, with the Zone that completes
+//    the challenge (a C²/C³ shows your best Zone instead, a Daily its bonus); it reads "No active
+//    challenge." when none is running, so the strip never shifts. Side: one line in the Zone box left
+//    of the grid. Hover either for the challenge description. Off hides both.
 //  * Map preset hotkeys: Q, W, E, R pick presets 1–4 while the map screen is open. (In that screen
 //    they replace the game's own E shortcut.) Follows the game's Hotkeys setting.
 //  * Shift for Max and Alt for Custom (Settings > Mods, on by default): while Shift is held, the
@@ -224,10 +229,40 @@ body.nfHeirDropsDetailed .nfDropMods { display: block; white-space: normal; marg
 .nfDrop .heirloomRare9 { color: #9d86ff; }
 .nfDrop .heirloomRare11 { color: #4fb3f0; }
 
+/* Active challenge, Strip mode: a pill on the first line of the strip, beside Story and as tall as it.
+   It stays there (No active challenge.) when nothing is running, so the rows under it never move.
+   Orange for a Challenge²/³, blue for a normal challenge, green for a Daily. */
+#nfChallenge {
+	grid-row: 1; grid-column: 1; align-self: start; min-width: 0;
+	display: flex; align-items: center; padding: 0.1vh 0.7vw; overflow: hidden; white-space: nowrap;
+	border-radius: 999px; border: 1px solid #e0a243;
+	background: linear-gradient(90deg, rgba(224, 162, 67, 0.35), rgba(224, 162, 67, 0.08));
+	color: #fff; cursor: default;
+}
+body.nfNoStory #nfChallenge { grid-column: 1 / -1; }
+#nfChallenge > * + * { margin-left: 0.5vw; }
+.nfChallTag {
+	flex: none; padding: 0 0.45vw; border-radius: 999px; line-height: 1.2;
+	background: #e0a243; color: #1a1a1a; font-weight: bold;
+}
+.nfChallName { flex: none; font-weight: bold; }
+.nfChallParts { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #ddd; }
+#nfChallenge .nfChallRight { flex: none; margin-left: auto; padding-left: 0.5vw; color: #ddd; }
+#nfChallenge.nfChallReg { border-color: #4fb3f0; background: linear-gradient(90deg, rgba(79, 179, 240, 0.32), rgba(79, 179, 240, 0.08)); }
+#nfChallenge.nfChallDaily { border-color: #68d391; background: linear-gradient(90deg, rgba(104, 211, 145, 0.32), rgba(104, 211, 145, 0.08)); }
+#nfChallenge.nfChallNone { border-color: rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.25); }
+.nfChallNone .nfChallName { font-weight: normal; color: var(--nt-muted, #bbb); }
+/* Side mode: one line in the Zone box left of the grid, under the Zone name and Map Bonus. */
+#nfChallSide { display: block; margin-top: 2px; font-size: 0.75vw; font-weight: bold; color: #ffcf85; cursor: default; }
+#nfChallSide[hidden] { display: none; }
+#nfChallSide.nfChallReg { color: #8fd0f7; }
+#nfChallSide.nfChallDaily { color: #8ee6ad; }
+
 /* Mods tab on/off settings */
 body.nfNoImpIcons .nfCellIcon, body.nfNoPanel #nfPanel,
 body.nfNoNature #nfNature, body.nfNoHeirSwap #nfHeirlooms, body.nfNoStory #nfStoryBtn, body.nfNoHeirDrops #nfHeirDrops,
-body.nfNoNature.nfNoHeirSwap.nfNoStory #nfStrip { display: none !important; }
+body.nfNoChallBar #nfChallenge,
+body.nfNoNature.nfNoHeirSwap.nfNoStory.nfNoChallBar #nfStrip { display: none !important; }
 
 /* Prestige warnings. --nt-shadow-sm only exists in Nightshade; elsewhere the fallback is no shadow. */
 .upgradeThing.nfPrestigeFill, .upgradeThing.nfPrestigeLine { position: relative; }
@@ -276,6 +311,13 @@ body.nfLightStrip .nfStripLabel { color: #1a202c; }
 body.nfLightStrip .nfStoryPill { background: #5b4bc4; border-color: #4535a8; color: #fff; }
 body.nfLightStrip .nfStoryPill:hover { background: #4c3db3; }
 body.nfLightStrip .nfStoryPill .glyphicon { color: #e4defd; }
+body.nfLightStrip #nfChallenge { background: #b8741f; border-color: #8f5814; }
+body.nfLightStrip #nfChallenge.nfChallReg { background: #2b6cb0; border-color: #1f5288; }
+body.nfLightStrip #nfChallenge.nfChallDaily { background: #2f855a; border-color: #226343; }
+body.nfLightStrip #nfChallenge.nfChallNone { background: rgba(0, 0, 0, 0.08); border-color: rgba(0, 0, 0, 0.3); }
+body.nfLightStrip .nfChallNone .nfChallName { color: #333; }
+body.nfLightStrip .nfChallTag { background: #fff1dc; color: #6b3f00; }
+body.nfLightStrip .nfChallParts, body.nfLightStrip #nfChallenge .nfChallRight { color: #f2f2f2; }
 body.nfLightTip .nfStoryBar { color: inherit; }
 body.nfLightTip .nfStorySeg { border-color: #5b4bc4; }
 body.nfLightTip .nfStorySeg span { color: #2d2370; }
@@ -436,6 +478,16 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			onToggle: function () { applyBodyClasses(); },
 		},
 		{
+			key: 'nfChallenge',
+			titles: ['Active Challenge: Off', 'Active Challenge: Strip', 'Active Challenge: Side'],
+			fallback: 1,
+			description: 'Shows the challenge you are running on the main screen, so you can see it without opening the Portal (Toolbelt mod). '
+				+ 'Strip: a bar on the first line under the grid, next to the Story button, with the Zone that completes the challenge, '
+				+ 'or your best Zone for a C2 or C3. With no challenge running it reads No active challenge and keeps its place, so the strip does not move. '
+				+ 'Side: one line in the Zone box left of the grid. Hover either one for the challenge description.',
+			onToggle: function () { applyBodyClasses(); renderChallenge(); },
+		},
+		{
 			key: 'nfHotkeys',
 			titles: ['Mod Hotkeys: Off', 'Mod Hotkeys: On'],
 			fallback: 1,
@@ -508,6 +560,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		setBodyClass('nfNoNature', optionValue('nfNature') !== 1);
 		setBodyClass('nfNoHeirSwap', optionValue('nfHeirSwap') !== 1);
 		setBodyClass('nfNoStory', optionValue('nfStory') !== 1);
+		setBodyClass('nfNoChallBar', optionValue('nfChallenge') !== 1);
 		setBodyClass('nfNoHeirDrops', optionValue('nfHeirDrops') === 0);
 		setBodyClass('nfHeirDropsDetailed', optionValue('nfHeirDrops') === 2);
 		applyThemeClasses();
@@ -984,6 +1037,11 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		const strip = el('div');
 		strip.id = 'nfStrip';
 
+		const chall = el('div');
+		chall.id = 'nfChallenge';
+		challengeHover(chall);
+		strip.appendChild(chall);
+
 		const nature = el('div', 'nfStripRow');
 		nature.id = 'nfNature';
 		strip.appendChild(nature);
@@ -1276,11 +1334,131 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		render();
 	}
 
+	// --- Active challenge
+	// Where a challenge ends when it has no completeAfterZone of its own: the game finishes these from
+	// a unique map or a fixed Zone check in its code (Trimps 5.10.1). [Zone, map name if it is a map].
+	const CHALLENGE_GOALS = {
+		Scientist: [11, 'The Block'], Trimp: [11, 'The Block'],
+		Discipline: [20, 'Dimension of Anger'], Metal: [20, 'Dimension of Anger'], Size: [20, 'Dimension of Anger'],
+		Frugal: [20, 'Dimension of Anger'], Coordinate: [20, 'Dimension of Anger'],
+		Trapper: [33, 'Trimple Of Doom'], Meditate: [33, 'Trimple Of Doom'],
+		Balance: [40], Electricity: [80, 'The Prison'], Mapocalypse: [80, 'The Prison'],
+		Mapology: [100], Life: [110], Slow: [120], Crushed: [125, 'Bionic Wonderland'], Nom: [145],
+		Toxicity: [165], Devastation: [170, 'Imploding Star'], Lead: [180], Watch: [180], Corrupted: [190],
+		Domination: [215], Hypothermia: [175, 'Frozen Castle'],
+		Unlucky: [15, 'Dimension of Rage'], Downsize: [20, 'Prismatic Palace'], Trappapalooza: [50, 'Melting Point'],
+	};
+	function challengeGoal(name, c) {
+		if (CHALLENGE_GOALS[name]) return CHALLENGE_GOALS[name];
+		const z = c.completeAfterZone;
+		return z > 0 ? [z] : null;
+	}
+	// Combined challenges (Enlightened and the like) run their parts' rules and records.
+	function challengeParts(name) {
+		const c = game.challenges[name];
+		return c && c.multiChallenge && c.multiChallenge.length ? c.multiChallenge : null;
+	}
+	function challengeInfo() {
+		const g = game.global, name = g.challengeActive;
+		if (!name) return null;
+		const c = game.challenges[name] || {};
+		const sq = !!g.runningChallengeSquared;
+		const parts = challengeParts(name);
+		const info = {
+			name: name, type: sq ? 'Sq' : name === 'Daily' ? 'Daily' : 'Reg',
+			tag: sq ? (g.universe === 2 ? 'C³' : 'C²') : '', parts: parts ? parts.join(' + ') : '', right: '',
+		};
+		if (sq) {
+			// For a combined one the lowest part best is the one to beat.
+			const best = Math.min.apply(null, (parts || [name]).map(function (p) { return game.c2[p] || 0; }));
+			info.right = best > 0 ? 'Best Z' + best : 'No best yet';
+		} else if (name === 'Daily') {
+			try { info.right = '+' + prettify(getDailyHeliumValue(countDailyWeight())) + '% ' + (g.universe === 2 ? 'Rn' : 'He'); } catch (e) { /* no daily data */ }
+		} else {
+			const goal = challengeGoal(name, c);
+			if (goal) info.right = 'Goal Z' + goal[0];
+		}
+		return info;
+	}
+	function challengeTip() {
+		const g = game.global, name = g.challengeActive;
+		if (!name) return 'No challenge is running in this portal.';
+		const c = game.challenges[name] || {};
+		const sq = g.runningChallengeSquared;
+		let text = '';
+		try {
+			if (name === 'Daily') text = getCurrentDailyDescription();
+			else text = (sq && c.squaredDescription) || c.description || '';
+			if (typeof text === 'function') text = text.call(c);
+		} catch (e) { text = ''; }
+		const lines = [];
+		if (sq) {
+			const tag = g.universe === 2 ? 'C³' : 'C²';
+			(challengeParts(name) || [name]).forEach(function (p) {
+				const best = game.c2[p] || 0;
+				lines.push('<b>' + p + '</b> ' + tag + ' best: ' + (best > 0 ? 'Zone ' + best : 'none yet'));
+			});
+		} else if (name !== 'Daily') {
+			const goal = challengeGoal(name, c);
+			if (goal) lines.push(goal[1] ? 'Completes when you clear <b>' + goal[1] + '</b> (Zone ' + goal[0] + ').' : 'Completes at <b>Zone ' + goal[0] + '</b>.');
+		}
+		return (lines.length ? lines.join('<br>') + '<br><br>' : '') + text;
+	}
+	function challengeTitle() {
+		const info = challengeInfo();
+		return info ? (info.tag ? info.tag + ' ' : '') + info.name : 'No active challenge';
+	}
+	function challengeHover(elem) {
+		elem.addEventListener('mouseover', function (e) {
+			// The Zone box shows Zone stats on hover; this line shows the challenge instead.
+			e.stopPropagation();
+			try { tooltip(challengeTitle(), 'customText', e, challengeTip()); } catch (err) { /* game not ready */ }
+		});
+		elem.addEventListener('mouseout', function () { tooltip('hide'); });
+	}
+	// Rebuilt only when something shown changes (it is called once a second).
+	let challengeKey = '';
+	function renderChallenge() {
+		const mode = optionValue('nfChallenge');
+		const info = mode ? challengeInfo() : null;
+		const key = mode + '|' + (info ? [info.name, info.tag, info.parts, info.right].join('|') : '');
+		if (key === challengeKey) return;
+		challengeKey = key;
+
+		const bar = document.getElementById('nfChallenge');
+		if (bar) {
+			bar.textContent = '';
+			bar.className = info ? 'nfChall' + info.type : 'nfChallNone';
+			if (!info) bar.appendChild(el('span', 'nfChallName', 'No active challenge.'));
+			else {
+				if (info.tag) bar.appendChild(el('span', 'nfChallTag', info.tag));
+				bar.appendChild(el('span', 'nfChallName', info.name));
+				if (info.parts) bar.appendChild(el('span', 'nfChallParts', info.parts));
+				if (info.right) bar.appendChild(el('span', 'nfChallRight', info.right));
+			}
+		}
+
+		const box = document.getElementById('battleSideTitle');
+		let side = document.getElementById('nfChallSide');
+		if (!side && box && mode === 2) {
+			side = el('span');
+			side.id = 'nfChallSide';
+			challengeHover(side);
+			box.appendChild(side);
+		}
+		if (side) {
+			side.hidden = !(mode === 2 && info);
+			side.className = info ? 'nfChall' + info.type : '';
+			side.textContent = info ? (info.tag ? info.tag + ' ' : '') + info.name : '';
+		}
+	}
+
 	function updateStrip() {
 		const strip = document.getElementById('nfStrip');
 		if (!strip) return;
 		updateNature();
 		updateHeirlooms();
+		renderChallenge();
 	}
 	// The map chooser and the extra info under the grid need that space, so step aside for them.
 	function updateStripVisibility() {
