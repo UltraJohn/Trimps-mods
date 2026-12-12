@@ -1,10 +1,16 @@
-// Trimps – Toolbelt 2.3.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.4.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
 //    bone drops (Skeletimps) are in the current Zone or map. Hover a cell to see its enemy.
 //  * A small panel under the battle buttons with your exotic imp bonuses, Blacksmithery zone,
-//    Radortle (Universe 2) and Void Maps. Each row is the grid icon + value; hover it for details.
+//    Radortle (Universe 2), Void Map drops and Void Maps. Each row is the grid icon + value; hover it for details.
+//    The Void Map drop row (formerly the VoidsInfo mod, Settings > Mods, on by default) shows the cells
+//    cleared since your last Void Map over the average cells between drops with your setup; its tooltip
+//    has the cooldown, the chance on the next cell, the cells to expect and what a better shield or
+//    Golden Void would change. It copies the game's drop formula from checkVoidMap, so it turns off
+//    with a warning if a Trimps update changes that function. The idea comes from the VoidsInfo
+//    browser add-on (Void Map Clarifier) by stellar-demesne; none of its code is used.
 //    Left click a Magnimp, Venimp or Whipimp row to switch it between the bonus, the kill count and
 //    both (Shift + click switches all three); the tooltip shows what the row hides. A green +N after
 //    an imp row is how many of that imp are still ahead in the current Zone, and the value glows
@@ -78,8 +84,10 @@
 	// true = wrap the game functions even if a Trimps update changed them (at your own risk).
 	const IGNORE_VERSION_CHECK = false;
 
-	// Fingerprints of the wrapped game functions (Trimps 5.10.1).
+	// Fingerprints of the wrapped game functions, and of checkVoidMap, whose formula the Void Map drop
+	// row copies (Trimps 5.10.1).
 	const FINGERPRINTS = {
+		checkVoidMap: 'b5a9f088',
 		drawGrid: 'f59b109d',
 		mapsSwitch: 'd1e6c1bd',
 		updateButtonColor: '76eac7c6',
@@ -420,7 +428,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			key: 'nfPanel',
 			titles: ['Bonus Panel: Off', 'Bonus Panel: On'],
 			fallback: 1,
-			description: 'The panel under the battle buttons with your exotic imp bonuses, Blacksmithery Zone, Radortle and Void Maps (Toolbelt mod). '
+			description: 'The panel under the battle buttons with your exotic imp bonuses, Blacksmithery Zone, Radortle, Void Map drops and Void Maps (Toolbelt mod). '
 				+ 'Left click a Magnimp, Venimp or Whipimp row to switch between the bonus, the kill count and both. '
 				+ 'A green +N after a row is how many of that imp are still ahead in the current Zone.',
 			onToggle: function () { applyBodyClasses(); },
@@ -440,6 +448,14 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			titles: ['Imp Count: 134', 'Imp Count: x134', 'Imp Count: 134 Kills'],
 			fallback: 1,
 			description: 'How the bonus panel writes an imp kill count when you switch a row to it (Toolbelt mod).',
+			onToggle: function () { updatePanel(); },
+		},
+		{
+			key: 'nfVoidDrops',
+			titles: ['Void Drops: Off', 'Void Drops: On'],
+			fallback: 1,
+			description: 'A bonus panel row with the cells cleared since your last Void Map, over the average cells between drops with your current shield and Golden Void (Toolbelt mod). '
+				+ 'Hover it for the drop cooldown, the chance on the next cell, how many more cells to expect and what a better shield would change.',
 			onToggle: function () { updatePanel(); },
 		},
 		{ key: 'nfImpModeMagnimp', hidden: true, titles: ['bonus', 'count', 'both'], fallback: 0 },
@@ -801,7 +817,16 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		tooltip: 'the prestige line in upgrade tooltips is off',
 		displaySelectedHeirloom: 'the heirloom drops list is off',
 		closeHeirPopup: 'the heirloom drops list clears up to a second after the popup closes',
+		checkVoidMap: 'the Void Map drop row is off',
 	};
+	// For a game function whose formula is copied rather than wrapped: false when it changed.
+	function formulaUnchanged(name) {
+		const now = fingerprint(window[name]);
+		if (now === FINGERPRINTS[name]) return true;
+		changedFns.push({ name: name, now: now });
+		console.warn('[Toolbelt] Game function ' + name + ' changed, fingerprint now ' + now);
+		return IGNORE_VERSION_CHECK && now !== 'missing';
+	}
 	function wrap(name, after) {
 		const original = window[name];
 		const now = fingerprint(original);
@@ -861,6 +886,122 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	function smithZone(s) { return Math.floor((getHighestLevelCleared(false, true) + 1) * s.part); }
 	function radortleLevel() {
 		return Fluffy.isRewardActive('radortle2') ? game.global.highestRadonLevelCleared + 1 : game.global.lastRadonPortal;
+	}
+
+	// --- Void Map drops (formerly the VoidsInfo mod)
+	// How the game drops Void Maps (checkVoidMap): after your first portal, every cell you clear counts
+	// up a cell counter. Nothing can drop until it passes a cooldown of 1000 cells (+13 per Zone of your
+	// recent best above Z80, counted up to Z200), lowered by the shield's Void Map Drop Chance and by
+	// Golden Void. Past the cooldown the chance grows by 0.002% every 10 cells. A drop resets the counter.
+	// These are the same sums, read only. The formula is copied, so checkVoidMap has a fingerprint too.
+	let voidFormulaOk = true;
+
+	// The Zone the cooldown is based on, as checkVoidMap works it out (capped at 200).
+	function voidCooldownZone() {
+		let max = getVoidMaxLevel();
+		const last = getLastPortal();
+		if (last != -1 && (max - last) < 25) max = last;
+		if (max > 200) max = 200;
+		return max;
+	}
+	// Cells before Void Maps can drop. shieldPct and golden can be swapped in for the what-ifs.
+	function voidCooldown(shieldPct, golden) {
+		const zone = voidCooldownZone();
+		let min = (zone > 80) ? (1000 + ((zone - 80) * 13)) : 1000;
+		min *= (1 - (shieldPct / 100));
+		min *= (1 - golden);
+		return min;
+	}
+	function voidNurtureBonus() {
+		const n = game.challenges.Nurture;
+		return (n && n.boostsActive() && n.getLevel() >= 4) ? 0.2 : 0;
+	}
+	function voidShieldPct() { return getHeirloomBonus('Shield', 'voidMaps'); }
+	function voidGolden() { return game.goldenUpgrades.Void.currentBonus + voidNurtureBonus(); }
+	// Chance of a drop on the check made while the counter reads n.
+	function voidChanceAt(n, min) {
+		const c = Math.floor((n - min) / 10) / 50000;
+		return c < 0 ? 0 : c;
+	}
+	// Cells from a counter value of `from` (all earlier checks failed) until the next drop:
+	// mean and the 1% / 50% / 99% points. Exact sum over the game's chance steps.
+	const voidStatsCache = {};
+	function voidDropStats(min, from) {
+		const key = Math.round(min * 1000) + ':' + from;
+		if (voidStatsCache[key]) return voidStatsCache[key];
+		let survive = 1, mean = 0, n = from, p1 = null, p50 = null, p99 = null;
+		while (survive > 1e-9 && n < from + 200000) {
+			mean += survive;
+			survive *= (1 - voidChanceAt(n, min));
+			n++;
+			const cells = n - from;
+			if (p1 === null && survive <= 0.99) p1 = cells;
+			if (p50 === null && survive <= 0.5) p50 = cells;
+			if (p99 === null && survive <= 0.01) p99 = cells;
+		}
+		const out = { mean: mean, p1: p1, p50: p50, p99: p99 };
+		if (Object.keys(voidStatsCache).length > 50) for (const k in voidStatsCache) delete voidStatsCache[k];
+		voidStatsCache[key] = out;
+		return out;
+	}
+	// Best Void Map Drop Chance a shield of the equipped rarity can roll, or null if unknown.
+	function voidMaxShieldPct() {
+		const shield = game.global.ShieldEquipped;
+		if (!shield || typeof shield.rarity !== 'number') return null;
+		const mod = game.heirlooms.Shield.voidMaps;
+		if (!mod || !mod.max) return null;
+		const max = mod.max[shield.rarity];
+		if (typeof max !== 'number') return null;
+		return (typeof scaleHeirloomModUniverse === 'function') ? scaleHeirloomModUniverse('Shield', 'voidMaps', max) : max;
+	}
+	function voidHazardousCredit() {
+		const shield = game.global.ShieldEquipped;
+		if (!shield || shield.rarity < 10 || !(game.heirlooms.Shield.voidMaps.currentBonus > 0)) return null;
+		return game.global.hazShieldCredit;
+	}
+	function voidBlocked() {
+		if (game.global.totalPortals < 1) return 'Void Maps start dropping after your first portal.';
+		if (game.global.universe == 2 && game.global.totalRadPortals < 1) return 'Void Maps start dropping in this universe after your first portal here.';
+		if (game.global.universe == 2 && game.global.spireActive) return 'No Void Maps drop while the Spire is active in this universe.';
+		return '';
+	}
+	function voidCells(n) { return prettify(Math.round(n)) + ' cell' + (Math.round(n) === 1 ? '' : 's'); }
+	function voidPct(x) { return prettify(x * 100) + '%'; }
+	function voidDropsValue() {
+		if (voidBlocked()) return 'No drops';
+		const min = voidCooldown(voidShieldPct(), voidGolden());
+		return prettify(game.global.lastVoidMap) + ' / ' + prettify(Math.round(voidDropStats(min, 0).mean));
+	}
+	function voidDropsTip() {
+		const why = voidBlocked();
+		const shieldPct = voidShieldPct(), golden = voidGolden();
+		const min = voidCooldown(shieldPct, golden);
+		const last = game.global.lastVoidMap;
+		const avg = voidDropStats(min, 0);
+		const next = voidDropStats(min, last);
+		let t = '';
+		if (why) t += '<p><b>' + why + '</b></p>';
+		t += '<p>You have cleared <b>' + voidCells(last) + '</b> since your last Void Map, '
+			+ 'out of about <b>' + voidCells(avg.mean) + '</b> between drops on average. '
+			+ 'Nothing can drop until <b>' + voidCells(min) + '</b> (the cooldown, from Z' + voidCooldownZone()
+			+ (shieldPct ? ', ' + prettify(shieldPct) + '% shield' : '') + (golden ? ', ' + voidPct(golden) + ' Golden Void' : '') + ').</p>';
+		t += '<p>Chance on the next cell: <b>' + prettify(voidChanceAt(last, min) * 100) + '%</b>. '
+			+ 'From here, expect the next drop in about <b>' + voidCells(next.mean) + '</b> (half the time within ' + voidCells(next.p50) + ').</p>';
+		t += '<p>The spread is wide: 1% of drops come within ' + voidCells(avg.p1) + ', and 1% take ' + voidCells(avg.p99) + ' or more.</p>';
+		const best = voidMaxShieldPct();
+		if (best !== null && best > shieldPct + 0.001) {
+			t += '<p>With the best Void Map Drop Chance for your shield rarity (' + prettify(best) + '%), the average would be '
+				+ voidCells(voidDropStats(voidCooldown(best, golden), 0).mean) + '.</p>';
+		}
+		const goldenNow = game.goldenUpgrades.Void.currentBonus;
+		if (goldenNow > 0) {
+			t += '<p>Without Golden Void (' + voidPct(goldenNow) + ') the average would be ' + voidCells(voidDropStats(voidCooldown(shieldPct, golden - goldenNow), 0).mean) + '.</p>';
+		}
+		const credit = voidHazardousCredit();
+		if (credit !== null) {
+			t += '<p>Your shield also gives a guaranteed Void Map every 1000 cells: ' + prettify(credit) + ' / 1000.</p>';
+		}
+		return t;
 	}
 
 	// Each row: when to show it, what to show, and the hover text.
@@ -936,6 +1077,12 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			show: function () { return game.global.universe === 2 && Fluffy.isRewardActive('radortle'); },
 			value: function () { return pct(Fluffy.getRadortleMult()); },
 			tip: function () { return Fluffy.getName() + '\'s Radortle: +3% Radon (compounding) for each Zone up to Z' + radortleLevel() + (Fluffy.isRewardActive('radortle2') ? ' (your highest Zone + 1).' : ' (the Zone of your last Portal).'); },
+		},
+		{
+			id: 'VoidDrops', icon: 'glyphicon glyphicon-hourglass', kind: 'nfOther', label: 'Void Map Drops',
+			show: function () { return voidFormulaOk && optionValue('nfVoidDrops') === 1; },
+			value: voidDropsValue,
+			tip: voidDropsTip,
 		},
 		{
 			id: 'Voids', icon: 'glyphicon glyphicon-globe', kind: 'nfOther', label: 'Void Maps',
@@ -1736,6 +1883,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	function start() {
 		injectStyle();
 		watchGrids();
+		voidFormulaOk = formulaUnchanged('checkVoidMap');
 		buildPanel();
 		buildStrip();
 		watchHeirloomDrops();
