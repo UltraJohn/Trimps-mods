@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.5.1 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.5.2 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -25,7 +25,7 @@
 //      - "Story so far": every story message up to your highest Zone, newest first
 //  * Active challenge (Settings > Mods, Strip by default): the challenge you are running, on the main
 //    screen. Strip: a bar on the first line of the strip, next to Story, with the Zone that completes
-//    the challenge (a C²/C³ shows your best Zone instead, a Daily its bonus); it reads "No active
+//    the challenge and the map to clear there, if it ends on one (a C²/C³ shows your best Zone instead, a Daily its bonus); it reads "No active
 //    challenge." when none is running, so the strip never shifts. Side: one line in the Zone box left
 //    of the grid. Hover either for the challenge description. Off hides both.
 //  * Map preset hotkeys: Q, W, E, R pick presets 1–4 while the map screen is open. (In that screen
@@ -259,7 +259,8 @@ body.nfNoStory #nfChallenge { grid-column: 1 / -1; }
 }
 .nfChallName { flex: none; font-weight: bold; }
 .nfChallParts { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #ddd; }
-#nfChallenge .nfChallRight { flex: none; margin-left: auto; padding-left: 0.5vw; color: #ddd; }
+/* Shrinks last, with an ellipsis, so a long map name in the goal cannot push the bar out of shape. */
+#nfChallenge .nfChallRight { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto; padding-left: 0.5vw; color: #ddd; }
 #nfChallenge.nfChallReg { border-color: #4fb3f0; background: linear-gradient(90deg, rgba(79, 179, 240, 0.32), rgba(79, 179, 240, 0.08)); }
 #nfChallenge.nfChallDaily { border-color: #68d391; background: linear-gradient(90deg, rgba(104, 211, 145, 0.32), rgba(104, 211, 145, 0.08)); }
 /* Same dark fill as the heirloom pills, so it reads the same on every theme. */
@@ -510,7 +511,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			titles: ['Active Challenge: Off', 'Active Challenge: Strip', 'Active Challenge: Side'],
 			fallback: 1,
 			description: 'Shows the challenge you are running on the main screen, so you can see it without opening the Portal (Toolbelt mod). '
-				+ 'Strip: a bar on the first line under the grid, next to the Story button, with the Zone that completes the challenge, '
+				+ 'Strip: a bar on the first line under the grid, next to the Story button, with the Zone that completes the challenge and the map to clear there if it ends on one, '
 				+ 'or your best Zone for a C2 or C3. With no challenge running it reads No active challenge and keeps its place, so the strip does not move. '
 				+ 'Side: one line in the Zone box left of the grid. Hover either one for the challenge description.',
 			onToggle: function () { applyBodyClasses(); renderChallenge(); },
@@ -1599,7 +1600,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			try { info.right = '+' + prettify(getDailyHeliumValue(countDailyWeight())) + '% ' + (g.universe === 2 ? 'Rn' : 'He'); } catch (e) { /* no daily data */ }
 		} else {
 			const goal = challengeGoal(name, c);
-			if (goal) info.right = 'Goal Z' + goal[0];
+			if (goal) info.right = 'Goal Z' + goal[0] + (goal[1] ? ' · ' + goal[1] : '');
 		}
 		return info;
 	}
