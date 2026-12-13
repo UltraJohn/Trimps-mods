@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.5.2 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.6.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -21,7 +21,8 @@
 //    when you kill one.
 //  * A strip under the grid with:
 //      - the coming Nature empowerments (Universe 1 from Z236), with "More" for the next 100 Zones
-//      - your carried Shields and Staffs: click one to equip it, hover for its mods
+//      - your carried Shields and Staffs: click one to equip it, hover for its mods. Both on one line
+//        by default; Settings > Mods can put them on two lines
 //      - "Story so far": every story message up to your highest Zone, newest first
 //  * Active challenge (Settings > Mods, Strip by default): the challenge you are running, on the main
 //    screen. Strip: a bar on the first line of the strip, next to Story, with the Zone that completes
@@ -155,7 +156,9 @@
 /* Nature and heirlooms take the first free rows of column 1, so without Nature the heirlooms sit
    next to the Story button instead of leaving an empty row. */
 #nfNature { grid-column: 1; }
-#nfHeirlooms { grid-column: 1; flex-direction: column; align-items: flex-start; }
+/* Shields and Staffs share one line (wrapping if it is too narrow), or take a line each. */
+#nfHeirlooms { grid-column: 1; }
+body.nfHeirTwoLines #nfHeirlooms { flex-direction: column; align-items: flex-start; }
 #nfStoryBtn { grid-row: 1; grid-column: 2; align-self: start; }
 #nfStrip[hidden], #nfStrip [hidden] { display: none !important; }
 .nfStripRow { display: flex; align-items: center; flex-wrap: wrap; }
@@ -490,6 +493,14 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			onToggle: function () { applyBodyClasses(); },
 		},
 		{
+			key: 'nfHeirLines',
+			titles: ['Heirloom Swap: One Line', 'Heirloom Swap: Two Lines'],
+			fallback: 0,
+			description: 'How the Shields and Staffs under the grid are laid out (Toolbelt mod). '
+				+ 'One Line: both on the same line, saving space. Two Lines: Staffs under Shields.',
+			onToggle: function () { applyBodyClasses(); },
+		},
+		{
 			key: 'nfHeirDrops',
 			titles: ['Heirloom Drops: Off', 'Heirloom Drops: Compact', 'Heirloom Drops: Detailed'],
 			fallback: 1,
@@ -588,6 +599,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		setBodyClass('nfNoPanel', optionValue('nfPanel') !== 1);
 		setBodyClass('nfNoNature', optionValue('nfNature') !== 1);
 		setBodyClass('nfNoHeirSwap', optionValue('nfHeirSwap') !== 1);
+		setBodyClass('nfHeirTwoLines', optionValue('nfHeirLines') === 1);
 		setBodyClass('nfNoStory', optionValue('nfStory') !== 1);
 		setBodyClass('nfNoChallBar', optionValue('nfChallenge') !== 1);
 		setBodyClass('nfNoHeirDrops', optionValue('nfHeirDrops') === 0);
