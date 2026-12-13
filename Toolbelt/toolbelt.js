@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.4.1 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.5.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -6,7 +6,8 @@
 //  * A small panel under the battle buttons with your exotic imp bonuses, Blacksmithery zone,
 //    Radortle (Universe 2), Void Map drops and Void Maps. Each row is the grid icon + value; hover it for details.
 //    The Void Map drop row (Settings > Mods, on by default) shows the cells cleared since your last
-//    Void Map over the average cells between drops with your setup; its tooltip has the cooldown, the
+//    Void Map over the average cells between drops with your setup; a left click switches it to the
+//    cells left in the drop cooldown, then the chance per cell once drops can happen. Its tooltip has the cooldown, the
 //    chance on the next cell, the cells to expect, what a better shield, no shield or Golden Void would
 //    change, the next Bone Void Maps duplicate and the Void Maps found this run.
 //    It is the same as the standalone VoidsInfo mod (a box in the Science panel), for those who use
@@ -261,8 +262,9 @@ body.nfNoStory #nfChallenge { grid-column: 1 / -1; }
 #nfChallenge .nfChallRight { flex: none; margin-left: auto; padding-left: 0.5vw; color: #ddd; }
 #nfChallenge.nfChallReg { border-color: #4fb3f0; background: linear-gradient(90deg, rgba(79, 179, 240, 0.32), rgba(79, 179, 240, 0.08)); }
 #nfChallenge.nfChallDaily { border-color: #68d391; background: linear-gradient(90deg, rgba(104, 211, 145, 0.32), rgba(104, 211, 145, 0.08)); }
-#nfChallenge.nfChallNone { border-color: rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.25); }
-.nfChallNone .nfChallName { font-weight: normal; color: var(--nt-muted, #bbb); }
+/* Same dark fill as the heirloom pills, so it reads the same on every theme. */
+#nfChallenge.nfChallNone { border-color: rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.45); }
+.nfChallNone .nfChallName { font-weight: normal; color: #cfcfcf; }
 /* Side mode: one line in the Zone box left of the grid, under the Zone name and Map Bonus. */
 #nfChallSide { display: block; margin-top: 2px; font-size: 0.75vw; font-weight: bold; color: #ffcf85; cursor: default; }
 #nfChallSide[hidden] { display: none; }
@@ -292,6 +294,12 @@ body.nfNoNature.nfNoHeirSwap.nfNoStory.nfNoChallBar #nfStrip { display: none !im
 	background: #f6a25a; color: #1a1a1a;
 }
 .nfTipLine { margin-top: 0.5em; }
+/* Label: value tooltips (Void Map Drops). A gap row starts each group. */
+.nfTipTable { border-collapse: collapse; }
+.nfTipTable td { padding: 0.1em 0; vertical-align: top; }
+.nfTipTable td:first-child { padding-right: 1em; white-space: nowrap; }
+.nfTipTable tr.nfTipGap td { padding-top: 0.7em; }
+.nfTipNote { margin: 0.7em 0 0; opacity: 0.7; }
 
 /* Story popup */
 .nfStory { text-align: left; }
@@ -325,8 +333,7 @@ body.nfLightStrip .nfStoryPill .glyphicon { color: #e4defd; }
 body.nfLightStrip #nfChallenge { background: #b8741f; border-color: #8f5814; }
 body.nfLightStrip #nfChallenge.nfChallReg { background: #2b6cb0; border-color: #1f5288; }
 body.nfLightStrip #nfChallenge.nfChallDaily { background: #2f855a; border-color: #226343; }
-body.nfLightStrip #nfChallenge.nfChallNone { background: rgba(0, 0, 0, 0.08); border-color: rgba(0, 0, 0, 0.3); }
-body.nfLightStrip .nfChallNone .nfChallName { color: #333; }
+body.nfLightStrip #nfChallenge.nfChallNone { background: rgba(0, 0, 0, 0.45); border-color: rgba(255, 255, 255, 0.15); }
 body.nfLightStrip .nfChallTag { background: #fff1dc; color: #6b3f00; }
 body.nfLightStrip .nfChallParts, body.nfLightStrip #nfChallenge .nfChallRight { color: #f2f2f2; }
 body.nfLightTip .nfStoryBar { color: inherit; }
@@ -458,12 +465,14 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			titles: ['Void Drops: Off', 'Void Drops: On'],
 			fallback: 1,
 			description: 'A bonus panel row with the cells cleared since your last Void Map, over the average cells between drops with your current shield and Golden Void (Toolbelt mod). '
+				+ 'Left click it to switch to a countdown of the cells left in the drop cooldown, then the chance per cell once drops can happen. '
 				+ 'Hover it for the drop cooldown, the chance on the next cell, how many more cells to expect and what a better shield would change.',
 			onToggle: function () { updatePanel(); },
 		},
 		{ key: 'nfImpModeMagnimp', hidden: true, titles: ['bonus', 'count', 'both'], fallback: 0 },
 		{ key: 'nfImpModeVenimp', hidden: true, titles: ['bonus', 'count', 'both'], fallback: 0 },
 		{ key: 'nfImpModeWhipimp', hidden: true, titles: ['bonus', 'count', 'both'], fallback: 0 },
+		{ key: 'nfVoidMode', hidden: true, titles: ['average', 'countdown'], fallback: 0 },
 		{
 			key: 'nfNature',
 			titles: ['Nature Forecast: Off', 'Nature Forecast: On'],
@@ -970,10 +979,42 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	}
 	function voidCells(n) { return prettify(Math.round(n)) + ' cell' + (Math.round(n) === 1 ? '' : 's'); }
 	function voidPct(x) { return prettify(x * 100) + '%'; }
+	// Row views (a left click swaps): 0 = cells since the last drop / average cells between drops,
+	// 1 = the cells left in the cooldown, then (once drops can happen) the chance per cell.
+	const VOID_MODES = ['average', 'countdown'];
+	let voidModeFallback = 0; // without the mod loader the view lasts until a restart
+	function voidMode() {
+		const item = game.options.menu.nfVoidMode;
+		const v = item ? item.enabled : voidModeFallback;
+		return v >= 0 && v < VOID_MODES.length ? v : 0;
+	}
+	function setVoidMode(v) {
+		if (window.TrimpsModLoader && game.options.menu.nfVoidMode) TrimpsModLoader.setValue('nfVoidMode', v);
+		else voidModeFallback = v;
+	}
+	// Cells left before the chance per cell rises above 0 (it needs 10 cells past the cooldown).
+	function voidCooldownLeft(min) {
+		return Math.max(0, Math.ceil(min + 10) - game.global.lastVoidMap);
+	}
 	function voidDropsValue() {
 		if (voidBlocked()) return 'No drops';
 		const min = voidCooldown(voidShieldPct(), voidGolden());
-		return prettify(game.global.lastVoidMap) + ' / ' + prettify(Math.round(voidDropStats(min, 0).mean));
+		const last = game.global.lastVoidMap;
+		if (voidMode() === 1) {
+			const left = voidCooldownLeft(min);
+			return left > 0 ? prettify(left) + ' to go' : prettify(voidChanceAt(last, min) * 100) + '%/cell';
+		}
+		return prettify(last) + ' / ' + prettify(Math.round(voidDropStats(min, 0).mean));
+	}
+	// The tooltip is label: value lines in groups (now, the cooldown, what-ifs and extras).
+	function voidTipTable(groups) {
+		let html = '<table class="nfTipTable">';
+		groups.filter(function (g) { return g.length; }).forEach(function (g, i) {
+			g.forEach(function (line, j) {
+				html += '<tr' + (i > 0 && j === 0 ? ' class="nfTipGap"' : '') + '><td>' + line[0] + '</td><td>' + line[1] + '</td></tr>';
+			});
+		});
+		return html + '</table>';
 	}
 	function voidDropsTip() {
 		const why = voidBlocked();
@@ -982,46 +1023,48 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		const last = game.global.lastVoidMap;
 		const avg = voidDropStats(min, 0);
 		const next = voidDropStats(min, last);
-		let t = '';
-		if (why) t += '<p><b>' + why + '</b></p>';
-		t += '<p>You have cleared <b>' + voidCells(last) + '</b> since your last Void Map, '
-			+ 'out of about <b>' + voidCells(avg.mean) + '</b> between drops on average. '
-			+ 'Nothing can drop until <b>' + voidCells(min) + '</b> (the cooldown, from Z' + voidCooldownZone()
-			+ (shieldPct ? ', ' + prettify(shieldPct) + '% shield' : '') + (golden ? ', ' + voidPct(golden) + ' Golden Void' : '') + ').</p>';
-		t += '<p>Chance on the next cell: <b>' + prettify(voidChanceAt(last, min) * 100) + '%</b>. '
-			+ 'From here, expect the next drop in about <b>' + voidCells(next.mean) + '</b> (half the time within ' + voidCells(next.p50) + ').</p>';
-		t += '<p>The spread is wide: 1% of drops come within ' + voidCells(avg.p1) + ', and 1% take ' + voidCells(avg.p99) + ' or more.</p>';
+		const left = voidCooldownLeft(min);
+
+		const now = [
+			['Next drop in:', '<b>~' + voidCells(next.mean) + '</b> (half the time within ' + prettify(next.p50) + ')'],
+			['Since last drop:', voidCells(last)],
+			['Average between:', voidCells(avg.mean)],
+			left > 0 ? ['Drops start in:', voidCells(left)] : ['Chance per cell:', prettify(voidChanceAt(last, min) * 100) + '%'],
+		];
+		const parts = ['Z' + voidCooldownZone()];
+		if (shieldPct) parts.push(prettify(shieldPct) + '% shield');
+		if (golden) parts.push(voidPct(golden) + ' Golden Void');
+		const cooldown = [['Cooldown:', voidCells(min) + ' (' + parts.join(', ') + ')']];
+
+		const extra = [];
 		const best = voidMaxShieldPct();
 		if (best !== null && best > shieldPct + 0.001) {
-			t += '<p>With the best Void Map Drop Chance for your shield rarity (' + prettify(best) + '%), the average would be '
-				+ voidCells(voidDropStats(voidCooldown(best, golden), 0).mean) + '.</p>';
+			extra.push(['Best shield (' + prettify(best) + '%):', voidCells(voidDropStats(voidCooldown(best, golden), 0).mean) + ' average']);
 		}
 		const credit = voidHazardousCredit();
 		if (shieldPct > 0) {
-			t += '<p>Without your shield the average would be ' + voidCells(voidDropStats(voidCooldown(0, golden), 0).mean)
-				+ (credit !== null ? ', and the guaranteed Void Map every 1000 cells would stop' : '') + '.</p>';
+			extra.push(['No shield:', voidCells(voidDropStats(voidCooldown(0, golden), 0).mean) + ' average' + (credit !== null ? ', no guaranteed drops' : '')]);
 		}
 		const goldenNow = game.goldenUpgrades.Void.currentBonus;
 		if (goldenNow > 0) {
-			t += '<p>Without Golden Void (' + voidPct(goldenNow) + ') the average would be ' + voidCells(voidDropStats(voidCooldown(shieldPct, golden - goldenNow), 0).mean) + '.</p>';
+			extra.push(['No Golden Void:', voidCells(voidDropStats(voidCooldown(shieldPct, golden - goldenNow), 0).mean) + ' average']);
 		}
-		if (credit !== null) {
-			t += '<p>Your shield also gives a guaranteed Void Map every 1000 cells: ' + prettify(credit) + ' / 1000.</p>';
-		}
-		const dupe = voidBoneDupeText();
-		if (dupe) t += '<p>' + dupe + '</p>';
+		if (credit !== null) extra.push(['Guaranteed drop:', prettify(credit) + ' / 1000 cells']);
+		const dupe = voidBoneDupe();
+		if (dupe) extra.push(['Bone duplicate:', dupe]);
 		const owned = game.global.totalVoidMaps, cleared = game.stats.totalVoidMaps.value;
-		t += '<p>Void Maps this run: <b>' + prettify(owned + cleared) + '</b> (' + prettify(cleared) + ' cleared, ' + prettify(owned) + ' still to run).</p>';
-		return t;
+		extra.push(['This run:', prettify(owned + cleared) + ' Void Maps (' + prettify(cleared) + ' cleared, ' + prettify(owned) + ' to run)']);
+
+		return (why ? '<p><b>' + why + '</b></p>' : '') + voidTipTable([now, cooldown, extra])
+			+ '<p class="nfTipNote">Click to switch between the average and the countdown.</p>';
 	}
 	// Bone Void Maps: every Void Map found adds the levels owned to a tracker, and at 100 the map is
 	// duplicated (permaBoneBonuses.voidMaps.checkDupe).
-	function voidBoneDupeText() {
+	function voidBoneDupe() {
 		const bone = game.permaBoneBonuses && game.permaBoneBonuses.voidMaps;
 		if (!bone || !(bone.owned > 0)) return '';
 		const left = Math.ceil((100 - bone.tracker) / bone.owned);
-		return left <= 1 ? 'Your next Void Map will be duplicated (Bone Void Maps).'
-			: 'Your next duplicated Void Map (Bone Void Maps) is <b>' + prettify(left) + '</b> Void Maps away.';
+		return left <= 1 ? 'the next Void Map' : 'in ' + prettify(left) + ' Void Maps';
 	}
 
 	// Each row: when to show it, what to show, and the hover text.
@@ -1103,6 +1146,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			show: function () { return voidFormulaOk && optionValue('nfVoidDrops') === 1; },
 			value: voidDropsValue,
 			tip: voidDropsTip,
+			swap: function () { setVoidMode((voidMode() + 1) % VOID_MODES.length); },
 		},
 		{
 			id: 'Voids', icon: 'glyphicon glyphicon-globe', kind: 'nfOther', label: 'Void Maps',
@@ -1145,6 +1189,15 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 					updatePanel(names);
 					try { showTip(e, row.label, row.tip()); } catch (err) { /* game not ready */ }
 				});
+			} else if (row.swap) {
+				// Other rows with more than one view: a left click shows the next one.
+				el.classList.add('nfSwap');
+				el.addEventListener('click', function (e) {
+					if (e.button !== 0) return;
+					row.swap();
+					updatePanel([row.id]);
+					try { showTip(e, row.label, row.tip()); } catch (err) { /* game not ready */ }
+				});
 			}
 			panel.appendChild(el);
 		});
@@ -1175,7 +1228,10 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			if (!shown) return;
 			const v = el.querySelector('.nfValue');
 			if (v.textContent !== value) v.textContent = value;
-			if (!row.imp) return;
+			if (!row.imp) {
+				if (flipped && flipped.indexOf(row.id) !== -1) replayAnimation(v, 'nfFlip');
+				return;
+			}
 			const left = el.querySelector('.nfImpLeft');
 			if (left.textContent !== grid) left.textContent = grid;
 			// Glow when the kill count goes up (not on the first update or after a Portal).
