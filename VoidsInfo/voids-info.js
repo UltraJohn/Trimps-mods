@@ -1,4 +1,4 @@
-// VoidsInfo v1.1.0 — Trimps Steam mod (loaded by mods/mods.js)
+// VoidsInfo v1.1.1 — Trimps Steam mod (loaded by mods/mods.js)
 //
 // Settings > Mods has "Void Map Info: Off/On" in the VoidsInfo box (added by the Trimps Mod Loader,
 // mods.js; on by default, kept in the save). Off removes the box.
@@ -171,7 +171,7 @@
 			+ 'Nothing can drop until <b>' + cells(min) + '</b> (the cooldown, from Z' + cooldownZone()
 			+ (shieldPct ? ', ' + prettify(shieldPct) + '% shield' : '') + (golden ? ', ' + pct(golden) + ' Golden Void' : '') + ').</p>';
 		t += '<p>Chance on the next cell: <b>' + prettify(chanceAt(last, min) * 100) + '%</b>. '
-			+ 'From here, expect the next drop in about <b>' + cells(next.mean) + '</b> (half the time within ' + cells(next.p50) + ').</p>';
+			+ 'From here, expect the next drop in about <b>' + cells(next.mean) + '</b> (50% chance within ' + cells(next.p50) + ').</p>';
 		t += '<p>On average a Void Map drops every <b>' + cells(avg.mean) + '</b>. The spread is wide: '
 			+ '1% of drops come within ' + cells(avg.p1) + ', and 1% take ' + cells(avg.p99) + ' or more.</p>';
 		const best = maxShieldPct();

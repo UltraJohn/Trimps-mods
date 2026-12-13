@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.5.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.5.1 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -1026,7 +1026,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		const left = voidCooldownLeft(min);
 
 		const now = [
-			['Next drop in:', '<b>~' + voidCells(next.mean) + '</b> (half the time within ' + prettify(next.p50) + ')'],
+			['Next drop in:', '<b>~' + voidCells(next.mean) + '</b>, 50% chance within ' + prettify(next.p50)],
 			['Since last drop:', voidCells(last)],
 			['Average between:', voidCells(avg.mean)],
 			left > 0 ? ['Drops start in:', voidCells(left)] : ['Chance per cell:', prettify(voidChanceAt(last, min) * 100) + '%'],
