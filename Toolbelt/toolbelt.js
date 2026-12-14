@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.6.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.6.3 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -493,11 +493,12 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			onToggle: function () { applyBodyClasses(); },
 		},
 		{
-			key: 'nfHeirLines',
-			titles: ['Heirloom Swap: One Line', 'Heirloom Swap: Two Lines'],
-			fallback: 0,
+			// A new key, not nfHeirLines: the values swapped places so the default 1 Line is green.
+			key: 'nfHeirLayout',
+			titles: ['Heirloom Swap: 2 Lines', 'Heirloom Swap: 1 Line'],
+			fallback: 1,
 			description: 'How the Shields and Staffs under the grid are laid out (Toolbelt mod). '
-				+ 'One Line: both on the same line, saving space. Two Lines: Staffs under Shields.',
+				+ '1 Line: both on the same line, saving space. 2 Lines: Staffs under Shields.',
 			onToggle: function () { applyBodyClasses(); },
 		},
 		{
@@ -599,7 +600,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		setBodyClass('nfNoPanel', optionValue('nfPanel') !== 1);
 		setBodyClass('nfNoNature', optionValue('nfNature') !== 1);
 		setBodyClass('nfNoHeirSwap', optionValue('nfHeirSwap') !== 1);
-		setBodyClass('nfHeirTwoLines', optionValue('nfHeirLines') === 1);
+		setBodyClass('nfHeirTwoLines', optionValue('nfHeirLayout') === 0);
 		setBodyClass('nfNoStory', optionValue('nfStory') !== 1);
 		setBodyClass('nfNoChallBar', optionValue('nfChallenge') !== 1);
 		setBodyClass('nfNoHeirDrops', optionValue('nfHeirDrops') === 0);
@@ -1626,6 +1627,11 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			if (name === 'Daily') text = getCurrentDailyDescription();
 			else text = (sq && c.squaredDescription) || c.description || '';
 			if (typeof text === 'function') text = text.call(c);
+			// The game fills the Scientist numbers in when it shows the text.
+			if (name === 'Scientist' && typeof text === 'string') {
+				const sciLevel = getScientistLevel();
+				text = text.replace('_', getScientistInfo(sciLevel)).replace('*', getScientistInfo(sciLevel, true));
+			}
 		} catch (e) { text = ''; }
 		const lines = [];
 		if (sq) {
