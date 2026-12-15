@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.7.0(Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.7.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
