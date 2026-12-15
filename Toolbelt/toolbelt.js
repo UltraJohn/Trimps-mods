@@ -1,10 +1,12 @@
-// Trimps – Toolbelt 2.8.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.9.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
 //    bone drops (Skeletimps) are in the current Zone or map. Hover a cell to see its enemy.
 //  * A small panel under the battle buttons with your exotic imp bonuses, Blacksmithery zone,
 //    Radortle (Universe 2), Void Map drops and Void Maps. Each row is the grid icon + value; hover it for details.
+//    Each row waits for its unlock (an imp once bought from the Bone Trader, the Void Map rows once your
+//    first Void Map drops), and the panel stays hidden until it has a row, so a fresh save shows none of it.
 //    The Void Map drop row (Settings > Mods, on by default) shows the cells cleared since your last
 //    Void Map over the average cells between drops with your setup; a left click switches it to the
 //    cells left in the drop cooldown, then the chance per cell once drops can happen. Its tooltip has the cooldown, the
@@ -23,12 +25,13 @@
 //      - the coming Nature empowerments (Universe 1 from Z236), with "More" for the next 100 Zones
 //      - your carried Shields and Staffs: click one to equip it, hover for its mods. Both on one line
 //        by default; Settings > Mods can put them on two lines
-//      - "Story so far": every story message up to your highest Zone, newest first
+//      - "Story so far": every story message up to your highest Zone, newest first (from your first
+//        Portal, with the challenge bar)
 //      - during the Snowy event (Dec 15 to Jan 15), a Presimpt box under Story (Settings > Mods, on
 //        by default): what the next Presimpt gives (the game rolls it when you open the one before)
 //        and the time until a Presimpt can give a bone again (30 real minutes after the last one)
 //  * Active challenge (Settings > Mods, Strip by default): the challenge you are running, on the main
-//    screen. Strip: a bar on the first line of the strip, next to Story, with the Zone that completes
+//    screen, from your first Portal. Strip: a bar on the first line of the strip, next to Story, with the Zone that completes
 //    the challenge and the map to clear there, if it ends on one (a Daily shows its bonus); it reads "No active
 //    challenge." when none is running, so the strip never shifts. A C²/C³ shows your best Zone, what
 //    abandoning now adds to the C²/C³ bonus (+1% (9%), the game's own portal sums), and a bar to the next
@@ -137,6 +140,8 @@
 .nfRow > * + * { margin-left: 0.35vw; }
 .nfRow + .nfRow { border-top: 1px solid var(--nt-border, rgba(255, 255, 255, 0.1)); }
 .nfRow[hidden] { display: none; }
+/* Hidden while none of its rows is unlocked yet (a fresh save), so no empty box is drawn. */
+#nfPanel[hidden] { display: none; }
 .nfIcon { width: 1.3em; text-align: center; flex: none; }
 .nfValue { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nfRow .nfIcon.nfLasting { color: #68d391; }
@@ -154,8 +159,10 @@
 
 /* Strip under the grid. No flex gap anywhere: the Steam build runs Chromium 69 (NW.js 0.33), which only
    supports gap in grid layouts, so flex spacing uses margins. */
+/* Dense placement: each part takes the first free cell of its column, so a hidden part (not unlocked
+   yet, or turned off) leaves no empty row and the rest move up. */
 #nfStrip {
-	display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5vh 0.6vw;
+	display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; gap: 0.5vh 0.6vw;
 	margin: 0.6vh 0.4vw 0; color: var(--nt-text, #fff);
 }
 /* Nature and heirlooms take the first free rows of column 1, so without Nature the heirlooms sit
@@ -180,7 +187,7 @@ body.nfHeirTwoLines #nfHeirlooms { flex-direction: column; align-items: flex-sta
 .nfStoryPill .glyphicon { color: #b4a7f5; margin-right: 0.35em; }
 /* Presimpt box: under the Story button, in the yellow of the loot icons. Only during the Snowy event. */
 #nfPresimpt {
-	grid-row: 2 / span 2; grid-column: 2; align-self: start;
+	grid-row: span 2; grid-column: 2; align-self: start;
 	padding: 0.1vh 0.5vw; border-radius: 8px; border: 1px solid rgba(246, 196, 69, 0.55);
 	background: rgba(246, 196, 69, 0.15); color: #fde68a;
 	font-size: 0.85em; line-height: 1.5; white-space: nowrap; cursor: default;
@@ -261,6 +268,7 @@ body.nfHeirDropsDetailed .nfDropMods { display: block; white-space: normal; marg
 
 /* Active challenge, Strip mode: a pill on the first line of the strip, beside Story and as tall as it.
    It stays there (No active challenge.) when nothing is running, so the rows under it never move.
+   Both wait for your first Portal (nfPrePortal), since no challenge can run before it.
    Orange for a Challenge²/³, blue for a normal challenge, green for a Daily. */
 #nfChallenge {
 	grid-row: 1; grid-column: 1; align-self: start; min-width: 0;
@@ -308,6 +316,7 @@ body.nfNoStory #nfChallenge { grid-column: 1 / -1; }
 body.nfNoImpIcons .nfCellIcon, body.nfNoPanel #nfPanel,
 body.nfNoNature #nfNature, body.nfNoHeirSwap #nfHeirlooms, body.nfNoStory #nfStoryBtn, body.nfNoHeirDrops #nfHeirDrops,
 body.nfNoChallBar #nfChallenge, body.nfNoPresimpt #nfPresimpt,
+body.nfPrePortal #nfChallenge, body.nfPrePortal #nfStoryBtn, body.nfPrePortal #nfChallSide,
 body.nfNoNature.nfNoHeirSwap.nfNoStory.nfNoChallBar.nfNoPresimpt #nfStrip { display: none !important; }
 
 /* Prestige warnings. --nt-shadow-sm only exists in Nightshade; elsewhere the fallback is no shadow. */
@@ -654,6 +663,9 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		setBodyClass('nfNoStory', optionValue('nfStory') !== 1);
 		setBodyClass('nfNoChallBar', optionValue('nfChallenge') !== 1);
 		setBodyClass('nfNoPresimpt', optionValue('nfPresimpt') !== 1 || !snowyActive());
+		// The challenge bar and Story wait for the first Portal (Total Portals Used counts Universe 1 ones,
+		// so it is above 0 for anyone who has been to Universe 2).
+		setBodyClass('nfPrePortal', !(game.global.totalPortals > 0));
 		setBodyClass('nfNoHeirDrops', optionValue('nfHeirDrops') === 0);
 		setBodyClass('nfHeirDropsDetailed', optionValue('nfHeirDrops') === 2);
 		applyThemeClasses();
@@ -1175,6 +1187,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	function impRow(name, icon, what, bonusWord) {
 		return {
 			id: name, icon: icon, kind: 'nfLasting', label: name, imp: true,
+			// Exotic imps only spawn once bought from the Bone Trader.
+			show: function () { return !!game.unlocks.imps[name] || impKills(name) > 0; },
 			value: function () { return impValue(name); },
 			grid: function () { const left = impsLeftOnGrid(name); return left ? '+' + left : ''; },
 			tip: function () {
@@ -1190,6 +1204,12 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		};
 	}
 
+	// The Void Map rows wait for the first Void Map: one held now, or any cleared before (the game's
+	// Total Void Maps Cleared stat, this run and earlier runs).
+	function voidMapSeen() {
+		const s = game.stats.totalVoidMaps;
+		return game.global.totalVoidMaps > 0 || (!!s && (s.value > 0 || s.valueTotal > 0));
+	}
 	const ROWS = [
 		impRow('Magnimp', 'glyphicon glyphicon-magnet', function () { return 'loot from maps and Zones (compounding, not ' + heliumOrRadon() + ')'; }, 'Loot'),
 		impRow('Venimp', 'glyphicon glyphicon-baby-formula', function () { return 'Trimp breed speed (compounding)'; }, 'Breed speed'),
@@ -1208,13 +1228,14 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			id: 'VoidDrops', icon: 'glyphicon glyphicon-hourglass', kind: 'nfOther', label: 'Void Map Drops',
-			show: function () { return voidFormulaOk && optionValue('nfVoidDrops') === 1; },
+			show: function () { return voidFormulaOk && optionValue('nfVoidDrops') === 1 && voidMapSeen(); },
 			value: voidDropsValue,
 			tip: voidDropsTip,
 			swap: function () { setVoidMode((voidMode() + 1) % VOID_MODES.length); },
 		},
 		{
 			id: 'Voids', icon: 'glyphicon glyphicon-globe', kind: 'nfOther', label: 'Void Maps',
+			show: voidMapSeen,
 			value: function () {
 				const stacks = Fluffy.isRewardActive('void') ? countStackedVoidMaps() : 0;
 				return prettify(game.global.totalVoidMaps) + (stacks ? ' (' + stacks + ')' : '');
@@ -1280,7 +1301,10 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	const lastImpKills = {};
 	// flipped: imp names whose mode was just swapped by a click (they get the flip animation).
 	function updatePanel(flipped) {
-		if (!document.getElementById('nfPanel')) return;
+		const panel = document.getElementById('nfPanel');
+		if (!panel) return;
+		let any = false;
+		// Each row has its own unlock (show); the rows keep their order whatever unlocks first.
 		ROWS.forEach(function (row) {
 			const el = document.getElementById('nfRow' + row.id);
 			let shown = true, value = '', grid = '';
@@ -1291,6 +1315,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			} catch (e) { shown = false; }
 			if (el.hidden !== !shown) el.hidden = !shown;
 			if (!shown) return;
+			any = true;
 			const v = el.querySelector('.nfValue');
 			if (v.textContent !== value) v.textContent = value;
 			if (!row.imp) {
@@ -1305,6 +1330,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			if (flipped && flipped.indexOf(row.id) !== -1) replayAnimation(v, 'nfFlip');
 			else if (before !== undefined && kills > before) replayAnimation(v, 'nfPulse');
 		});
+		if (panel.hidden !== !any) panel.hidden = !any;
 	}
 
 	/* ------------------------------------------------------------------ Strip under the grid */
