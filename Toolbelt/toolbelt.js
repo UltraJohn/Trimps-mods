@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.6.3 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.7.0(Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -24,6 +24,9 @@
 //      - your carried Shields and Staffs: click one to equip it, hover for its mods. Both on one line
 //        by default; Settings > Mods can put them on two lines
 //      - "Story so far": every story message up to your highest Zone, newest first
+//      - during the Snowy event (Dec 15 to Jan 15), a Presimpt box under Story (Settings > Mods, on
+//        by default): what the next Presimpt gives (the game rolls it when you open the one before)
+//        and the time until a Presimpt can give a bone again (30 real minutes after the last one)
 //  * Active challenge (Settings > Mods, Strip by default): the challenge you are running, on the main
 //    screen. Strip: a bar on the first line of the strip, next to Story, with the Zone that completes
 //    the challenge and the map to clear there, if it ends on one (a C²/C³ shows your best Zone instead, a Daily its bonus); it reads "No active
@@ -60,7 +63,7 @@
 //    your buy amount (so Shift for Max and Alt for Custom work too) and the game's own Fire and
 //    Remove, with the same limits and confirmations.
 //  * Settings > Mods also has an on/off toggle for the grid imp icons, the bonus panel, each part of
-//    the strip under the grid (Nature, heirlooms, story) and the hotkeys (all on by default).
+//    the strip under the grid (Nature, heirlooms, story, Presimpts) and the hotkeys (all on by default).
 //  * The settings are in the Toolbelt box of Settings > Mods, which the Trimps Mod Loader
 //    (mods.js) adds, and are kept in your save like the game's own settings.
 //
@@ -173,6 +176,16 @@ body.nfHeirTwoLines #nfHeirlooms { flex-direction: column; align-items: flex-sta
 }
 .nfStoryPill:hover { background: rgba(180, 167, 245, 0.30); }
 .nfStoryPill .glyphicon { color: #b4a7f5; margin-right: 0.35em; }
+/* Presimpt box: under the Story button, in the yellow of the loot icons. Only during the Snowy event. */
+#nfPresimpt {
+	grid-row: 2 / span 2; grid-column: 2; align-self: start;
+	padding: 0.1vh 0.5vw; border-radius: 8px; border: 1px solid rgba(246, 196, 69, 0.55);
+	background: rgba(246, 196, 69, 0.15); color: #fde68a;
+	font-size: 0.85em; line-height: 1.5; white-space: nowrap; cursor: default;
+}
+#nfPresimpt .glyphicon { margin-right: 0.35em; }
+#nfPresimpt .glyphicon-gift { color: #f6c445; }
+#nfPresimpt .glyphicon-italic { color: #fff; }
 .nfArrow { color: var(--nt-dim, #999); }
 
 .nfNat {
@@ -278,8 +291,8 @@ body.nfNoStory #nfChallenge { grid-column: 1 / -1; }
 /* Mods tab on/off settings */
 body.nfNoImpIcons .nfCellIcon, body.nfNoPanel #nfPanel,
 body.nfNoNature #nfNature, body.nfNoHeirSwap #nfHeirlooms, body.nfNoStory #nfStoryBtn, body.nfNoHeirDrops #nfHeirDrops,
-body.nfNoChallBar #nfChallenge,
-body.nfNoNature.nfNoHeirSwap.nfNoStory.nfNoChallBar #nfStrip { display: none !important; }
+body.nfNoChallBar #nfChallenge, body.nfNoPresimpt #nfPresimpt,
+body.nfNoNature.nfNoHeirSwap.nfNoStory.nfNoChallBar.nfNoPresimpt #nfStrip { display: none !important; }
 
 /* Prestige warnings. --nt-shadow-sm only exists in Nightshade; elsewhere the fallback is no shadow. */
 .upgradeThing.nfPrestigeFill, .upgradeThing.nfPrestigeLine { position: relative; }
@@ -334,6 +347,8 @@ body.nfLightStrip .nfStripLabel { color: #1a202c; }
 body.nfLightStrip .nfStoryPill { background: #5b4bc4; border-color: #4535a8; color: #fff; }
 body.nfLightStrip .nfStoryPill:hover { background: #4c3db3; }
 body.nfLightStrip .nfStoryPill .glyphicon { color: #e4defd; }
+body.nfLightStrip #nfPresimpt { background: #b8860b; border-color: #8a6508; color: #fff; }
+body.nfLightStrip #nfPresimpt .glyphicon-gift { color: #fff1c2; }
 body.nfLightStrip #nfChallenge { background: #b8741f; border-color: #8f5814; }
 body.nfLightStrip #nfChallenge.nfChallReg { background: #2b6cb0; border-color: #1f5288; }
 body.nfLightStrip #nfChallenge.nfChallDaily { background: #2f855a; border-color: #226343; }
@@ -519,6 +534,16 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			onToggle: function () { applyBodyClasses(); },
 		},
 		{
+			key: 'nfPresimpt',
+			titles: ['Presimpt Box: Off', 'Presimpt Box: On'],
+			fallback: 1,
+			description: 'A small box under the Story button during the Snowy event, December 15 to January 15 (Toolbelt mod). '
+				+ 'Top line: what the next Presimpt you open gives, which the game picks when you open the one before it. '
+				+ 'Bottom line: the time until a Presimpt can give a bone again, 30 minutes of real time after the last Presimpt bone. '
+				+ 'Hover it for details and the Presimpts left in the Zone.',
+			onToggle: function () { applyBodyClasses(); updatePresimpt(); },
+		},
+		{
 			key: 'nfChallenge',
 			titles: ['Active Challenge: Off', 'Active Challenge: Strip', 'Active Challenge: Side'],
 			fallback: 1,
@@ -603,6 +628,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		setBodyClass('nfHeirTwoLines', optionValue('nfHeirLayout') === 0);
 		setBodyClass('nfNoStory', optionValue('nfStory') !== 1);
 		setBodyClass('nfNoChallBar', optionValue('nfChallenge') !== 1);
+		setBodyClass('nfNoPresimpt', optionValue('nfPresimpt') !== 1 || !snowyActive());
 		setBodyClass('nfNoHeirDrops', optionValue('nfHeirDrops') === 0);
 		setBodyClass('nfHeirDropsDetailed', optionValue('nfHeirDrops') === 2);
 		applyThemeClasses();
@@ -1295,6 +1321,13 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		story.addEventListener('click', function () { tooltip('hide'); showStory(); story.blur(); });
 		strip.appendChild(story);
 
+		const presimpt = el('div');
+		presimpt.id = 'nfPresimpt';
+		presimpt.innerHTML = '<div><span class="glyphicon glyphicon-gift" aria-hidden="true"></span><span class="nfPresNext"></span></div>'
+			+ '<div><span class="glyphicon glyphicon-italic" aria-hidden="true"></span><span class="nfPresBone"></span></div>';
+		hoverTip(presimpt, 'Presimpts', presimptTip);
+		strip.appendChild(presimpt);
+
 		container.appendChild(strip);
 		updateStrip();
 	}
@@ -1701,6 +1734,52 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		updateNature();
 		updateHeirlooms();
 		renderChallenge();
+		updatePresimpt();
+	}
+
+	// --- Presimpts (Snowy event). From the game's givePresimptLoot: opening a Presimpt gives what
+	// game.global.presimptStore holds, then rolls the next one. Bones join the roll (1 of 19 entries)
+	// only 30 minutes of real time after lastBonePresimpt, which is set when a bone is opened.
+	const PRESIMPT_BONE_WAIT = 30 * 60000;
+	const PRESENT_NAMES = { food: 'Food', wood: 'Wood', metal: 'Metal', gems: 'Gems', fragments: 'Fragments', bones: 'Bone!' };
+	// The box is as wide as the Story button; a longer word would widen that column and squeeze the strip.
+	const PRESENT_SHORT = { fragments: 'Frags' };
+	function snowyActive() {
+		return typeof holidayObj !== 'undefined' && holidayObj.checkActive('Snowy');
+	}
+	function presentName(short) {
+		const item = game.global.presimptStore;
+		return (short && PRESENT_SHORT[item]) || PRESENT_NAMES[item] || String(item || '');
+	}
+	function presimptBoneLeft() {
+		return Math.max(0, (game.global.lastBonePresimpt || 0) + PRESIMPT_BONE_WAIT - Date.now());
+	}
+	function minutesSeconds(ms) {
+		const s = Math.ceil(ms / 1000);
+		const sec = s % 60;
+		return Math.floor(s / 60) + ':' + (sec < 10 ? '0' : '') + sec;
+	}
+	function presimptBoneText() {
+		const left = presimptBoneLeft();
+		return left > 0 ? minutesSeconds(left) : 'Ready';
+	}
+	function updatePresimpt() {
+		const box = document.getElementById('nfPresimpt');
+		if (!box || optionValue('nfPresimpt') !== 1 || !snowyActive()) return;
+		const next = box.querySelector('.nfPresNext'), bone = box.querySelector('.nfPresBone');
+		const nextText = presentName(true), boneText = presimptBoneText();
+		if (next.textContent !== nextText) next.textContent = nextText;
+		if (bone.textContent !== boneText) bone.textContent = boneText;
+	}
+	function presimptTip() {
+		const bones = game.global.presimptStore === 'bones';
+		const left = presimptBoneLeft();
+		const inZone = impsLeftOnGrid('Presimpt');
+		return '<b>Next present:</b> ' + (bones ? 'a bone' : presentName())
+			+ '<br>' + (bones ? 'The next Presimpt you open has a bone in it.' : 'The game picks each present when you open the Presimpt before it.')
+			+ '<br><br><b>Bone:</b> ' + (left > 0 ? 'possible again in ' + minutesSeconds(left) : 'possible now')
+			+ '<br>A Presimpt can only roll a bone 30 minutes (real time) after the last Presimpt bone. After that, each one you open has a 1 in 19 chance to roll one, and you get it from the Presimpt after it.'
+			+ '<br><br>Presimpts left in this Zone: ' + inZone;
 	}
 	// The map chooser and the extra info under the grid need that space, so step aside for them.
 	function updateStripVisibility() {
