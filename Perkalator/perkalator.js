@@ -1,10 +1,14 @@
-// Trimps – Perkalator 2.1.0 (Steam mod, formerly Nice Perks)
+// Trimps – Perkalator 2.2.0 (Steam mod, formerly Nice Perks)
 //
 // Adds a perk preset list and an Optimize button next to Cancel and Respec in the Portal and
 // View Perks windows. Optimize works out the best perks for the chosen preset (Perky in
 // Universe 1, Surky in Universe 2) straight from the game, uses your respec if one is available,
 // and fills the perks in through the game's own Import Perks step. Nothing is kept until you
 // press Confirm (or Activate Portal); Cancel throws it away. Turn it off in Settings > Mods.
+//
+// The target zone is automatic (this run, or where your last run in that universe portalled), shown
+// greyed in the Target box after the preset list. Type a zone there to use your own instead, for example
+// after a short challenge run; clear the box to go back to automatic. Kept per universe.
 //
 // Also colours the change the game shows after a perk level while you change perks, such as
 // "(+15)" in green and "(-3)" in red (Perk Change Colors in Settings > Mods).
@@ -39,7 +43,7 @@
 (function () {
 	'use strict';
 
-	const VERSION = '2.1.0';
+	const VERSION = '2.2.0';
 	const IGNORE_VERSION_CHECK = false;
 	const FINGERPRINTS = {
 		respecPerks: 'd7dac3ed',
@@ -128,9 +132,26 @@
 		}
 	}
 
-	// Last zone to clear: where this run is (or ended), else where the last run in that
-	// universe portalled.
+	// Target zone you typed in the box next to the preset list, per universe (empty: automatic).
+	// Kept in localStorage, since the game's settings only hold a choice from a list.
+	const TARGET_KEYS = { 1: 'perkalatorTargetU1', 2: 'perkalatorTargetU2' };
+	function manualTarget(universe) {
+		let v = null;
+		try { v = parseInt(localStorage.getItem(TARGET_KEYS[universe]), 10); } catch (e) { /* no storage */ }
+		return v > 0 ? v : null;
+	}
+	function setManualTarget(universe, zone) {
+		try {
+			if (zone > 0) localStorage.setItem(TARGET_KEYS[universe], String(zone));
+			else localStorage.removeItem(TARGET_KEYS[universe]);
+		} catch (e) { /* no storage */ }
+	}
 	function targetZone(universe) {
+		return manualTarget(universe) || autoTargetZone(universe);
+	}
+	// Automatic target, the last zone to clear: where this run is (or ended), else where the last run in
+	// that universe portalled. A short run (a challenge for a perk, a C²) pulls it down, hence the box.
+	function autoTargetZone(universe) {
 		const g = game.global;
 		const last = universe === 2 ? g.lastRadonPortal : g.lastPortal;
 		let zone = g.universe === universe ? Math.max(g.world, last || 0) : (last || 0);
@@ -1472,6 +1493,21 @@
 #nfPerkPreset:hover, #nfPerkPreset:focus { background-color: #195a73; }
 #nfPerkPreset option, #nfPerkPreset optgroup { font-size: 14px; color: #fff; background-color: #222; }
 #nfPerkPreset option:disabled { color: #999; }
+/* Target box: your own target zone; empty shows the automatic one greyed. Same look as the preset
+   half: one flat segment, a small "Target:" over the zone, no box inside it. */
+#nfPerkControls .nfTargetHalf {
+	display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; padding: 0 0.8vw;
+	border-left: 1px solid #17526a; font-size: 1.45vw; font-weight: normal; line-height: 1.1;
+	color: #9fc9d9; background-color: #1d6580; cursor: text;
+}
+.nfTargetLabel { font-size: 0.7em; letter-spacing: 0.02em; }
+#nfPerkControls .nfTargetHalf:hover, #nfPerkControls .nfTargetHalf:focus-within { background-color: #195a73; }
+#nfPerkTarget {
+	width: 3em; height: auto; margin: 0; padding: 0; border: 0; border-bottom: 1px solid transparent; border-radius: 0; outline: 0;
+	font: inherit; line-height: 1.1; color: #fff; background: transparent; text-align: center; box-shadow: none;
+}
+#nfPerkTarget::placeholder { color: #8fb8c8; opacity: 1; }
+#nfPerkTarget:focus { border-bottom-color: #9fd3e6; }
 /* Perk level change: light green up, light red down; a thin dark outline keeps it readable on
    the grey cells of the light themes (on dark cells it does not show). */
 .nfLvUp { color: #9ae6b4; }
@@ -1500,7 +1536,9 @@
 			? 'Weights: attack ' + round(w[0]) + ', health ' + round(w[1]) + ', Radon ' + round(w[2]) + '.'
 			: 'Weights: helium ' + round(w[0]) + ', attack ' + round(w[1]) + ', health ' + round(w[2]) + ', Fluffy ' + round(w[3]) + '.';
 		let text = escapeHtml(p.text) + '<br>'
-			+ 'Target zone ' + prettify(targetZone(universe)) + '. ' + escapeHtml(weights);
+			+ 'Target zone ' + prettify(targetZone(universe))
+			+ (manualTarget(universe) ? ' (yours; clear the Target box for automatic, Z' + prettify(autoTargetZone(universe)) + ')' : ' (automatic: this run or your last Portal; type a zone in the Target box to set your own)')
+			+ '. ' + escapeHtml(weights);
 		if (universe === 2) {
 			const run = surkyRunValues();
 			text += '<br>From ' + (game.global.universe === 2 ? 'this run' : 'defaults (you are in Universe 1)') + ': ' + prettify(run.tributes) + ' Tributes, '
@@ -1589,7 +1627,53 @@
 		half.appendChild(caret);
 		wrap.appendChild(btn);
 		wrap.appendChild(half);
+		wrap.appendChild(makeTargetBox());
 		return wrap;
+	}
+
+	// Target box: your own target zone for this universe; empty (the automatic zone shows greyed) to go back.
+	function makeTargetBox() {
+		// A span, not a label: the game's style.css forces every label to display: inline.
+		const box = document.createElement('span');
+		box.className = 'nfTargetHalf';
+		box.addEventListener('mousedown', function (e) {
+			if (e.target !== input) { e.preventDefault(); input.focus(); }
+		});
+		box.appendChild(Object.assign(document.createElement('span'), { className: 'nfTargetLabel', textContent: 'Target:' }));
+		const input = document.createElement('input');
+		input.id = 'nfPerkTarget';
+		input.type = 'text';
+		input.setAttribute('inputmode', 'numeric');
+		input.setAttribute('maxlength', '5');
+		input.setAttribute('aria-label', 'Target zone');
+		function commit() {
+			const universe = portalUniverse;
+			const zone = parseInt(input.value.replace(/\D/g, ''), 10);
+			setManualTarget(universe, zone > 0 ? zone : 0);
+			fillTargetBox(input, universe);
+		}
+		input.addEventListener('change', commit);
+		// The game's hotkeys must not see what is typed here.
+		input.addEventListener('keydown', function (e) {
+			e.stopPropagation();
+			if (e.key === 'Enter' || e.key === 'Escape') {
+				if (e.key === 'Escape') fillTargetBox(input, portalUniverse);
+				input.blur();
+			}
+		});
+		input.addEventListener('keyup', function (e) { e.stopPropagation(); });
+		input.addEventListener('keypress', function (e) { e.stopPropagation(); });
+		box.addEventListener('mouseover', showTip);
+		box.addEventListener('mouseout', function () { tooltip('hide'); });
+		input.addEventListener('focus', function () { tooltip('hide'); input.select(); });
+		box.appendChild(input);
+		return box;
+	}
+	function fillTargetBox(input, universe) {
+		const manual = manualTarget(universe);
+		input.value = manual ? String(manual) : '';
+		input.placeholder = String(autoTargetZone(universe));
+		input.setAttribute('data-universe', String(universe));
 	}
 
 	function enabled() { return TrimpsModLoader.value('nfPerkOptimize') === 1; }
@@ -1612,6 +1696,11 @@
 		const select = document.getElementById('nfPerkPreset');
 		if (select.getAttribute('data-universe') !== String(portalUniverse) || select.value !== chosenPreset(portalUniverse).key) {
 			if (document.activeElement !== select) buildOptions(select, portalUniverse);
+		}
+		const target = document.getElementById('nfPerkTarget');
+		if (target && document.activeElement !== target) {
+			const auto = String(autoTargetZone(portalUniverse));
+			if (target.getAttribute('data-universe') !== String(portalUniverse) || target.placeholder !== auto) fillTargetBox(target, portalUniverse);
 		}
 	}
 
