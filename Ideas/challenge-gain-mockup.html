@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Toolbelt: C² gain mockups</title>
+<style>
+body { margin: 0; padding: 24px 32px 60px; background: #1b1b1b; color: #ddd; font-family: Verdana, Geneva, sans-serif; font-size: 14px; }
+h1 { font-size: 20px; color: #fff; margin: 0 0 4px; }
+h2 { font-size: 16px; color: #fff; margin: 34px 0 6px; border-bottom: 1px solid #333; padding-bottom: 6px; }
+p.lead, p.note { color: #aaa; max-width: 900px; line-height: 1.45; margin: 4px 0 10px; }
+p.note { font-size: 12px; }
+code { color: #ffcf85; }
+
+/* State picker */
+#states { position: sticky; top: 0; z-index: 5; background: #1b1b1b; padding: 12px 0; border-bottom: 1px solid #333; }
+#states button { margin: 0 6px 6px 0; padding: 6px 12px; border-radius: 999px; border: 1px solid #555; background: #2a2a2a; color: #ddd; cursor: pointer; font: inherit; font-size: 13px; }
+#states button.on { background: #e0a243; border-color: #e0a243; color: #1a1a1a; font-weight: bold; }
+#gameText { margin-top: 6px; font-size: 12px; color: #aaa; max-width: 1000px; }
+#gameText .g { color: #6c6; } #gameText .r { color: #e66; }
+
+/* One mockup row */
+.opt { display: flex; align-items: flex-start; margin: 10px 0 0; }
+.opt .lbl { flex: none; width: 230px; padding-top: 4px; }
+.opt .lbl b { color: #fff; display: block; }
+.opt .lbl span { color: #999; font-size: 12px; }
+.stripBox { width: 560px; padding: 8px; background: #000; border: 1px solid #333; border-radius: 4px; }
+
+/* Copied from toolbelt.js (vw swapped for px at a 1920 wide window) */
+.chall { display: flex; align-items: center; padding: 2px 13px; overflow: hidden; white-space: nowrap;
+	border-radius: 999px; border: 1px solid #e0a243;
+	background: linear-gradient(90deg, rgba(224,162,67,0.35), rgba(224,162,67,0.08)); color: #fff; }
+.chall > * + * { margin-left: 10px; }
+.tag { flex: none; padding: 0 9px; border-radius: 999px; line-height: 1.2; background: #e0a243; color: #1a1a1a; font-weight: bold; }
+.name { flex: none; font-weight: bold; }
+.right { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto !important; padding-left: 10px; color: #ddd; }
+
+/* New bits */
+.up { color: #7ee08f; font-weight: bold; }
+.flat { color: #999; }
+.wait { color: #f0a868; }
+.dim { color: #aaa; }
+.chip { flex: none; padding: 0 8px; border-radius: 999px; line-height: 1.2; font-weight: bold; }
+.chip.up { background: #3f9b52; color: #fff; }
+.chip.flat { background: rgba(255,255,255,0.14); color: #ccc; font-weight: normal; }
+.chip.wait { background: rgba(240,168,104,0.22); color: #f6c08f; font-weight: normal; }
+.bar { flex: none; width: 70px; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.15); overflow: hidden; }
+.bar i { display: block; height: 100%; background: #7ee08f; }
+
+/* Side panel: the Zone box left of the grid */
+.sideRow { display: flex; flex-wrap: wrap; }
+.side { width: 210px; margin: 0 16px 16px 0; }
+.side .cap { font-size: 12px; color: #999; margin-bottom: 4px; }
+.side .cap b { color: #fff; }
+.zoneBox { background: #000; border: 1px solid #444; border-radius: 4px; padding: 8px 10px; text-align: center; }
+.zoneBox .zn { font-size: 20px; color: #fff; }
+.zoneBox .mb { font-size: 13px; color: #ccc; }
+.sideLine { display: block; margin-top: 2px; font-size: 14px; font-weight: bold; color: #ffcf85; }
+.sideSub { display: block; font-size: 12px; font-weight: normal; }
+
+/* Tooltip preview */
+.tip { width: 420px; background: rgba(0,0,0,0.9); border: 1px solid #777; border-radius: 4px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+.tip .tt { font-size: 15px; color: #fff; border-bottom: 1px solid #555; padding-bottom: 4px; margin-bottom: 6px; }
+.tip table { border-collapse: collapse; margin: 4px 0; }
+.tip td { padding: 1px 14px 1px 0; }
+.tip td:last-child { text-align: right; padding-right: 0; }
+</style>
+</head>
+<body>
+
+<h1>Toolbelt challenge bar: showing what abandoning now would add</h1>
+<p class="lead">Each idea is drawn with the real strip CSS. Pick a run state below and every mockup updates. The numbers come from the same sums the game uses for the portal text:
+<code>getIndividualSquaredReward(part, world) − getIndividualSquaredReward(part)</code>, summed over the parts, added to <code>countChallengeSquaredReward()</code>.</p>
+
+<h2>Round 2: room for before → after (total)</h2>
+<p class="note">Your save: Enlightened, Zone 800, best Z690, next step Z810. The bar is drawn at Z805 (half way) so it shows. Same width as the strip at 1920 wide; the last row uses a longer name and bigger numbers to show the worst case.</p>
+<div id="round2"></div>
+
+<div id="states"></div>
+
+<h2>Your picks: try these</h2>
+<p class="note">The bar fills to the next zone where the bonus goes up. Green while you're beating your best, grey while you're still below it (it fills toward your best), orange before the first reward step.</p>
+<div id="picks"></div>
+<div class="sideRow" id="pickSide" style="margin-top:14px"></div>
+
+<h2>Strip mode (all ideas)</h2>
+<p class="note">Today the right side reads <i>Best Z60</i>. Each option changes only that right-hand part, so the tag and name stay where they are.</p>
+<div id="strip"></div>
+
+<h2>Side mode</h2>
+<p class="note">Today it is one gold line, <i>C² Trapper</i>, under the Zone name and Map Bonus. The box is narrow (about 11% of the window), so these stay short.</p>
+<div class="sideRow" id="side"></div>
+
+<h2>Hover tooltip (goes with any option)</h2>
+<p class="note">The bar stays short; the full sum moves into the hover, in the same table style as the Void Map tip.</p>
+<div id="tip"></div>
+
+<script>
+var STATES = {
+	gain: { label: 'Beating best (C²)', tag: 'C²', u: 2, name: 'Trapper', zone: 63, best: 60, add: 1, total: 8, step: 65, prevStep: 60, game: 'g' },
+	flat: { label: 'Below best', tag: 'C²', u: 2, name: 'Trapper', zone: 45, best: 60, add: 0, total: 8, step: 65, prevStep: 60, game: 'r' },
+	early: { label: 'Too early (no best yet)', tag: 'C²', u: 2, name: 'Trapper', zone: 7, best: 0, add: 0, total: 8, step: 10, prevStep: 0, game: 'w' },
+	big: { label: 'Big gain (C³ + C∞)', tag: 'C³', u: 3, name: 'Quagmire', zone: 92, best: 70, add: 7, total: 46, step: 95, prevStep: 90, inf: 1890, game: 'g' },
+	multi: { label: 'Combined challenge', tag: 'C²', u: 2, name: 'Combo', parts: 'Coord + Trimp', zone: 58, best: 50, add: 3, total: 23, step: 60, prevStep: 55, game: 'g' }
+};
+var cur = 'gain';
+
+function sup(s) { return s.u === 2 ? '²' : '³'; }
+function gameSentence(s) {
+	var c = 'Challenge<sup>' + s.u + '</sup>';
+	if (s.game === 'g') return '<span class="g">If you abandon the challenge now, you\'ll add ' + s.add + '% to your total ' + c + ' bonus, bringing it to ' + (s.total + s.add) + '%.</span>';
+	if (s.game === 'r') return '<span class="r">If you abandon the challenge now, your total ' + c + ' bonus will stay at ' + s.total + '%.</span>';
+	return '<span class="r">You\'ll need to reach at least Zone ' + s.step + ' before you\'ll add anything to your current ' + c + ' bonus of ' + s.total + '%.</span>';
+}
+function bestTxt(s) { return s.best > 0 ? 'Best Z' + s.best : 'No best yet'; }
+function pill(s, right) {
+	return '<div class="chall"><span class="tag">' + s.tag + '</span><span class="name">' + s.name + '</span>'
+		+ (s.parts ? '<span class="dim">' + s.parts + '</span>' : '') + right + '</div>';
+}
+
+var STRIP = [
+	{ t: 'A. Arrow on the end', d: 'Best stays; gain and new total added after it.',
+	  f: function (s) {
+		if (s.add > 0) return '<span class="right">' + bestTxt(s) + ' · <span class="up">+' + s.add + '% → ' + (s.total + s.add) + '%</span></span>';
+		if (s.best > 0) return '<span class="right">' + bestTxt(s) + ' · <span class="flat">' + s.total + '%</span></span>';
+		return '<span class="right">' + bestTxt(s) + ' · <span class="wait">first % at Z' + s.step + '</span></span>';
+	} },
+	{ t: 'B. Gain chip', d: 'A small green pill like the tag. Grey when nothing to gain.',
+	  f: function (s) {
+		var chip = s.add > 0 ? '<span class="chip up">+' + s.add + '%</span>'
+			: s.best > 0 ? '<span class="chip flat">+0%</span>' : '<span class="chip wait">Z' + s.step + '</span>';
+		return '<span class="right">' + bestTxt(s) + '</span>' + chip;
+	} },
+	{ t: 'C. Like the portal', d: 'Shorthand of the game\'s own sentence.',
+	  f: function (s) {
+		if (s.add > 0) return '<span class="right">Abandon now: <span class="up">+' + s.add + '%</span> (' + (s.total + s.add) + '% total)</span>';
+		if (s.best > 0) return '<span class="right">Abandon now: <span class="flat">no gain (beat Z' + s.best + ')</span></span>';
+		return '<span class="right">Abandon now: <span class="wait">nothing until Z' + s.step + '</span></span>';
+	} },
+	{ t: 'D. Zone vs best', d: 'Swaps “Best Z60” for this run against it.',
+	  f: function (s) {
+		var vs = s.best > 0 ? 'Z' + s.zone + ' / Z' + s.best : 'Z' + s.zone + ' / –';
+		var g = s.add > 0 ? '<span class="up">+' + s.add + '%</span>' : s.best > 0 ? '<span class="flat">+0%</span>' : '<span class="wait">Z' + s.step + '</span>';
+		return '<span class="right">' + vs + ' · ' + g + '</span>';
+	} },
+	{ t: 'E. Next step bar', d: 'Gain now, plus a thin bar to the next reward step.',
+	  f: function (s) {
+		var pct = Math.max(0, Math.min(100, (s.zone - s.prevStep) / (s.step - s.prevStep) * 100));
+		var g = s.add > 0 ? '<span class="up">+' + s.add + '%</span>' : s.best > 0 ? '<span class="flat">+0%</span>' : '<span class="wait">+0%</span>';
+		return '<span class="right">' + g + ' · next Z' + Math.max(s.step, s.best > s.zone ? s.best + 1 : 0) + '</span><span class="bar"><i style="width:' + pct + '%"></i></span>';
+	} }
+];
+
+var SIDE = [
+	{ t: '1. Same line', d: 'Gain on the end of the existing line.',
+	  f: function (s) {
+		var g = s.add > 0 ? ' <span class="up">+' + s.add + '%</span>' : '';
+		return '<span class="sideLine">' + s.tag + ' ' + s.name + g + '</span>';
+	} },
+	{ t: '2. Second line', d: 'Small line under it, coloured by state.',
+	  f: function (s) {
+		var sub = s.add > 0 ? '<span class="sideSub up">+' + s.add + '% → ' + (s.total + s.add) + '%</span>'
+			: s.best > 0 ? '<span class="sideSub flat">' + s.total + '% · beat Z' + s.best + '</span>'
+			: '<span class="sideSub wait">first % at Z' + s.step + '</span>';
+		return '<span class="sideLine">' + s.tag + ' ' + s.name + sub + '</span>';
+	} },
+	{ t: '3. Second line with best', d: 'Brings the best Zone over from the strip.',
+	  f: function (s) {
+		var g = s.add > 0 ? ' · <span class="up">+' + s.add + '%</span>' : '';
+		return '<span class="sideLine">' + s.tag + ' ' + s.name + '<span class="sideSub dim">' + bestTxt(s) + g + '</span></span>';
+	} },
+	{ t: '4. Total only', d: 'Just the bonus you would end on.',
+	  f: function (s) {
+		var t = s.add > 0 ? '<span class="up">' + (s.total + s.add) + '%</span>' : '<span class="flat">' + s.total + '%</span>';
+		return '<span class="sideLine">' + s.tag + ' ' + s.name + ' ' + t + '</span>';
+	} }
+];
+
+// Bar: beating best -> progress to next step (green); below best -> zone toward best (grey); too early -> toward first step (orange).
+function barHtml(s) {
+	var cls, pct;
+	if (s.add > 0) { cls = '#7ee08f'; pct = (s.zone - s.prevStep) / (s.step - s.prevStep); }
+	else if (s.best > 0) { cls = '#9a9a9a'; pct = s.zone / s.best; }
+	else { cls = '#f0a868'; pct = s.zone / s.step; }
+	pct = Math.max(0, Math.min(1, pct)) * 100;
+	return '<span class="bar"><i style="width:' + pct + '%;background:' + cls + '"></i></span>';
+}
+function barTitle(s) {
+	if (s.add > 0) return 'Next +% at Z' + s.step;
+	if (s.best > 0) return 'Z' + s.zone + ' of Z' + s.best;
+	return 'First % at Z' + s.step;
+}
+var PICKS = [
+	{ t: 'A', d: 'Arrow on the end.', f: STRIP[0].f },
+	{ t: 'A + bar', d: 'Same, with the step bar after it.', f: function (s) { return STRIP[0].f(s) + barHtml(s); } },
+	{ t: 'A + bar + next', d: 'Also names the zone the bar fills to.', f: function (s) {
+		var next = s.add > 0 ? 'Z' + s.step : s.best > 0 ? 'Z' + s.best : 'Z' + s.step;
+		return STRIP[0].f(s) + barHtml(s) + '<span class="dim" style="flex:none">' + next + '</span>';
+	} }
+];
+var PICK_SIDE = [
+	{ t: 'Option 2', d: 'Second line, coloured by state.', f: SIDE[1].f },
+	{ t: 'Option 2 + bar', d: 'Bar under the second line.', f: function (s) {
+		return SIDE[1].f(s) + '<span style="display:flex;justify-content:center;margin-top:3px">' + barHtml(s) + '</span>';
+	} }
+];
+
+function tipHtml(s) {
+	var rows = '<tr><td>This run</td><td>Zone ' + s.zone + '</td></tr>'
+		+ '<tr><td>Best</td><td>' + (s.best > 0 ? 'Zone ' + s.best : 'none yet') + '</td></tr>'
+		+ '<tr><td>Abandon now adds</td><td class="' + (s.add > 0 ? 'up' : 'flat') + '">+' + s.add + '%</td></tr>'
+		+ '<tr><td>C' + sup(s) + ' bonus</td><td>' + s.total + '% → <b>' + (s.total + s.add) + '%</b></td></tr>'
+		+ '<tr><td>Next +% at</td><td>Zone ' + s.step + '</td></tr>'
+		+ (s.inf ? '<tr><td>C∞ bonus</td><td>' + s.inf + '%</td></tr>' : '');
+	return '<div class="tip"><div class="tt">' + s.tag + ' ' + s.name + '</div><table>' + rows + '</table>'
+		+ '<div class="dim" style="font-size:12px">…then the challenge description as today.</div></div>';
+}
+
+function render() {
+	var s = STATES[cur];
+	var b = '';
+	for (var k in STATES) b += '<button data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '">' + STATES[k].label + '</button>';
+	b += '<div id="gameText">Game says (portal): ' + gameSentence(s) + ' &nbsp;·&nbsp; Zone ' + s.zone + '</div>';
+	document.getElementById('states').innerHTML = b;
+
+	var p = '';
+	PICKS.forEach(function (o) {
+		p += '<div class="opt"><div class="lbl"><b>' + o.t + '</b><span>' + o.d + '</span></div><div class="stripBox" title="' + barTitle(s) + '">' + pill(s, o.f(s)) + '</div></div>';
+	});
+	document.getElementById('picks').innerHTML = p;
+	var ps = '';
+	PICK_SIDE.forEach(function (o) {
+		ps += '<div class="side"><div class="cap"><b>' + o.t + '</b><br>' + o.d + '</div><div class="zoneBox"><div class="zn">Zone ' + s.zone + '</div><div class="mb">Map Bonus: 0</div>' + o.f(s) + '</div></div>';
+	});
+	document.getElementById('pickSide').innerHTML = ps;
+
+	var h = '<div class="opt"><div class="lbl"><b>Today</b><span>For comparison.</span></div><div class="stripBox">'
+		+ pill(s, '<span class="right">' + bestTxt(s) + '</span>') + '</div></div>';
+	STRIP.forEach(function (o) {
+		h += '<div class="opt"><div class="lbl"><b>' + o.t + '</b><span>' + o.d + '</span></div><div class="stripBox">' + pill(s, o.f(s)) + '</div></div>';
+	});
+	document.getElementById('strip').innerHTML = h;
+
+	var sh = '<div class="side"><div class="cap"><b>Today</b></div><div class="zoneBox"><div class="zn">Zone ' + s.zone + '</div><div class="mb">Map Bonus: 0</div><span class="sideLine">' + s.tag + ' ' + s.name + '</span></div></div>';
+	SIDE.forEach(function (o) {
+		sh += '<div class="side"><div class="cap"><b>' + o.t + '</b><br>' + o.d + '</div><div class="zoneBox"><div class="zn">Zone ' + s.zone + '</div><div class="mb">Map Bonus: 0</div>' + o.f(s) + '</div></div>';
+	});
+	document.getElementById('side').innerHTML = sh;
+	document.getElementById('tip').innerHTML = tipHtml(s);
+}
+(function () {
+	var g = '<span class="up">1638% → 4060%</span> <span class="dim">(31.8e3%)</span>';
+	var bar = '<span class="bar"><i style="width:50%"></i></span>';
+	var smallBar = '<span class="bar" style="width:40px"><i style="width:50%"></i></span>';
+	function row(t, d, inner, name) {
+		return '<div class="opt"><div class="lbl"><b>' + t + '</b><span>' + d + '</span></div><div class="stripBox" style="width:740px">'
+			+ '<div class="chall"><span class="tag">C²</span><span class="name">' + (name || 'Enlightened') + '</span>' + inner + '</div></div></div>';
+	}
+	var h = '';
+	h += row('Now', 'Everything on one line.', '<span class="right">Best Z690 · ' + g + '</span>' + bar + '<span class="dim" style="flex:none">Z810</span>');
+	h += row('R1. Drop the best', 'The before % already stands for your best; Best Z690 moves to the hover only.',
+		'<span class="right">' + g + '</span>' + bar + '<span class="dim" style="flex:none">Z810</span>');
+	h += row('R2. Zones round the bar', 'Best on the left of the bar, next step on the right: the bar sits between them.',
+		'<span class="right">' + g + '</span><span class="dim" style="flex:none">Z690</span>' + bar + '<span class="dim" style="flex:none">Z810</span>');
+	h += row('R3. Next inside the bar', 'A wider bar with the next Zone written on it; best in the hover.',
+		'<span class="right">' + g + '</span><span style="flex:none;position:relative;width:90px;height:16px;border-radius:8px;background:rgba(255,255,255,0.15);overflow:hidden">'
+		+ '<i style="position:absolute;left:0;top:0;bottom:0;width:50%;background:rgba(126,224,143,0.55)"></i>'
+		+ '<span style="position:relative;display:block;text-align:center;font-size:11px;line-height:16px;color:#fff">Z810</span></span>');
+	h += row('R4. Bar under the pill', 'A thin bar along the bottom edge of the pill; next Zone in the hover. Takes no width.',
+		'<span class="right">Best Z690 · ' + g + '</span>').replace('<div class="chall">', '<div class="chall" style="position:relative">').replace(/<\/div><\/div><\/div>$/,
+		'<span style="position:absolute;left:14px;right:14px;bottom:0;height:3px;margin:0;background:rgba(255,255,255,0.12)"><i style="display:block;height:100%;width:50%;background:#7ee08f"></i></span></div></div></div>');
+	h += row('R1, worst case', 'Long name, big numbers.',
+		'<span class="right"><span class="up">12.3e3% → 14.6e3%</span> <span class="dim">(128e3%)</span></span>' + bar + '<span class="dim" style="flex:none">Z810</span>', 'Trappapalooza');
+	document.getElementById('round2').innerHTML = h;
+})();
+document.addEventListener('click', function (e) {
+	var k = e.target.getAttribute && e.target.getAttribute('data-k');
+	if (k) { cur = k; render(); }
+});
+render();
+</script>
+</body>
+</html>

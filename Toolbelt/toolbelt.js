@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.7.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.8.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -29,9 +29,11 @@
 //        and the time until a Presimpt can give a bone again (30 real minutes after the last one)
 //  * Active challenge (Settings > Mods, Strip by default): the challenge you are running, on the main
 //    screen. Strip: a bar on the first line of the strip, next to Story, with the Zone that completes
-//    the challenge and the map to clear there, if it ends on one (a C²/C³ shows your best Zone instead, a Daily its bonus); it reads "No active
-//    challenge." when none is running, so the strip never shifts. Side: one line in the Zone box left
-//    of the grid. Hover either for the challenge description. Off hides both.
+//    the challenge and the map to clear there, if it ends on one (a Daily shows its bonus); it reads "No active
+//    challenge." when none is running, so the strip never shifts. A C²/C³ shows your best Zone, what
+//    abandoning now adds to the C²/C³ bonus (+1% (9%), the game's own portal sums), and a bar to the next
+//    Zone that adds more. Side: a line in the Zone box left of the grid (a C²/C³ adds the gain and the bar
+//    under it). Hover either for the challenge description (a C²/C³ also gets the sums). Off hides both.
 //  * Map preset hotkeys: Q, W, E, R pick presets 1–4 while the map screen is open. (In that screen
 //    they replace the game's own E shortcut.) Follows the game's Hotkeys setting.
 //  * Shift for Max and Alt for Custom (Settings > Mods, on by default): while Shift is held, the
@@ -274,7 +276,8 @@ body.nfNoStory #nfChallenge { grid-column: 1 / -1; }
 	background: #e0a243; color: #1a1a1a; font-weight: bold;
 }
 .nfChallName { flex: none; font-weight: bold; }
-.nfChallParts { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #ddd; }
+/* Gives up its room before the right side does, so the C² gain stays whole (the hover lists the parts). */
+.nfChallParts { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #ddd; }
 /* Shrinks last, with an ellipsis, so a long map name in the goal cannot push the bar out of shape. */
 #nfChallenge .nfChallRight { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto; padding-left: 0.5vw; color: #ddd; }
 #nfChallenge.nfChallReg { border-color: #4fb3f0; background: linear-gradient(90deg, rgba(79, 179, 240, 0.32), rgba(79, 179, 240, 0.08)); }
@@ -285,6 +288,19 @@ body.nfNoStory #nfChallenge { grid-column: 1 / -1; }
 /* Side mode: one line in the Zone box left of the grid, under the Zone name and Map Bonus. */
 #nfChallSide { display: block; margin-top: 2px; font-size: 0.75vw; font-weight: bold; color: #ffcf85; cursor: default; }
 #nfChallSide[hidden] { display: none; }
+/* C²/C³: what abandoning now adds, and a bar to the next Zone that adds more.
+   Green when it adds (or past the best), grey under a best, orange before the first reward. */
+.nfGainUp { color: #7ee08f; font-weight: bold; }
+.nfGainBelow, .nfGainPast { color: #aaa; }
+.nfGainWait { color: #f0a868; }
+.nfChallBar { flex: none; display: inline-block; width: 3.6vw; height: 0.6vh; min-height: 4px; border-radius: 3px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.nfChallBar i { display: block; height: 100%; background: #7ee08f; }
+.nfChallBar.nfGainBelow i { background: #9a9a9a; }
+.nfChallBar.nfGainWait i { background: #f0a868; }
+#nfChallenge .nfChallNext { flex: none; color: #aaa; }
+#nfChallSide .nfChallSub { display: block; font-size: 0.65vw; }
+#nfChallSide .nfChallBarRow { display: block; text-align: center; margin-top: 2px; }
+#nfChallSide .nfChallBar { width: 5vw; }
 #nfChallSide.nfChallReg { color: #8fd0f7; }
 #nfChallSide.nfChallDaily { color: #8ee6ad; }
 
@@ -355,7 +371,15 @@ body.nfLightStrip #nfChallenge.nfChallDaily { background: #2f855a; border-color:
 body.nfLightStrip #nfChallenge.nfChallNone { background: rgba(0, 0, 0, 0.45); border-color: rgba(255, 255, 255, 0.15); }
 body.nfLightStrip .nfChallTag { background: #fff1dc; color: #6b3f00; }
 body.nfLightStrip .nfChallParts, body.nfLightStrip #nfChallenge .nfChallRight { color: #f2f2f2; }
+/* The light strip is a solid fill, so the grey and orange go paler to stay readable; the gain keeps
+   the same green as the dark strip, with a soft dark edge so it reads on the orange. */
+body.nfLightStrip #nfChallenge .nfGainUp { text-shadow: 0 0 2px rgba(0, 0, 0, 0.7), 0 0 1px rgba(0, 0, 0, 0.7); }
+body.nfLightStrip #nfChallenge .nfGainBelow, body.nfLightStrip #nfChallenge .nfGainPast, body.nfLightStrip #nfChallenge .nfChallNext { color: #f2f2f2; }
+body.nfLightStrip #nfChallenge .nfGainWait { color: #ffe2c4; }
+body.nfLightStrip #nfChallenge .nfChallBar { background: rgba(0, 0, 0, 0.25); }
 body.nfLightTip .nfStoryBar { color: inherit; }
+body.nfLightTip .nfTipTable .nfGainUp { color: #2f855a; }
+body.nfLightTip .nfTipTable .nfGainBelow { color: #666; }
 body.nfLightTip .nfStorySeg { border-color: #5b4bc4; }
 body.nfLightTip .nfStorySeg span { color: #2d2370; }
 body.nfLightTip .nfStorySeg span:hover { background: rgba(91, 75, 196, 0.15); }
@@ -549,8 +573,9 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			fallback: 1,
 			description: 'Shows the challenge you are running on the main screen, so you can see it without opening the Portal (Toolbelt mod). '
 				+ 'Strip: a bar on the first line under the grid, next to the Story button, with the Zone that completes the challenge and the map to clear there if it ends on one, '
-				+ 'or your best Zone for a C2 or C3. With no challenge running it reads No active challenge and keeps its place, so the strip does not move. '
-				+ 'Side: one line in the Zone box left of the grid. Hover either one for the challenge description.',
+				+ 'or for a C2 or C3 your best Zone, what abandoning now would add to your C2 or C3 bonus, and a bar to the next Zone that adds more. '
+				+ 'With no challenge running it reads No active challenge and keeps its place, so the strip does not move. '
+				+ 'Side: a line in the Zone box left of the grid, with the gain and the bar under it for a C2 or C3. Hover either one for the challenge description.',
 			onToggle: function () { applyBodyClasses(); renderChallenge(); },
 		},
 		{
@@ -1628,6 +1653,58 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		const c = game.challenges[name];
 		return c && c.multiChallenge && c.multiChallenge.length ? c.multiChallenge : null;
 	}
+	// What abandoning a C²/C³ now would add: the game's own portal sums (each part's reward at this Zone
+	// less its reward at its best, added up; Trimps 5.10.1 squaredChallengeDescription), plus the next Zone
+	// that adds more. State: Up (it adds), Below (under a best), Past (past the best, same step), Wait (no best yet).
+	let gainKey = '', gainCache = null;
+	function squaredGain(parts) {
+		const g = game.global, world = g.world;
+		const key = world + '|' + g.universe + '|' + g.highestRadonLevelCleared + '|' + (game.talents.mesmer && game.talents.mesmer.purchased) + '|'
+			+ parts.map(function (p) { return game.c2[p] || 0; }).join(',');
+		if (key === gainKey) return gainCache;
+		let add = 0, own = 0, next = 0, step = 0, anyBest = false, above = 0;
+		parts.forEach(function (p) {
+			const c = game.challenges[p] || {};
+			const best = game.c2[p] || 0;
+			own += getIndividualSquaredReward(p);
+			if (best > 0) anyBest = true;
+			if (best > world) above = Math.max(above, best);
+			add += getIndividualSquaredReward(p, world) - getIndividualSquaredReward(p);
+			// Usually the next multiple of the reward step; none past the Obsidian cap, where nothing more is added.
+			const from = Math.max(world, best), have = getIndividualSquaredReward(p, from);
+			const freq = c.replaceSquareFreq || squaredConfig.rewardFreq;
+			for (let z = from + 1; z <= from + freq; z++) {
+				if (getIndividualSquaredReward(p, z) > have) {
+					if (!next || z < next) { next = z; step = freq; }
+					break;
+				}
+			}
+		});
+		const rewards = countChallengeSquaredReward(false, false, true);
+		const u1 = g.universe !== 2;
+		// The game counts it only from a whole percent up.
+		if (add < 1) add = 0;
+		const now = u1 ? rewards[0] : rewards[1];
+		const state = add > 0 ? 'Up' : above ? 'Below' : anyBest ? 'Past' : 'Wait';
+		// The bar fills to next: over the last step once past the best, from Zone 0 when below it or before any best.
+		let fill = 0;
+		if (next) fill = state === 'Up' || state === 'Past' ? (world - (next - step)) / step : world / next;
+		const gain = {
+			// own: this challenge's share of the total (its parts' rewards at their bests); ownAfter adds the
+			// game's gain, so before + gain = after and the total in brackets agrees with the portal.
+			add: add, own: own, ownAfter: own + add, now: now, after: now + add, next: next, above: above, state: state,
+			fill: Math.round(Math.max(0, Math.min(1, fill)) * 100),
+		};
+		// C∞ (the two bonuses multiplied) once Radon Zone 49 is cleared, as the game shows it.
+		if (g.highestRadonLevelCleared >= 49) {
+			const inf = function (a) { return (1 + ((u1 ? rewards[1] : rewards[1] + a) / 100)) * (u1 ? rewards[0] + a : rewards[0]); };
+			gain.infNow = inf(0);
+			gain.infAfter = inf(add);
+		}
+		gainKey = key;
+		gainCache = gain;
+		return gain;
+	}
 	function challengeInfo() {
 		const g = game.global, name = g.challengeActive;
 		if (!name) return null;
@@ -1642,6 +1719,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			// For a combined one the lowest part best is the one to beat.
 			const best = Math.min.apply(null, (parts || [name]).map(function (p) { return game.c2[p] || 0; }));
 			info.right = best > 0 ? 'Best Z' + best : 'No best yet';
+			try { info.gain = squaredGain(parts || [name]); } catch (e) { /* game not ready */ }
 		} else if (name === 'Daily') {
 			try { info.right = '+' + prettify(getDailyHeliumValue(countDailyWeight())) + '% ' + (g.universe === 2 ? 'Rn' : 'He'); } catch (e) { /* no daily data */ }
 		} else {
@@ -1669,10 +1747,23 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		const lines = [];
 		if (sq) {
 			const tag = g.universe === 2 ? 'C³' : 'C²';
-			(challengeParts(name) || [name]).forEach(function (p) {
+			const parts = challengeParts(name) || [name];
+			const run = [['This run', 'Zone ' + g.world]];
+			parts.forEach(function (p) {
 				const best = game.c2[p] || 0;
-				lines.push('<b>' + p + '</b> ' + tag + ' best: ' + (best > 0 ? 'Zone ' + best : 'none yet'));
+				run.push([(parts.length > 1 ? p + ' best' : 'Best'), best > 0 ? 'Zone ' + best : 'none yet']);
 			});
+			let gain = null;
+			try { gain = squaredGain(parts); } catch (e) { /* game not ready */ }
+			const sums = [], inf = [];
+			if (gain) {
+				sums.push(['Abandon now adds', '<span class="' + (gain.add > 0 ? 'nfGainUp' : 'nfGainBelow') + '">+' + prettify(gain.add) + '%</span>']);
+				sums.push([name + ' share', prettify(gain.own) + '% → <b>' + prettify(gain.ownAfter) + '%</b>']);
+				sums.push([tag + ' total', prettify(gain.now) + '% → <b>' + prettify(gain.after) + '%</b>']);
+				if (gain.next) sums.push(['Next +% at', 'Zone ' + gain.next]);
+				if (gain.infNow !== undefined) inf.push(['C∞ total', prettify(gain.infNow) + '% → <b>' + prettify(gain.infAfter) + '%</b>']);
+			}
+			return voidTipTable([run, sums, inf]) + (text ? '<br>' + text : '');
 		} else if (name !== 'Daily') {
 			const goal = challengeGoal(name, c);
 			if (goal) lines.push(goal[1] ? 'Completes when you clear <b>' + goal[1] + '</b> (Zone ' + goal[0] + ').' : 'Completes at <b>Zone ' + goal[0] + '</b>.');
@@ -1696,7 +1787,9 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	function renderChallenge() {
 		const mode = optionValue('nfChallenge');
 		const info = mode ? challengeInfo() : null;
-		const key = mode + '|' + (info ? [info.name, info.tag, info.parts, info.right].join('|') : '');
+		const gain = info && info.gain;
+		const key = mode + '|' + (info ? [info.name, info.tag, info.parts, info.right].join('|') : '')
+			+ (gain ? '|' + [gain.add, gain.now, gain.next, gain.state, gain.fill].join('|') : '');
 		if (key === challengeKey) return;
 		challengeKey = key;
 
@@ -1708,8 +1801,20 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			else {
 				if (info.tag) bar.appendChild(el('span', 'nfChallTag', info.tag));
 				bar.appendChild(el('span', 'nfChallName', info.name));
-				if (info.parts) bar.appendChild(el('span', 'nfChallParts', info.parts));
-				if (info.right) bar.appendChild(el('span', 'nfChallRight', info.right));
+				// A C²/C³ needs the room for its gain; the hover lists its parts.
+				if (info.parts && !gain) bar.appendChild(el('span', 'nfChallParts', info.parts));
+				if (info.right) {
+					const right = el('span', 'nfChallRight', info.right);
+					if (gain) {
+						right.appendChild(document.createTextNode(' · '));
+						right.appendChild(el('span', 'nfGain' + gain.state, gainText(gain)));
+					}
+					bar.appendChild(right);
+				}
+				if (gain && gain.next) {
+					bar.appendChild(gainBar(gain));
+					bar.appendChild(el('span', 'nfChallNext', 'Z' + gain.next));
+				}
 			}
 		}
 
@@ -1725,7 +1830,29 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			side.hidden = !(mode === 2 && info);
 			side.className = info ? 'nfChall' + info.type : '';
 			side.textContent = info ? (info.tag ? info.tag + ' ' : '') + info.name : '';
+			if (gain) {
+				side.appendChild(el('span', 'nfChallSub nfGain' + gain.state, gainText(gain)));
+				if (gain.next) {
+					const row = el('span', 'nfChallBarRow');
+					row.appendChild(gainBar(gain));
+					side.appendChild(row);
+				}
+			}
 		}
+	}
+	// Right-hand gain text: this challenge's share before → after abandoning now, and in brackets the C²
+	// total it brings you to (3% → 4% (9%)); with nothing to add, its share and the total it stays at.
+	function gainText(gain) {
+		if (gain.state === 'Up') return prettify(gain.own) + '% → ' + prettify(gain.ownAfter) + '% (' + prettify(gain.after) + '%)';
+		if (gain.state === 'Wait' && gain.next) return 'first % at Z' + gain.next;
+		return prettify(gain.own) + '% (' + prettify(gain.now) + '%)';
+	}
+	function gainBar(gain) {
+		const bar = el('span', 'nfChallBar nfGain' + gain.state);
+		const fill = el('i');
+		fill.style.width = gain.fill + '%';
+		bar.appendChild(fill);
+		return bar;
 	}
 
 	function updateStrip() {
