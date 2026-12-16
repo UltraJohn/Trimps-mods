@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.9.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.9.1 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -228,15 +228,16 @@ body.nfHeirTwoLines #nfHeirlooms { flex-direction: column; align-items: flex-sta
 }
 .nfHeir:hover { background: rgba(255, 255, 255, 0.14); }
 .nfHeir.nfEquipped { cursor: default; background: rgba(255, 255, 255, 0.16); box-shadow: 0 0 0 1px #fff; }
-/* Lighter versions of the darker rarity colors, so they stay readable on the dark pill. */
-.nfHeir.heirloomRare1 { color: #5fcf5f; }
-.nfHeir.heirloomRare2 { color: #8c8cff; }
-.nfHeir.heirloomRare3 { color: #d77ad7; }
-.nfHeir.heirloomRare5 { color: #ff7a7a; }
-.nfHeir.heirloomRare7 { color: #ff7043; }
-.nfHeir.heirloomRare8 { color: #4cc94c; }
-.nfHeir.heirloomRare9 { color: #9d86ff; }
-.nfHeir.heirloomRare11 { color: #4fb3f0; }
+/* Under Nightshade: lighter versions of the darker rarity colors, so they stay readable on the dark pill.
+   Other themes keep the game's own rarity colors. */
+body.nfNightshade .nfHeir.heirloomRare1 { color: #5fcf5f; }
+body.nfNightshade .nfHeir.heirloomRare2 { color: #8c8cff; }
+body.nfNightshade .nfHeir.heirloomRare3 { color: #d77ad7; }
+body.nfNightshade .nfHeir.heirloomRare5 { color: #ff7a7a; }
+body.nfNightshade .nfHeir.heirloomRare7 { color: #ff7043; }
+body.nfNightshade .nfHeir.heirloomRare8 { color: #4cc94c; }
+body.nfNightshade .nfHeir.heirloomRare9 { color: #9d86ff; }
+body.nfNightshade .nfHeir.heirloomRare11 { color: #4fb3f0; }
 
 /* Heirloom drops list: inside the game's "You Found an Heirloom!" popup, under the big heirloom.
    Spacing uses margins, not flex gap: the Steam app runs Chromium 69, which has no gap for flexbox. */
@@ -255,16 +256,17 @@ body.nfHeirDropsDetailed .nfDrop { align-items: flex-start; }
 body.nfHeirDropsDetailed .nfDropBody { display: block; }
 body.nfHeirDropsDetailed .nfDropName { margin-right: 0; }
 body.nfHeirDropsDetailed .nfDropMods { display: block; white-space: normal; margin-top: 0.15vw; }
-/* The dark rarity colours, brightened for small text (as in the heirloom strip). Glow effects off. */
+/* Glow effects off. Under Nightshade the dark rarity colours are brightened for small text (as in the
+   heirloom strip); other themes keep the game's own colours. */
 .nfDrop [class*="heirloomRare"] { text-shadow: none; animation: none; }
-.nfDrop .heirloomRare1 { color: #5fcf5f; }
-.nfDrop .heirloomRare2 { color: #8c8cff; }
-.nfDrop .heirloomRare3 { color: #d77ad7; }
-.nfDrop .heirloomRare5 { color: #ff7a7a; }
-.nfDrop .heirloomRare7 { color: #ff7043; }
-.nfDrop .heirloomRare8 { color: #4cc94c; }
-.nfDrop .heirloomRare9 { color: #9d86ff; }
-.nfDrop .heirloomRare11 { color: #4fb3f0; }
+body.nfNightshade .nfDrop .heirloomRare1 { color: #5fcf5f; }
+body.nfNightshade .nfDrop .heirloomRare2 { color: #8c8cff; }
+body.nfNightshade .nfDrop .heirloomRare3 { color: #d77ad7; }
+body.nfNightshade .nfDrop .heirloomRare5 { color: #ff7a7a; }
+body.nfNightshade .nfDrop .heirloomRare7 { color: #ff7043; }
+body.nfNightshade .nfDrop .heirloomRare8 { color: #4cc94c; }
+body.nfNightshade .nfDrop .heirloomRare9 { color: #9d86ff; }
+body.nfNightshade .nfDrop .heirloomRare11 { color: #4fb3f0; }
 
 /* Active challenge, Strip mode: a pill on the first line of the strip, beside Story and as tall as it.
    It stays there (No active challenge.) when nothing is running, so the rows under it never move.
@@ -686,6 +688,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		const theme = game.options.menu.darkTheme && game.options.menu.darkTheme.enabled;
 		// Default and Gradient have a light grey battle area; Black Background's is dark grey.
 		setBodyClass('nfLightStrip', theme === 1 || theme === 3);
+		// Nightshade sets its --nt-* colours on :root; the heirloom colours follow it only when it is on.
+		setBodyClass('nfNightshade', !!getComputedStyle(document.documentElement).getPropertyValue('--nt-pink').trim());
 	}
 
 	// Settings > Mods comes from the Trimps Mod Loader (mods.js). Without it the settings keep their
