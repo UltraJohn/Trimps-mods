@@ -1,4 +1,4 @@
-// Graphs Only v1.2.0 — Trimps Steam mod (loaded by mods/mods.js)
+// Graphs Only v1.3.0 — Trimps Steam mod (loaded by mods/mods.js)
 //
 // Settings > Mods has "Graphs Button: Off/On" in the Graphs Only box (added by the Trimps Mod Loader,
 // mods.js; on by default, kept in the save). Off only hides the button; data is still recorded.
@@ -10,11 +10,16 @@
 // the same as the original script.
 //
 // Files in mods/graphs-only/ (GPL-3.0, see LICENSE.txt; Highcharts 11.1.0 is free for personal use):
-//   Graphs.js       Quiaaaa/AutoTrimps gh-pages, commit 1a6a322 (2026-03-29), with two changes,
-//                   both marked "Steam mod":
+//   Graphs.js       Quiaaaa/AutoTrimps gh-pages, commit 1a6a322 (2026-03-29), with these changes,
+//                   all marked "Steam mod":
 //                   - Highcharts is loaded from this folder, not from github.io.
 //                   - the buyUpgrade wrapper returns the game's result (the original drops it,
 //                     which made the game's own AutoUpgrade skip its after-purchase step).
+//                   - opening the window does less (1.3.0). The Steam build's V8 6.9 sometimes crashed
+//                     in a full garbage collection right after opening Graphs. Opening no longer saves
+//                     the current portal or, in zone 1, starts it over and recompresses the whole
+//                     history twice; closing no longer draws a chart (it frees it instead); and the
+//                     check for empty graphs no longer copies every portal's data.
 //   highcharts.js, boost.js, dark-graph.css   unchanged copies from the same commit.
 //
 // Version check: Graphs.js wraps 7 game functions to collect data. Before loading it, this

@@ -353,7 +353,10 @@ const Graphs = {
 			graphsButton.innerText = "Graphs";
 			graphsButton.classList.add("btn", "btn-default");
 			graphsButton.id = "graphsBtn";
-			graphsButton.addEventListener("click", function () { Graphs.UI.escapeATWindows(false); Graphs.ChartArea.draw(); Graphs.UI.swapGraphUniverse(); });
+			graphsButton.addEventListener("click", function () {
+				Graphs.UI.escapeATWindows(false);
+				if (Graphs.Settings.open) { Graphs.ChartArea.draw(); Graphs.UI.swapGraphUniverse(); } // Steam mod: no redraw when the click closes the window
+			});
 
 			// insert after Achievements
 			document.querySelector("#settingsTable>*>*>:nth-child(5)").insertAdjacentElement("afterend", graphsButton);
@@ -515,6 +518,7 @@ const Graphs = {
 					if (escPressed) open = true; // override to always close
 					elem.style.display = open ? "none" : "grid";
 					Graphs.Settings.open = !open;
+					if (open) Graphs.ChartArea.destroy(); // Steam mod: free the chart while the window is closed
 					trimpStatsDisplayed = !open; // HACKS disable hotkeys without touching Trimps settings
 				}
 				else if (elem.style.display == "block") { // close other windows
@@ -527,18 +531,31 @@ const Graphs = {
 		showHideUnused: function () {
 			// Hide graphs that have no collected data
 			var activeUniverses = [];
+			// Steam mod: true if the list has two different values that are 0 or truthy. Same as the original
+			// new Set(list.filter(x => x === 0 || x)).size > 1, without making a copy and a Set for every portal.
+			function _isVariable(list) {
+				var first, found = false;
+				for (var i = 0; i < list.length; i++) {
+					var x = list[i];
+					if (!(x === 0 || x)) continue;
+					if (!found) { first = x; found = true; }
+					else if (x !== first) return true;
+				}
+				return false;
+			}
+			const portals = Object.values(Graphs.portalSaveData); // Steam mod: once, not per graph
 			for (const graph of GraphsConfig.graphList) {
 				if (graph.graphType != "line") continue; // ignore column graphs (pure laziness, the only two always exist anyways)
 				const universes = graph.universe ? [graph.universe] : [1, 2]
 				for (const universe of universes) {
 					var style = "none"
-					for (portal of Object.values(Graphs.portalSaveData)) {
+					for (const portal of portals) {
 						if (["Bonfires"].includes(graph.selectorText)) { // depreciated graphs
 							style = "none"
 							break;
 						}
 						if (portal.perZoneData[graph.dataVar] && portal.universe === universe  // has collected data, in the right universe
-							&& new Set(portal.perZoneData[graph.dataVar].filter(x => x === 0 || x)).size > 1) { // and there is nonzero, variable data
+							&& _isVariable(portal.perZoneData[graph.dataVar])) { // and there is nonzero, variable data
 							style = ""
 							if (!activeUniverses.includes(universe)) activeUniverses.push(universe);
 							break;
@@ -597,7 +614,7 @@ const Graphs = {
 				container.appendChild(label)
 				return container;
 			}
-			Graphs.Push.zoneData(); // update current zone data on request
+			Graphs.Push.refreshCurrent(); // update current zone data on request (Steam mod: was zoneData(), which also saved and drew the chart)
 			this.update();
 			var universe = Graphs.Settings.universeSelection;
 			var selectedGraph = document.getElementById(`u${universe}graphSelection`);
@@ -624,6 +641,14 @@ const Graphs = {
 				var graph = this._lookupGraph(selectedGraph.value);
 				graph.updateGraph();
 			}
+		},
+
+		// Steam mod: remove the chart (keeping which portals are hidden), so its SVG and data can be freed
+		destroy: function () {
+			if (!this.chart) return;
+			this.saveSelected();
+			this.chart.destroy();
+			this.chart = undefined;
 		},
 
 		// Graph Selection
@@ -686,6 +711,14 @@ const Graphs = {
 			if (Graphs.Settings.live && Graphs.Settings.open) {
 				Graphs.ChartArea.update();
 			}
+		},
+
+		// Steam mod: what draw() needs from zoneData(). Updates the current portal's data for this zone, but
+		// does not save (the next zone does) or draw (draw() does), and does not reset the portal in zone 1.
+		refreshCurrent: function () {
+			const portal = Graphs.portalSaveData[Graphs.getportalID()];
+			if (portal) portal.update();
+			else this.zoneData(); // nothing recorded for this portal yet: start it as a zone change would
 		},
 
 		triggerData: function (updates = [[]],) {
