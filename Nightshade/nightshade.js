@@ -1,4 +1,4 @@
-// Trimps – Nightshade 3.0.0 (Steam mod, formerly Nice Theme)
+// Trimps – Nightshade 3.0.1 (Steam mod, formerly Nice Theme)
 // Adds "Nightshade" to Settings > General > Theme. Click the Theme button until it shows Nightshade.
 //
 // Install: copy this file into  <Steam>\steamapps\common\Trimps\mods\  next to mods.js (the mod
@@ -633,6 +633,10 @@ input:focus, select:focus, textarea:focus, #searchSettings:focus {
 #mapsHere .noRecycleDone { background: #9b2c2c; }
 #mapsHere .noRecycleDone.mapElementSelected { background: #e53e3e !important; }
 #mapsHere .goldMap { background: #8a6d12; }
+/* Bionic Wonderland with a QOL reward still inside: yellow like the game's, also when selected
+   (the red/green selected rules above would otherwise win). */
+#mapsHere .bwUpgradeAvailable { background: #e2e220 !important; color: #000 !important; }
+#mapsHere .bwUpgradeAvailable.mapElementSelected { background: #f0f048 !important; }
 #voidMapsHere { color: #faf5ff !important; }
 #voidMapsHere .thing { background: var(--nt-void); }
 #voidMapsHere .mapElementSelected { background: #6b46c1 !important; }
