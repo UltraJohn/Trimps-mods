@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.9.1 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.9.2 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -1745,6 +1745,10 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			name: name, type: sq ? 'Sq' : name === 'Daily' ? 'Daily' : 'Reg',
 			tag: sq ? (g.universe === 2 ? 'C³' : 'C²') : '', parts: parts ? parts.join(' + ') : '', right: '',
 		};
+		// Scientist has five tiers; the game works out the running one the same way for its description.
+		if (name === 'Scientist') {
+			try { info.name += ' ' + romanNumeral(getScientistLevel()); } catch (e) { /* game not ready */ }
+		}
 		if (sq) {
 			// For a combined one the lowest part best is the one to beat.
 			const best = Math.min.apply(null, (parts || [name]).map(function (p) { return game.c2[p] || 0; }));
