@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.10.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.11.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -49,15 +49,16 @@
 //        gold for a Huge Cache), with the resource icon beside it. Hover the cell for the cache.
 //      - Double Books (Settings > Mods, Pair by default): with Scientist IV (Microchip 4 in
 //        Universe 2) a prestige book gives two levels most of the time. Those books show as two books
-//        side by side, or as a book with x2 in Compact mode. Both books of a Prestigious map are marked
+//        side by side (Pair), or as a book with x2 (x2 mode). Both books of a Prestigious map are marked
 //        on their own. It copies the game's rule from fight, so it turns off with a warning if a Trimps
 //        update changes that function.
 //  * Colored item icons on the grid, with a "Grid Icons" button in Settings > Mods that cycles:
 //      - Vanilla: the game's own icons
+//      - Unlocks (default): only the one-time unlocks (equipment, books, unique maps, buildings)
+//        are colored
+//      - Dimmed: one-time unlocks bright, repeating drops (food, wood, metal, gems, fragments,
+//        Battle Territory Bonus) colored but faded
 //      - Bright: every drop in its own color
-//      - Dimmed (default): one-time unlocks (equipment, books, unique maps, buildings) bright,
-//        repeating drops (food, wood, metal, gems, fragments, Battle Territory Bonus) faded
-//      - Unlocks: only the one-time unlocks are colored
 //  * Prestige warnings (Settings > Mods, on by default) on equipment prestige upgrades you can
 //    afford, when the next tier's level 1 is weaker than your current item:
 //      - orange outline: you have the metal (wood for Supershield) to buy back past it right away
@@ -150,7 +151,7 @@
 .nfCacheBadge.nfCacheRandom  { color: #9ae6b4; }
 .nfCacheBadge.nfCacheHuge    { color: #ffd75e; font-size: 0.75em; }
 .cellColorBeaten .nfCacheBadge { opacity: 0.35; }
-/* Double Books: a second book with a small gap, or a x2 in Compact mode. */
+/* Double Books: a second book with a small gap (Pair), or a x2 after the book (x2). */
 .battleCell .nfBook2 { margin-left: 0.12em; }
 .nfX2 {
 	font-size: 0.6em; font-weight: bold; line-height: 1; vertical-align: super; margin-left: 1px;
@@ -475,7 +476,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	};
 	const OUTLINE = 'text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;';
 
-	// Setting values: 0 Vanilla, 1 Bright, 2 Dimmed, 3 Unlocks. Each is a class on <body>.
+	// Setting values: 0 Vanilla, 1 Unlocks, 2 Dimmed, 3 Bright. Each is a class on <body>.
 	function iconColorCss() {
 		function sel(modes, icons, extra) {
 			const out = [];
@@ -489,7 +490,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			css += sel([1, 2, 3], icon) + ' { color: ' + UNLOCK_ICONS[icon] + '; ' + OUTLINE + ' }\n';
 		});
 		Object.keys(RESOURCE_ICONS).forEach(function (icon) {
-			css += sel([1, 2], icon) + ' { color: ' + RESOURCE_ICONS[icon] + '; ' + OUTLINE + ' }\n';
+			css += sel([2, 3], icon) + ' { color: ' + RESOURCE_ICONS[icon] + '; ' + OUTLINE + ' }\n';
 		});
 		// Dimmed: resources faded and without the outline, except on the cell you're fighting (bright yellow).
 		const res = Object.keys(RESOURCE_ICONS).join(', ');
@@ -505,14 +506,15 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	// a quoted HTML attribute).
 	const OPTIONS = [
 		{
-			key: 'nfGridIcons',
-			titles: ['Grid Icons: Vanilla', 'Grid Icons: Bright', 'Grid Icons: Dimmed', 'Grid Icons: Unlocks'],
-			fallback: 2,
+			// A new key, not nfGridIcons: the values changed order so the default Unlocks is green.
+			key: 'nfGridIconMode',
+			titles: ['Grid Icons: Vanilla', 'Grid Icons: Unlocks', 'Grid Icons: Dimmed', 'Grid Icons: Bright'],
+			fallback: 1,
 			description: 'Colors for the item icons on the grid (Toolbelt mod). '
 				+ 'Vanilla: icons as the game draws them. '
-				+ 'Bright: every drop in its own color. '
-				+ 'Dimmed: one-time unlocks (equipment, books, unique maps, buildings) bright, and repeating drops (food, wood, metal, gems, fragments, territory bonus) faded. '
-				+ 'Unlocks: only the one-time unlocks are colored.',
+				+ 'Unlocks: only the one-time unlocks (equipment, books, unique maps, buildings) are colored. '
+				+ 'Dimmed: one-time unlocks bright, and repeating drops (food, wood, metal, gems, fragments, territory bonus) colored but faded. '
+				+ 'Bright: every drop in its own color.',
 			onToggle: function () { applyBodyClasses(); },
 		},
 		{
@@ -534,10 +536,10 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfDoubleBooks',
-			titles: ['Double Books: Off', 'Double Books: Pair', 'Double Books: Compact'],
+			titles: ['Double Books: Off', 'Double Books: Pair', 'Double Books: x2'],
 			fallback: 1,
 			description: 'With Scientist IV (Microchip 4 in Universe 2) most prestige books in maps give two levels instead of one (Toolbelt mod). '
-				+ 'This marks those books on the map grid. Pair: two book icons side by side. Compact: one book with x2. '
+				+ 'This marks those books on the map grid. Pair: two book icons side by side. x2: one book with x2 after it. '
 				+ 'On a Prestigious map each of its two books is marked on its own. Books that give one level, and all books in Mapology, keep one icon.',
 			onToggle: function () { queueGrid(); },
 		},
@@ -708,7 +710,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		if (document.body.classList.contains(name) !== want) document.body.classList.toggle(name, want);
 	}
 	function applyBodyClasses() {
-		const mode = optionValue('nfGridIcons');
+		const mode = optionValue('nfGridIconMode');
 		for (let i = 0; i < 4; i++) setBodyClass('nfIcons' + i, i === mode);
 		setBodyClass('nfNoImpIcons', optionValue('nfImpIcons') !== 1);
 		setBodyClass('nfNoPanel', optionValue('nfPanel') !== 1);
