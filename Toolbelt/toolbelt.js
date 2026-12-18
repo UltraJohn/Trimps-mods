@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.12.1 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.13.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -43,10 +43,11 @@
 //    buy amount is Max, while the left Alt key is held your Custom amount (buy tabs, and the perk
 //    tabs in the portal and View Perks); the key pressed last wins, letting go switches back.
 //  * Map rewards on the map grid:
-//      - Cache Badge (Settings > Mods, on by default): on a map with a cache modifier (Large, Huge,
-//        Small or Large Savory, Wooden, Metal or Research Cache), a small chest in the top-left corner
-//        of the final cell, where the cache pays out. Colored by its resource (green for a random one,
-//        gold for a Huge Cache), with the resource icon beside it. Hover the cell for the cache.
+//      - Cache Badge (Settings > Mods, Corner by default): on a map with a cache modifier (Large, Huge,
+//        Small or Large Savory, Wooden, Metal or Research Cache), a chest on the final cell, where the
+//        cache pays out: in its top-left corner (Corner) or next to its item (Middle). Colored by its
+//        resource (green for a random one, gold for a Huge Cache). Cache Resource (on by default) adds
+//        a small resource icon on the chest's corner. Hover the cell for the cache.
 //      - Double Books (Settings > Mods, Pair by default): with Scientist IV (Microchip 4 in
 //        Universe 2) a prestige book gives two levels most of the time. Those books show as two books
 //        side by side (Pair), or as a book with x2 (x2 mode). Both books of a Prestigious map are marked
@@ -137,22 +138,32 @@
 .nfCellIcon.nfBones   { color: #ffffff; }
 .cellColorBeaten .nfCellIcon { opacity: 0.35; }
 
-/* Cache Badge: a chest in the top-left corner of a cache map's final cell (the imp icons use the right). */
+/* Cache Badge: a chest on a cache map's final cell. Corner: top left, the size of the item icons (the imp
+   icons use the right). Middle: next to the cell's item, like the drop icons. */
 .nfCacheBadge {
 	position: absolute; top: 2px; left: 3px;
-	font-size: 0.6em; line-height: 1; white-space: nowrap; pointer-events: none;
+	font-size: 1em; line-height: 1; white-space: nowrap; pointer-events: none;
 	text-shadow: 0 0 2px #000, 0 0 3px #000;
 }
 /* Over the Grid Icons colors and fading, which would otherwise catch the resource icon. */
 .battleCell .nfCacheBadge > span { color: inherit !important; opacity: 1 !important; text-shadow: inherit !important; }
-.nfCacheBadge .nfCacheRes { font-size: 0.85em; margin-left: 1px; }
 .nfCacheBadge.nfCacheFood    { color: #fc8181; }
 .nfCacheBadge.nfCacheWood    { color: #d6a35c; }
 .nfCacheBadge.nfCacheMetal   { color: #a0c4e8; }
 .nfCacheBadge.nfCacheScience { color: #7fd6f5; }
 .nfCacheBadge.nfCacheRandom  { color: #9ae6b4; }
-.nfCacheBadge.nfCacheHuge    { color: #ffd75e; font-size: 0.75em; }
+.nfCacheBadge.nfCacheHuge    { color: #ffd75e; font-size: 1.15em; }
 .cellColorBeaten .nfCacheBadge { opacity: 0.35; }
+.nfCacheBadge.nfCacheMid {
+	position: static; font-size: inherit; margin-left: 0.15em;
+	text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+/* Cache Resource: the resource icon small on the chest's lower-right corner, as one combined icon. */
+.nfCacheBadge .nfCacheRes {
+	position: absolute; right: -0.4em; bottom: -0.3em; margin: 0; font-size: 0.62em;
+	text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000 !important;
+}
+.nfCacheBadge.nfCacheMid.nfCacheStack { position: relative; display: inline-block; margin-right: 0.35em; }
 /* Double Books: a second book with a small gap (Pair), or a x2 after the book (x2). */
 .battleCell .nfBook2 { margin-left: 0.12em; }
 .nfX2 {
@@ -534,11 +545,22 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		{
 			key: 'nfCacheBadge',
 			group: 'Grid',
-			titles: ['Cache Badge: Off', 'Cache Badge: On'],
+			titles: ['Cache Badge: Off', 'Cache Badge: Corner', 'Cache Badge: Middle'],
 			fallback: 1,
-			description: 'On a map with a cache modifier, a small chest in the top-left corner of the final cell, where the cache pays out. '
-				+ 'It has the color of the resource the cache gives, with that resource beside it: food, wood, metal or science. '
-				+ 'Green for a cache that gives food, wood or metal at random, gold for a Huge Cache. Hover the cell for the cache.',
+			description: 'On a map with a cache modifier, a chest on the final cell, where the cache pays out. '
+				+ 'Corner: in the top-left corner of the cell. Middle: next to the item on the cell, like the drop icons. '
+				+ 'It has the color of the resource the cache gives: food, wood, metal or science, '
+				+ 'green for a cache that gives food, wood or metal at random, gold for a Huge Cache. Hover the cell for the cache.',
+			onToggle: function () { queueGrid(); },
+		},
+		{
+			key: 'nfCacheRes',
+			group: 'Grid',
+			parent: 'nfCacheBadge',
+			titles: ['Cache Resource: Off', 'Cache Resource: On'],
+			fallback: 1,
+			description: 'A small icon of the resource on the corner of the cache chest, for caches that give one resource: food, wood, metal or science. '
+				+ 'Off: only the colored chest.',
 			onToggle: function () { queueGrid(); },
 		},
 		{
@@ -1001,12 +1023,15 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		if (i === size - 1 && cfg && cfg.cache) {
 			const cache = CACHES[map.bonus] || { res: 'Random' };
 			extra = '\n' + cfg.name + (typeof cfg.description === 'string' ? ': ' + cfg.description : '');
-			if (optionValue('nfCacheBadge') === 1) {
+			const badgeMode = optionValue('nfCacheBadge'); // 1 Corner, 2 Middle
+			if (badgeMode) {
 				const span = document.createElement('span');
-				span.className = 'nfCacheBadge nfCache' + (cache.huge ? 'Huge' : cache.res);
+				const withRes = !!CACHE_RES_ICONS[cache.res] && optionValue('nfCacheRes') === 1;
+				span.className = 'nfCacheBadge nfCache' + (cache.huge ? 'Huge' : cache.res) + (badgeMode === 2 ? ' nfCacheMid' : '')
+					+ (withRes ? ' nfCacheStack' : '');
 				span.setAttribute('aria-hidden', 'true');
 				span.innerHTML = '<span class="icomoon icon-box"></span>'
-					+ (CACHE_RES_ICONS[cache.res] ? '<span class="nfCacheRes ' + CACHE_RES_ICONS[cache.res] + '"></span>' : '');
+					+ (withRes ? '<span class="nfCacheRes ' + CACHE_RES_ICONS[cache.res] + '"></span>' : '');
 				li.appendChild(span);
 			}
 		}
