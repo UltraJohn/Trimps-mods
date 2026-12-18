@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Toolbelt – map cell icons mockup</title>
+<link rel="stylesheet" href="css/bootstrap.css">
+<link rel="stylesheet" href="fonts/icomoon/style.css">
+<style>
+/* ---------- page ---------- */
+body { background: #1d2335; color: #f3f5fb; font: 14px/1.45 "Helvetica Neue", Arial, sans-serif; padding: 18px 28px 60px; }
+body.def { background: #000; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 6px; border-bottom: 1px solid #58637f; padding-bottom: 4px; }
+h3 { font-size: 15px; margin: 0 0 6px; }
+p.lead { color: #b9c1d4; max-width: 980px; font-size: 14px; }
+.note { color: #9ba3b7; font-size: 12.5px; max-width: 980px; }
+.bar { margin: 10px 0 4px; }
+.bar button { background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 999px; padding: 2px 12px; margin-right: 6px; }
+.bar button.on { background: #5a6cf2; border-color: #8d9bff; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); grid-gap: 16px; margin-top: 12px; }
+.opt { background: rgba(52, 60, 82, 0.95); border: 1px solid #58637f; border-radius: 8px; padding: 12px 14px; }
+body.def .opt { background: #222; border-color: #555; }
+.opt .tag { display: inline-block; background: #8d9bff; color: #1a1a1a; font-weight: bold; border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.opt .desc { color: #b9c1d4; font-size: 12.5px; margin: 8px 0 0; }
+.cases { display: table; width: 100%; border-spacing: 4px; }
+.case { display: table-row; }
+.case > div { display: table-cell; vertical-align: middle; }
+.case .lbl { width: 92px; font-size: 12px; color: #b9c1d4; }
+
+/* ---------- grid cells (as the game draws them) ---------- */
+.grid { list-style: none; padding: 0; margin: 0; background: rgba(255,255,255,0.05); color: #f3f5fb; text-align: left; width: 100%; }
+body.def .grid { background: rgba(255,255,255,0.25); color: black; }
+.battleRow { list-style: none; padding-left: 0; margin: 0; white-space: nowrap; }
+.battleCell { display: inline-block; text-align: center; position: relative; border: 1px solid #283044; font-size: 15px; padding: 7px 0; vertical-align: top; }
+body.def .battleCell { border-color: black; }
+.strip .battleCell { width: 25%; }
+.cellColorBeaten { background: #38a169 !important; color: #0b1f15 !important; }
+.cellColorCurrent { background: #e8b53f !important; color: #2a1f00 !important; box-shadow: 0 0 10px rgba(232,181,63,0.6); }
+body.def .cellColorBeaten { background: green !important; color: black !important; box-shadow: none; }
+body.def .cellColorCurrent { background: yellow !important; color: black !important; box-shadow: none; }
+
+/* Toolbelt's existing corner imp icon (top right) */
+.nfCellIcon { position: absolute; top: 2px; right: 3px; font-size: 0.6em; line-height: 1; text-shadow: 0 0 2px #000, 0 0 3px #000; color: #f6c445; }
+
+/* Toolbelt "Dimmed" item colours */
+.OL { text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+.grid .glyphicon-book, .grid .icon-books { color: #b4a7f5; }
+.grid .glyphicon-apple { color: #fc8181; opacity: .55; }
+.grid .glyphicon-tree-deciduous { color: #d6a35c; opacity: .55; }
+.grid .icon-cubes { color: #a0c4e8; opacity: .55; }
+.grid .icon-diamond { color: #f687b3; opacity: .55; }
+.grid .cellColorCurrent .glyphicon, .grid .cellColorCurrent .icomoon { opacity: 1; }
+.grid .cellColorBeaten span { opacity: .5; }
+
+/* resource colours (same as Toolbelt's) */
+.rFood { --rc: #fc8181; } .rWood { --rc: #d6a35c; } .rMetal { --rc: #a0c4e8; } .rSci { --rc: #7fd6f5; } .rAny { --rc: #9ae6b4; }
+
+/* ======= CACHE STYLE A: chest badge, top left ======= */
+.cA .nfCache { position: absolute; top: 2px; left: 3px; font-size: 0.6em; line-height: 1; color: var(--rc); text-shadow: 0 0 2px #000, 0 0 3px #000; }
+.cA .nfCache.tL::after, .cA .nfCache.tH::after { content: ''; }
+.cA .nfCache.tH { font-size: 0.75em; color: #ffd75e; }
+.cA .nfCache .rI { font-size: 0.85em; margin-left: 1px; color: var(--rc); }
+
+/* ======= CACHE STYLE B: frame in the resource colour ======= */
+.cB .nfCacheCell.tS { box-shadow: inset 0 0 0 2px var(--rc); }
+.cB .nfCacheCell.tL { box-shadow: inset 0 0 0 3px var(--rc); }
+.cB .nfCacheCell.tH { box-shadow: inset 0 0 0 2px var(--rc), inset 0 0 0 4px #1d2335, inset 0 0 0 6px #ffd75e; }
+.cB .nfCacheCell.cellColorCurrent.tS { box-shadow: inset 0 0 0 2px var(--rc), 0 0 10px rgba(232,181,63,0.6); }
+
+/* ======= CACHE STYLE C: corner fold ======= */
+.cC .nfFold { position: absolute; top: 0; left: 0; width: 0; height: 0; border-style: solid; border-color: var(--rc) transparent transparent transparent; }
+.cC .nfFold.tS { border-width: 9px 9px 0 0; }
+.cC .nfFold.tL { border-width: 13px 13px 0 0; }
+.cC .nfFold.tH { border-width: 16px 16px 0 0; border-top-color: #ffd75e; }
+.cC .nfFold.tH::after { content: ''; position: absolute; top: -16px; left: 0; border-style: solid; border-width: 9px 9px 0 0; border-color: var(--rc) transparent transparent transparent; }
+
+/* ======= CACHE STYLE D: resource icon beside the item ======= */
+.cD .nfCacheRes { font-size: 0.7em; color: var(--rc); margin-left: 3px; opacity: 1 !important; }
+.cD .nfCacheRes.tH { font-size: 0.85em; }
+.cD .nfCacheRes .x { font-size: 0.8em; font-weight: bold; margin-left: 1px; font-family: Arial, sans-serif; }
+
+/* ======= CACHE STYLE E: soft gradient fill ======= */
+.cE .nfCacheCell.cellColorNotBeaten { background: linear-gradient(135deg, var(--rcA) 0%, transparent 70%); }
+.cE .nfCacheCell.cellColorNotBeaten.tH { background: linear-gradient(135deg, rgba(255,215,94,.55) 0%, var(--rcA) 40%, transparent 85%); }
+.cE .rFood { --rcA: rgba(252,129,129,.45); } .cE .rWood { --rcA: rgba(214,163,92,.45); } .cE .rMetal { --rcA: rgba(160,196,232,.45); }
+.cE .rSci { --rcA: rgba(127,214,245,.45); } .cE .rAny { --rcA: rgba(154,230,180,.45); }
+
+/* ======= BOOK STYLE 1: two books side by side ======= */
+.b1 .nfDbl { letter-spacing: -0.12em; white-space: nowrap; }
+.b1 .nfDbl .glyphicon + .glyphicon { margin-left: 0.05em; }
+
+/* ======= BOOK STYLE 2: stacked (second book behind, up-right) ======= */
+.b2 .nfDbl { position: relative; display: inline-block; }
+.b2 .nfDbl .glyphicon:first-child { position: absolute; left: 0.28em; top: -0.2em; opacity: .55 !important; }
+.b2 .nfDbl .glyphicon:last-child { position: relative; text-shadow: -1px 0 0 #283044, 0 1px 0 #283044; }
+body.def .b2 .nfDbl .glyphicon:last-child { text-shadow: -1px 0 0 #000, 0 1px 0 #000; }
+
+/* ======= BOOK STYLE 3: book with a ×2 tag ======= */
+.b3 .nfX2 { font: bold 0.6em/1 Arial, sans-serif; vertical-align: super; margin-left: 1px; color: #b4a7f5; }
+.cellColorCurrent .nfX2, .cellColorBeaten .nfX2 { color: inherit; text-shadow: none; }
+
+/* ======= BOOK STYLE 4: a small second book tucked in at the lower right ======= */
+.b4 .nfDbl { position: relative; display: inline-block; }
+.b4 .nfDbl .glyphicon:last-child { position: absolute; left: 0.62em; top: 0.42em; font-size: 0.6em; }
+
+/* the Prestigious marker (book cell 2) */
+.pMark .nfP { position: absolute; bottom: 1px; left: 3px; font: bold 0.5em/1 Arial, sans-serif; color: #b4a7f5; opacity: .9; }
+
+/* ---------- interactive map ---------- */
+.play { display: flex; flex-wrap: wrap; align-items: flex-start; margin-top: 12px; }
+.play .controls { width: 300px; margin-right: 24px; }
+.play .controls label { display: block; font-size: 12.5px; color: #b9c1d4; margin: 8px 0 2px; }
+.play select { width: 100%; background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 4px; padding: 3px; }
+.play .controls .chk { color: #f3f5fb; font-size: 13px; }
+.play .mapwrap { width: 460px; }
+.play .grid .battleCell { width: 20%; font-size: 16px; padding: 9px 0; }
+.play .grid.c6 .battleCell { width: 16.666%; }
+.legend { font-size: 12.5px; color: #b9c1d4; margin-top: 8px; }
+.maptitle { font-size: 13px; color: #b9c1d4; margin-bottom: 4px; }
+.maptitle b { color: #f3f5fb; }
+</style>
+</head>
+<body>
+<h1>Toolbelt – extra map cell icons <span style="color:#9ba3b7;font-size:14px;font-weight:normal">mockup</span></h1>
+<p class="lead">Cache map modifiers pay out when the map is completed, so the mark goes on the final cell. With Scientist IV (Microchip 4 in U2), a prestige book gives two levels: after the first book of each item, practically every book is a double one (not in Mapology). A Prestigious map puts a second, different book on the second-to-last cell, and that one can be double too.</p>
+<div class="bar">Theme:
+	<button data-theme="ns" class="on">Nightshade</button><button data-theme="def">Game default</button>
+</div>
+
+<!-- ======================================================= CACHES -->
+<h2>1. Cache on the final cell</h2>
+<p class="note">Each card shows the final cell for: Huge Cache (random resource, 40s), Large Metal Cache (20s), Small Savory Cache (10s), Small Research Cache (science) and a Large Cache that also holds a book. The cells are: not reached yet · the one you're fighting · killed. The Toolbelt imp icon stays in the top-right corner, so these use the left side.</p>
+<div class="opts" id="cacheOpts"></div>
+
+<!-- ======================================================= BOOKS -->
+<h2>2. Scientist double prestige books</h2>
+<p class="note">Each card shows: a single book (no double, e.g. before Scientist IV or the first book of an item) · a double book · a Prestigious map's last two cells (both double) · a double book on the cell you're fighting · killed.</p>
+<div class="opts" id="bookOpts"></div>
+
+<!-- ======================================================= PLAY -->
+<h2>3. Try them together on a map</h2>
+<div class="play">
+	<div class="controls">
+		<label>Map modifier</label>
+		<select id="pMod">
+			<option value="">None</option>
+			<option value="fa">Fast Attacks (FA)</option>
+			<option value="lc">Large Cache (LC)</option>
+			<option value="ssc">Small Savory Cache (SSC)</option>
+			<option value="swc">Small Wooden Cache (SWC)</option>
+			<option value="smc">Small Metal Cache (SMC)</option>
+			<option value="src">Small Research Cache (SRC)</option>
+			<option value="p" selected>Prestigious (P)</option>
+			<option value="hc">Huge Cache (HC)</option>
+			<option value="lsc">Large Savory Cache (LSC)</option>
+			<option value="lwc">Large Wooden Cache (LWC)</option>
+			<option value="lmc">Large Metal Cache (LMC)</option>
+		</select>
+		<label>Cache style</label>
+		<select id="pCache">
+			<option value="A">A – chest badge</option>
+			<option value="B">B – coloured frame</option>
+			<option value="C" selected>C – corner fold</option>
+			<option value="D">D – resource icon beside the item</option>
+			<option value="E">E – gradient fill</option>
+		</select>
+		<label>Double book style</label>
+		<select id="pBook">
+			<option value="1" selected>1 – two books side by side</option>
+			<option value="2">2 – stacked books</option>
+			<option value="3">3 – book ×2</option>
+			<option value="4">4 – small book tucked in</option>
+		</select>
+		<label>Books on the map</label>
+		<select id="pBooks">
+			<option value="1">Single (no Scientist IV)</option>
+			<option value="2" selected>Double (Scientist IV)</option>
+			<option value="0">No book on this map</option>
+		</select>
+		<label class="chk"><input type="checkbox" id="pPMark"> Mark Prestigious's second book cell with a small "P"</label>
+		<label>Progress</label>
+		<select id="pProg">
+			<option value="0">Map just started</option>
+			<option value="23" selected>Fighting the second-to-last cell</option>
+			<option value="24">Fighting the final cell</option>
+		</select>
+	</div>
+	<div class="mapwrap">
+		<div class="maptitle" id="pTitle"></div>
+		<div id="pMap"></div>
+		<div class="legend" id="pLegend"></div>
+	</div>
+</div>
+
+<script>
+// ------------------------------------------------------------------ helpers
+var RES = {
+	food:  { cls: 'rFood',  icon: 'glyphicon glyphicon-apple', name: 'food' },
+	wood:  { cls: 'rWood',  icon: 'glyphicon glyphicon-tree-deciduous', name: 'wood' },
+	metal: { cls: 'rMetal', icon: 'icomoon icon-cubes', name: 'metal' },
+	science: { cls: 'rSci', icon: 'icomoon icon-lab', name: 'science' },
+	random:{ cls: 'rAny',   icon: 'icomoon icon-leaf2', name: 'food, wood or metal' },
+};
+var MODS = {
+	fa: { name: 'Fast Attacks' },
+	lc: { name: 'Large Cache', res: 'random', tier: 'L', secs: 20 },
+	ssc: { name: 'Small Savory Cache', res: 'food', tier: 'S', secs: 10 },
+	swc: { name: 'Small Wooden Cache', res: 'wood', tier: 'S', secs: 10 },
+	smc: { name: 'Small Metal Cache', res: 'metal', tier: 'S', secs: 10 },
+	src: { name: 'Small Research Cache', res: 'science', tier: 'S', secs: 10 },
+	p:  { name: 'Prestigious' },
+	hc: { name: 'Huge Cache', res: 'random', tier: 'H', secs: 40 },
+	lsc: { name: 'Large Savory Cache', res: 'food', tier: 'L', secs: 20 },
+	lwc: { name: 'Large Wooden Cache', res: 'wood', tier: 'L', secs: 20 },
+	lmc: { name: 'Large Metal Cache', res: 'metal', tier: 'L', secs: 20 },
+};
+var BOOK = '<span class="glyphicon glyphicon-book OL"></span>';
+
+function bookHtml(style, dbl) {
+	if (!dbl) return BOOK;
+	if (style === '3') return BOOK + '<span class="nfX2 OL">×2</span>';
+	return '<span class="nfDbl">' + BOOK + BOOK + '</span>';
+}
+
+// cache: {res, tier, secs} or null. Returns {cls: extra li classes, inner: extra html, after: html after item}
+function cacheParts(style, cache) {
+	var out = { cls: '', inner: '', after: '' };
+	if (!cache) return out;
+	var r = RES[cache.res], t = 't' + cache.tier;
+	out.cls = ' ' + r.cls;
+	if (style === 'A') {
+		var chest = cache.tier === 'H' ? 'icomoon icon-box' : 'icomoon icon-box';
+		out.inner = '<span class="nfCache ' + t + '"><span class="' + chest + '"></span>' +
+			(cache.res === 'random' ? '' : '<span class="rI ' + r.icon + '"></span>') + '</span>';
+	} else if (style === 'B' || style === 'E') {
+		out.cls += ' nfCacheCell ' + t;
+	} else if (style === 'C') {
+		out.inner = '<span class="nfFold ' + t + '"></span>';
+	} else if (style === 'D') {
+		out.after = '<span class="nfCacheRes OL ' + t + '"><span class="' + r.icon + '"></span>' +
+			(cache.tier === 'H' ? '<span class="x">×4</span>' : cache.tier === 'L' ? '<span class="x">×2</span>' : '') + '</span>';
+	}
+	return out;
+}
+
+function cell(o) {
+	// o: {state, item, cache, cacheStyle, imp, pmark, width}
+	var st = o.state || 'cellColorNotBeaten';
+	var c = cacheParts(o.cacheStyle, o.cache);
+	var item = o.item || '';
+	var inner = (item || c.after) ? item + c.after : '&nbsp;';
+	return '<li class="battleCell ' + st + c.cls + (o.pmark ? ' pMark' : '') + '"' + (o.width ? ' style="width:' + o.width + '"' : '') + '>' +
+		inner + c.inner +
+		(o.imp ? '<span class="nfCellIcon ' + o.imp + '"></span>' : '') +
+		(o.pmark ? '<span class="nfP">P</span>' : '') + '</li>';
+}
+
+// ------------------------------------------------------------------ section 1
+var CACHE_STYLES = [
+	['A', 'Chest badge', 'A small chest in the top-left corner, like the imp icons on the right. Specific caches add their resource next to it; a Huge Cache gets a bigger gold chest.'],
+	['B', 'Coloured frame', 'The final cell gets an inner border in the resource colour: thin for Small, thick for Large, a gold double ring for Huge. No icon, so it never crowds a book.'],
+	['C', 'Corner fold', 'A coloured triangle folded into the top-left corner, sized by Small / Large / Huge (Huge has a gold edge). Quiet, but easy to spot.'],
+	['D', 'Resource icon beside the item', 'The resource icon is drawn next to whatever is on the cell, with ×2 for Large and ×4 for Huge (the seconds compared with a Small Cache). Says exactly what you get, but takes room.'],
+	['E', 'Gradient fill', 'A soft wash of the resource colour from the top-left corner of the cell (gold mixed in for Huge). Very visible; competes a little with the cell colours.'],
+];
+var CACHE_CASES = [
+	['Huge Cache', { res: 'random', tier: 'H' }, ''],
+	['Large Metal', { res: 'metal', tier: 'L' }, ''],
+	['Small Savory', { res: 'food', tier: 'S' }, ''],
+	['Sm. Research', { res: 'science', tier: 'S' }, ''],
+	['LC + book', { res: 'random', tier: 'L' }, BOOK],
+];
+function renderCacheOpts() {
+	var html = '';
+	CACHE_STYLES.forEach(function (s) {
+		html += '<div class="opt c' + s[0] + ' b1"><h3><span class="tag">' + s[0] + '</span>' + s[1] + '</h3><div class="cases">';
+		CACHE_CASES.forEach(function (cs) {
+			html += '<div class="case"><div class="lbl">' + cs[0] + '</div><div><ul class="grid strip"><ul class="battleRow">' +
+				cell({ cache: cs[1], cacheStyle: s[0], item: cs[2] }) +
+				cell({ cache: cs[1], cacheStyle: s[0], item: cs[2], state: 'cellColorCurrent' }) +
+				cell({ cache: cs[1], cacheStyle: s[0], item: cs[2], state: 'cellColorBeaten' }) +
+				cell({ cache: cs[1], cacheStyle: s[0], item: cs[2] ? cs[2] : '', imp: 'icomoon icon-evil' }) +
+				'</ul></ul></div></div>';
+		});
+		html += '</div><p class="desc">' + s[2] + '</p></div>';
+	});
+	document.getElementById('cacheOpts').innerHTML = html;
+}
+
+// ------------------------------------------------------------------ section 2
+var BOOK_STYLES = [
+	['1', 'Two books side by side', 'Two of the game’s own book icons next to each other. Reads instantly as “two”.'],
+	['2', 'Stacked books', 'A second, fainter book peeking out behind the first. Same width as one book, so cells never get crowded.'],
+	['3', 'Book ×2', 'One book with a small ×2 after it. Clearest wording, least “iconic”.'],
+	['4', 'Small book tucked in', 'The normal book with a small second book at its lower right. Keeps the item centred and the cell uncluttered.'],
+];
+function renderBookOpts() {
+	var html = '';
+	BOOK_STYLES.forEach(function (s) {
+		var b = function (d) { return bookHtml(s[0], d); };
+		html += '<div class="opt b' + s[0] + '"><h3><span class="tag">' + s[0] + '</span>' + s[1] + '</h3><div class="cases">' +
+			'<div class="case"><div class="lbl">Single / double</div><div><ul class="grid strip"><ul class="battleRow">' +
+			cell({ item: b(false) }) + cell({ item: b(true) }) + cell({ item: b(true), state: 'cellColorCurrent' }) + cell({ item: b(true), state: 'cellColorBeaten' }) +
+			'</ul></ul></div></div>' +
+			'<div class="case"><div class="lbl">Prestigious (last 2)</div><div><ul class="grid strip"><ul class="battleRow">' +
+			cell({}) + cell({ item: '<span class="glyphicon glyphicon-apple"></span>' }) + cell({ item: b(true) }) + cell({ item: b(true) }) +
+			'</ul></ul></div></div>' +
+			'<div class="case"><div class="lbl">With LMC on last</div><div><ul class="grid strip c' + 'C' + '"><ul class="battleRow">' +
+			cell({}) + cell({}) + cell({ item: b(true) }) + cell({ item: b(true), cache: { res: 'metal', tier: 'L' }, cacheStyle: 'C' }) +
+			'</ul></ul></div></div>' +
+			'</div><p class="desc">' + s[2] + '</p></div>';
+	});
+	document.getElementById('bookOpts').innerHTML = html;
+}
+
+// ------------------------------------------------------------------ section 3
+function renderPlay() {
+	var mod = document.getElementById('pMod').value;
+	var cs = document.getElementById('pCache').value;
+	var bs = document.getElementById('pBook').value;
+	var books = +document.getElementById('pBooks').value;
+	var prog = +document.getElementById('pProg').value;
+	var pmark = document.getElementById('pPMark').checked;
+	var size = 25, cols = 5;
+	var m = MODS[mod];
+	var cache = m && m.res ? m : null;
+	var items = {};
+	// a few repeating drops and imps, like a real map
+	[[2, 'glyphicon glyphicon-apple'], [6, 'icomoon icon-cubes'], [9, 'glyphicon glyphicon-tree-deciduous'], [13, 'icomoon icon-cubes'], [17, 'icomoon icon-diamond'], [20, 'glyphicon glyphicon-apple']].forEach(function (d) {
+		items[d[0]] = '<span class="' + d[1] + '"></span>';
+	});
+	if (books) {
+		items[size - 1] = bookHtml(bs, books === 2);
+		if (mod === 'p') items[size - 2] = bookHtml(bs, books === 2);
+	}
+	var imps = { 7: 'glyphicon glyphicon-hourglass', 15: 'icomoon icon-evil' };
+	var cells = [];
+	for (var i = 0; i < size; i++) {
+		cells.push(cell({
+			state: i < prog ? 'cellColorBeaten' : i === prog ? 'cellColorCurrent' : 'cellColorNotBeaten',
+			item: items[i], imp: imps[i],
+			cache: i === size - 1 ? cache : null, cacheStyle: cs,
+			pmark: pmark && mod === 'p' && books && i === size - 2,
+		}));
+	}
+	var rows = '';
+	for (var r = 0; r * cols < size; r++) rows = '<ul class="battleRow">' + cells.slice(r * cols, r * cols + cols).join('') + '</ul>' + rows;
+	var el = document.getElementById('pMap');
+	el.className = 'c' + cs + ' b' + bs;
+	el.innerHTML = '<ul class="grid">' + rows + '</ul>';
+	document.getElementById('pTitle').innerHTML = 'Mountain map, level 240' + (m ? ' <b>(' + mod.toUpperCase() + ')</b>' : '') + ' · 25 cells';
+	var leg = [];
+	if (cache) leg.push('Final cell: ' + m.name + ', ' + m.secs + 's of ' + RES[m.res].name + ' when the map is completed.');
+	if (mod === 'fa') leg.push('Fast Attacks changes every cell, so it gets no cell mark (it could go in the map name tooltip instead).');
+	if (books === 2) leg.push('Books show as double: Scientist IV gives two levels per book.');
+	if (mod === 'p' && books) leg.push('Prestigious: a second, different book on the second-to-last cell.');
+	document.getElementById('pLegend').innerHTML = leg.join('<br>');
+}
+
+['pMod', 'pCache', 'pBook', 'pBooks', 'pProg', 'pPMark'].forEach(function (id) { document.getElementById(id).onchange = renderPlay; });
+Array.prototype.forEach.call(document.querySelectorAll('[data-theme]'), function (b) {
+	b.onclick = function () {
+		document.body.classList.toggle('def', b.dataset.theme === 'def');
+		Array.prototype.forEach.call(document.querySelectorAll('[data-theme]'), function (x) { x.classList.toggle('on', x === b); });
+	};
+});
+renderCacheOpts();
+renderBookOpts();
+renderPlay();
+</script>
+</body>
+</html>
