@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.9.2 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.10.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -42,6 +42,16 @@
 //  * Shift for Max and Alt for Custom (Settings > Mods, on by default): while Shift is held, the
 //    buy amount is Max, while the left Alt key is held your Custom amount (buy tabs, and the perk
 //    tabs in the portal and View Perks); the key pressed last wins, letting go switches back.
+//  * Map rewards on the map grid:
+//      - Cache Badge (Settings > Mods, on by default): on a map with a cache modifier (Large, Huge,
+//        Small or Large Savory, Wooden, Metal or Research Cache), a small chest in the top-left corner
+//        of the final cell, where the cache pays out. Colored by its resource (green for a random one,
+//        gold for a Huge Cache), with the resource icon beside it. Hover the cell for the cache.
+//      - Double Books (Settings > Mods, Pair by default): with Scientist IV (Microchip 4 in
+//        Universe 2) a prestige book gives two levels most of the time. Those books show as two books
+//        side by side, or as a book with x2 in Compact mode. Both books of a Prestigious map are marked
+//        on their own. It copies the game's rule from fight, so it turns off with a warning if a Trimps
+//        update changes that function.
 //  * Colored item icons on the grid, with a "Grid Icons" button in Settings > Mods that cycles:
 //      - Vanilla: the game's own icons
 //      - Bright: every drop in its own color
@@ -58,7 +68,7 @@
 //    per Trimp gets the same highlight as the game's Highlight Equipment. Compared by gems per Trimp
 //    once gem housing is unlocked, by food per Trimp before that. It can be set to hide while
 //    AutoStructure is on.
-//  * Heirloom drops list (Settings > Mods, Compact by default): the game's "You Found an Heirloom!"
+//  * Heirloom drops list (Settings > Mods: Heirloom List, Compact by default): the game's "You Found an Heirloom!"
 //    popup shows only the newest drop. When more drop while it's open (Void Maps in a row), the
 //    earlier ones are listed under it, newest first; hover one for its full tooltip. Follows the
 //    game's Heirloom popup setting (Pop Highest Heirloom lists only top-tier drops) and clears when
@@ -97,10 +107,11 @@
 	// true = wrap the game functions even if a Trimps update changed them (at your own risk).
 	const IGNORE_VERSION_CHECK = false;
 
-	// Fingerprints of the wrapped game functions, and of checkVoidMap, whose formula the Void Map drop
-	// row copies (Trimps 5.10.1).
+	// Fingerprints of the wrapped game functions, of checkVoidMap, whose formula the Void Map drop
+	// row copies, and of fight, whose double prestige book rule the Double Books marks copy (Trimps 5.10.1).
 	const FINGERPRINTS = {
 		checkVoidMap: 'b5a9f088',
+		fight: 'cf9acd1b',
 		drawGrid: 'f59b109d',
 		mapsSwitch: 'd1e6c1bd',
 		updateButtonColor: '76eac7c6',
@@ -122,6 +133,30 @@
 .nfCellIcon.nfLoot    { color: #f6c445; }
 .nfCellIcon.nfBones   { color: #ffffff; }
 .cellColorBeaten .nfCellIcon { opacity: 0.35; }
+
+/* Cache Badge: a chest in the top-left corner of a cache map's final cell (the imp icons use the right). */
+.nfCacheBadge {
+	position: absolute; top: 2px; left: 3px;
+	font-size: 0.6em; line-height: 1; white-space: nowrap; pointer-events: none;
+	text-shadow: 0 0 2px #000, 0 0 3px #000;
+}
+/* Over the Grid Icons colors and fading, which would otherwise catch the resource icon. */
+.battleCell .nfCacheBadge > span { color: inherit !important; opacity: 1 !important; text-shadow: inherit !important; }
+.nfCacheBadge .nfCacheRes { font-size: 0.85em; margin-left: 1px; }
+.nfCacheBadge.nfCacheFood    { color: #fc8181; }
+.nfCacheBadge.nfCacheWood    { color: #d6a35c; }
+.nfCacheBadge.nfCacheMetal   { color: #a0c4e8; }
+.nfCacheBadge.nfCacheScience { color: #7fd6f5; }
+.nfCacheBadge.nfCacheRandom  { color: #9ae6b4; }
+.nfCacheBadge.nfCacheHuge    { color: #ffd75e; font-size: 0.75em; }
+.cellColorBeaten .nfCacheBadge { opacity: 0.35; }
+/* Double Books: a second book with a small gap, or a x2 in Compact mode. */
+.battleCell .nfBook2 { margin-left: 0.12em; }
+.nfX2 {
+	font-size: 0.6em; font-weight: bold; line-height: 1; vertical-align: super; margin-left: 1px;
+	color: #b4a7f5; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+}
+body.nfIcons0 .nfX2, .cellColorCurrent .nfX2, .cellColorBeaten .nfX2 { color: inherit; text-shadow: none; }
 
 #nfPanel {
 	margin: 0.4vh 2px 0;
@@ -489,6 +524,24 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			onToggle: function () { applyBodyClasses(); },
 		},
 		{
+			key: 'nfCacheBadge',
+			titles: ['Cache Badge: Off', 'Cache Badge: On'],
+			fallback: 1,
+			description: 'On a map with a cache modifier, a small chest in the top-left corner of the final cell, where the cache pays out (Toolbelt mod). '
+				+ 'It has the color of the resource the cache gives, with that resource beside it: food, wood, metal or science. '
+				+ 'Green for a cache that gives food, wood or metal at random, gold for a Huge Cache. Hover the cell for the cache.',
+			onToggle: function () { queueGrid(); },
+		},
+		{
+			key: 'nfDoubleBooks',
+			titles: ['Double Books: Off', 'Double Books: Pair', 'Double Books: Compact'],
+			fallback: 1,
+			description: 'With Scientist IV (Microchip 4 in Universe 2) most prestige books in maps give two levels instead of one (Toolbelt mod). '
+				+ 'This marks those books on the map grid. Pair: two book icons side by side. Compact: one book with x2. '
+				+ 'On a Prestigious map each of its two books is marked on its own. Books that give one level, and all books in Mapology, keep one icon.',
+			onToggle: function () { queueGrid(); },
+		},
+		{
 			key: 'nfPanel',
 			titles: ['Bonus Panel: Off', 'Bonus Panel: On'],
 			fallback: 1,
@@ -553,7 +606,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfHeirDrops',
-			titles: ['Heirloom Drops: Off', 'Heirloom Drops: Compact', 'Heirloom Drops: Detailed'],
+			titles: ['Heirloom List: Off', 'Heirloom List: Compact', 'Heirloom List: Detailed'],
 			fallback: 1,
 			description: 'When several Heirlooms drop while the Heirloom popup is open (Void Maps in a row), '
 				+ 'the earlier ones are listed under the big one, newest first; hover one to see it in full (Toolbelt mod). '
@@ -858,12 +911,12 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			const li = document.getElementById(idText + i);
 			const cell = cells[i];
 			if (!li || !cell || !cell.name) continue;
-			// Hover text: the game's own title (Token of…, Colored Egg) plus the enemy name.
-			if (li.dataset.nfName !== cell.name) {
-				if (li.dataset.nfBase === undefined) li.dataset.nfBase = li.title || '';
-				li.dataset.nfName = cell.name;
-				li.title = (li.dataset.nfBase ? li.dataset.nfBase + '\n' : '') + cellTitle(cell);
-			}
+			// Hover text: the game's own title (Token of…, Colored Egg) plus the enemy name, and the cache
+			// on a cache map's final cell.
+			const extra = maps ? mapRewards(li, cell, i, cells.length) : '';
+			if (li.dataset.nfBase === undefined) li.dataset.nfBase = li.title || '';
+			const title = (li.dataset.nfBase ? li.dataset.nfBase + '\n' : '') + cellTitle(cell) + extra;
+			if (li.title !== title) li.title = title;
 			const def = CELL_ICONS[cell.name];
 			const existing = li.querySelector('.nfCellIcon');
 			if (existing && (!def || existing.dataset.for !== cell.name)) existing.remove();
@@ -875,6 +928,80 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 				li.appendChild(span);
 			}
 		}
+	}
+
+	/* ------------------------------------------------------------------ Map rewards on the grid */
+	// Cache modifiers pay out when the map is completed, so the chest goes on the final cell. Resource and
+	// size of each cache, from mapSpecialModifierConfig (Trimps 5.10.1); a cache added later gets a plain
+	// chest in the random color.
+	const CACHES = {
+		lc:  { res: 'Random' },  hc:  { res: 'Random', huge: true },
+		ssc: { res: 'Food' },    swc: { res: 'Wood' },  smc: { res: 'Metal' }, src: { res: 'Science' },
+		lsc: { res: 'Food' },    lwc: { res: 'Wood' },  lmc: { res: 'Metal' },
+	};
+	const CACHE_RES_ICONS = {
+		Food: 'glyphicon glyphicon-apple', Wood: 'glyphicon glyphicon-tree-deciduous',
+		Metal: 'icomoon icon-cubes', Science: 'icomoon icon-lab',
+	};
+
+	// Whether killing a map cell with this prestige book gives two levels. Copied from fight (Trimps
+	// 5.10.1): the book fires when its last Zone is unset or 5+ below the map level, then last goes up 5,
+	// and with Scientist IV (outside Mapology) it fires once more when ceil(last / 5) is odd.
+	let bookRuleOk = false;
+	function bookDouble(item, mapLevel) {
+		const unlock = game.mapUnlocks[item];
+		if (!unlock || !unlock.prestige || typeof unlock.last !== 'number' || !game.upgrades[item]) return false;
+		if (getSLevel() < 4 || challengeActive('Mapology')) return false;
+		if (unlock.last && unlock.last + 5 > mapLevel) return false;
+		return Math.ceil((unlock.last + 5) / 5) % 2 === 1;
+	}
+	// A killed book has already moved its last Zone on, so the answer from before the kill is kept
+	// (by map and cell) for when the grid is drawn again.
+	const bookMemo = {};
+
+	// Adds the map reward marks to one map cell and returns the extra hover text.
+	function mapRewards(li, cell, i, size) {
+		const map = getCurrentMapObject();
+		if (!map) return '';
+		let extra = '';
+		const badge = li.querySelector('.nfCacheBadge');
+		if (badge) badge.remove();
+		const cfg = map.bonus && window.mapSpecialModifierConfig && mapSpecialModifierConfig[map.bonus];
+		if (i === size - 1 && cfg && cfg.cache) {
+			const cache = CACHES[map.bonus] || { res: 'Random' };
+			extra = '\n' + cfg.name + (typeof cfg.description === 'string' ? ': ' + cfg.description : '');
+			if (optionValue('nfCacheBadge') === 1) {
+				const span = document.createElement('span');
+				span.className = 'nfCacheBadge nfCache' + (cache.huge ? 'Huge' : cache.res);
+				span.setAttribute('aria-hidden', 'true');
+				span.innerHTML = '<span class="icomoon icon-box"></span>'
+					+ (CACHE_RES_ICONS[cache.res] ? '<span class="nfCacheRes ' + CACHE_RES_ICONS[cache.res] + '"></span>' : '');
+				li.appendChild(span);
+			}
+		}
+		const marks = li.querySelectorAll('.nfBook2, .nfX2');
+		for (let m = 0; m < marks.length; m++) marks[m].remove();
+		const book = li.querySelector('.glyphicon-book');
+		const mode = bookRuleOk ? optionValue('nfDoubleBooks') : 0;
+		if (book && cell.special && mode) {
+			const key = map.id + ':' + i;
+			if (bookMemo[key] === undefined || i > game.global.lastClearedMapCell) bookMemo[key] = bookDouble(cell.special, map.level);
+			if (bookMemo[key]) {
+				let mark;
+				if (mode === 2) {
+					mark = document.createElement('span');
+					mark.className = 'nfX2';
+					mark.textContent = '×2';
+				} else {
+					mark = book.cloneNode(false);
+					mark.classList.add('nfBook2');
+					mark.removeAttribute('aria-label');
+				}
+				mark.setAttribute('aria-hidden', 'true');
+				book.parentNode.insertBefore(mark, book.nextSibling);
+			}
+		}
+		return extra;
 	}
 
 	// Runs right after each redraw (observer callbacks run before the next paint, so no flicker).
@@ -911,6 +1038,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		displaySelectedHeirloom: 'the heirloom drops list is off',
 		closeHeirPopup: 'the heirloom drops list clears up to a second after the popup closes',
 		checkVoidMap: 'the Void Map drop row is off',
+		fight: 'the Double Books marks are off',
 	};
 	// For a game function whose formula is copied rather than wrapped: false when it changed.
 	function formulaUnchanged(name) {
@@ -2217,6 +2345,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	// The mod loader runs after the game's code and page, so everything is ready here.
 	function start() {
 		injectStyle();
+		bookRuleOk = formulaUnchanged('fight');
 		watchGrids();
 		voidFormulaOk = formulaUnchanged('checkVoidMap');
 		buildPanel();
