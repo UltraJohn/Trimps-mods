@@ -1,4 +1,4 @@
-// Trimps Mod Loader 1.4.0 (Steam mod)
+// Trimps Mod Loader 1.5.0 (Steam mod)
 //
 // The Steam version of Trimps only loads mods/mods.js, so this file loads the other mods in the
 // mods folder for you: every .js file directly in that folder. To add a mod: put its .js file in
@@ -32,7 +32,9 @@
 //           key: 'mmThing',                   // key in game.options.menu; keep it unique (use a prefix)
 //           titles: ['Thing: Off', 'Thing: On'], // one button text per value; a click cycles them
 //           fallback: 1,                      // value for a new save
-//           description: 'Hover text.',       // no quotes or apostrophes (see below)
+//           description: 'Hover text.',       // no quotes or apostrophes (see below); no need to name
+//                                             // the mod: outside the Mods tab the loader adds a
+//                                             // last line, Mod: My Mod
 //           onToggle: function () { ... },    // optional, runs after each click
 //       }],
 //   });
@@ -106,7 +108,15 @@
 				// The game skips locked settings everywhere it lists them, but still saves them.
 				locked: opt.hidden ? true : undefined,
 				enabled: values && values[opt.key] !== undefined ? values[opt.key] : opt.fallback,
-				description: opt.description,
+				// In the Mods tab the box names the mod. Browse All and the settings search list the mods'
+				// settings among the game's own, so there the hover text ends with a Mod: line (which also
+				// lets a search for the mod name find its settings). A getter, since the game reads the
+				// description again on every hover after a click.
+				get description() {
+					return modsTabShown() || !opt.mod ? opt.description
+						: opt.description + (opt.description ? '<br>' : '') + 'Mod: ' + opt.mod;
+				},
+				set description(v) { /* kept by the mod; the game never changes it */ },
 				titles: opt.titles.slice(),
 				onToggle: function () {
 					if (typeof opt.onToggle === 'function') {
@@ -179,6 +189,8 @@
 			return true;
 		}).map(function (opt) {
 			return {
+				// No quotes: the game puts the hover text inside a quoted HTML attribute.
+				mod: String(def.name).replace(/["'<>&]/g, ''),
 				key: opt.key,
 				titles: opt.titles.slice(),
 				fallback: opt.fallback >= 0 && opt.fallback < opt.titles.length ? opt.fallback : 0,
@@ -212,7 +224,7 @@
 		if (item) item.enabled = v;
 	}
 
-	window.TrimpsModLoader = { version: '1.4.0', register: register, value: value, setValue: setValue };
+	window.TrimpsModLoader = { version: '1.5.0', register: register, value: value, setValue: setValue };
 	// The old name, from when this was the Nice Mod Loader, so mods written for it keep working.
 	window.NiceModLoader = window.TrimpsModLoader;
 
