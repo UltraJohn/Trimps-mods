@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Mods tab – settings groups mockup</title>
+<style>
+/* ---------- page (same frame as the other mockups) ---------- */
+body { background: #1d2335; color: #f3f5fb; font: 14px/1.45 "Helvetica Neue", Arial, sans-serif; padding: 18px 28px 60px; margin: 0; }
+body.def { background: #000; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 6px; border-bottom: 1px solid #58637f; padding-bottom: 4px; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+p.lead { color: #b9c1d4; max-width: 1040px; }
+.note { color: #9ba3b7; font-size: 12.5px; max-width: 1040px; }
+.bar { margin: 10px 0 4px; }
+.bar button { background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 999px; padding: 2px 12px; margin-right: 6px; cursor: pointer; }
+.bar button.on { background: #5a6cf2; border-color: #8d9bff; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); grid-gap: 16px; margin-top: 12px; }
+.opts.three { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.opt { background: rgba(52, 60, 82, 0.95); border: 1px solid #58637f; border-radius: 8px; padding: 12px 14px; }
+body.def .opt { background: #222; border-color: #555; }
+.opt .tag { display: inline-block; background: #8d9bff; color: #1a1a1a; font-weight: bold; border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.opt .desc { color: #b9c1d4; font-size: 12.5px; margin: 8px 0 0; }
+.opt .pro { color: #8ee6ad; } .opt .con { color: #f0a868; }
+.opts .scaled { zoom: 0.62; }
+
+/* ---------- the game's settings drawer, at a 1000px "screen" (1vw = 10px) ---------- */
+.drawer { width: 1000px; background: #545353; color: #fff; border-top: 1px solid #333; padding: 6px 0 10px; font-family: "Helvetica Neue", Arial, sans-serif; }
+body:not(.def) .drawer { background: #30384e; border-top-color: #58637f; box-shadow: 0 -8px 24px rgba(0,0,0,.4); }
+.tabs { display: flex; margin: 0 0 0 0; padding: 0 10px; list-style: none; }
+.tabs li { flex: 1; text-align: center; font-size: 11px; padding: 5px 0; background: #6a6a6a; border: 1px solid #444; border-bottom: 0; color: #fff; }
+.tabs li.sel { background: #333; }
+body:not(.def) .tabs li { background: #30384e; border-color: #3a4259; color: #b9c1d4; }
+body:not(.def) .tabs li.sel { background: #3a4259; color: #f3f5fb; }
+.results { margin: 0 10px; padding: 8px 0 2px; }
+body:not(.def) .results { background: #3a4259; border-radius: 0 0 10px 10px; }
+
+.boxes { display: flex; flex-wrap: wrap; align-items: flex-start; padding: 0 10px 3px; }
+.box { min-width: 0; margin: 0 5px 4px; padding: 0 3px 3px; border: 1px solid rgba(128,128,128,.6); border-radius: 4px; }
+.box > .legend { font-size: 11px; margin: -8px 0 4px 4px; padding: 0 4px; opacity: .85; display: inline-block; background: #545353; }
+body:not(.def) .box > .legend { background: #3a4259; }
+.box.full { flex: 1 1 100%; }
+
+.oc { display: inline-block; vertical-align: top; width: 155px; margin: 0 5px 8px; }
+.sb { width: 100%; font-size: 12.5px; line-height: 20px; padding: 0 2px; text-align: center; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+	border: 1px solid #000; color: #fff; user-select: none; }
+body:not(.def) .sb { border: 1px solid transparent; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.v0 { background: #d9534f; } .v1 { background: #5cb85c; } .v2 { background: yellow; color: #000; } .v3 { background: #318696; }
+body:not(.def) .v0 { background: #d43f4f; } body:not(.def) .v1 { background: #23955f; }
+body:not(.def) .v2 { background: #e8b53f; color: #2a1f00; } body:not(.def) .v3 { background: #3bb3c9; }
+.sb:hover { filter: brightness(0.9); }
+
+/* ---- A: subheadings ---- */
+.gA .grp { display: block; }
+.gA .gh { display: flex; align-items: center; font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: #ddd; margin: 2px 5px 4px; }
+body:not(.def) .gA .gh { color: #b9c1d4; }
+.gA .gh::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.18); margin-left: 8px; }
+
+/* ---- B: columns ---- */
+.gB .grpWrap { display: flex; align-items: flex-start; }
+.gB .grp { display: inline-block; vertical-align: top; padding: 0 2px; }
+.gB .grp + .grp { border-left: 1px solid rgba(255,255,255,.14); }
+.gB .gh { font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: #ddd; margin: 2px 7px 5px; }
+body:not(.def) .gB .gh { color: #b9c1d4; }
+.gB .oc { display: block; margin-bottom: 5px; width: 150px; }
+
+/* ---- C: sub-tabs ---- */
+.gC .pills { margin: 2px 5px 7px; }
+.gC .pill { display: inline-block; font-size: 11.5px; padding: 1px 10px; margin: 0 4px 3px 0; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); cursor: pointer; color: #eee; }
+.gC .pill.on { background: #fff; color: #333; }
+body:not(.def) .gC .pill { border-color: #7783a8; color: #dfe4f2; }
+body:not(.def) .gC .pill.on { background: #5a6cf2; border-color: #8d9bff; color: #fff; }
+.gC .pill .cnt { opacity: .7; margin-left: 4px; font-size: 10px; }
+.gC .grp { display: none; } .gC .grp.on { display: block; }
+.gC .gh { display: none; }
+
+/* ---- D: collapsible ---- */
+.gD .gh { display: flex; align-items: center; cursor: pointer; font-size: 12px; margin: 0 5px 5px; padding: 2px 8px; border-radius: 4px; background: rgba(255,255,255,.08); user-select: none; }
+.gD .gh:hover { background: rgba(255,255,255,.14); }
+.gD .gh .chev { width: 14px; display: inline-block; transition: transform .12s; }
+.gD .grp.open .gh .chev { transform: rotate(90deg); }
+.gD .gh .sum { margin-left: auto; font-size: 11px; opacity: .75; }
+.gD .gh .dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 3px; }
+.gD .grp .body { display: none; } .gD .grp.open .body { display: block; }
+.dots .v0 { background: #d9534f; } .dots .v1 { background: #5cb85c; } .dots .v2 { background: #e0c000; } .dots .v3 { background: #318696; }
+
+/* ---- sub-settings ---- */
+.sub .oc.child { position: relative; }
+.subIndent .oc.child .sb { box-shadow: inset 4px 0 0 rgba(255,255,255,.55); }
+.subIndent .oc.child.parentOff, .subHide .oc.child.parentOff { opacity: .38; }
+.subHide .oc.child.parentOff { display: none !important; }
+
+/* ---- small mods ---- */
+.smallTogether .grp .gh { }
+.minibox .oc { margin-bottom: 6px; }
+
+/* tooltip line */
+.tip { margin: 6px 20px 0; font-size: 12px; color: #ddd; min-height: 18px; }
+body:not(.def) .tip { color: #b9c1d4; }
+.tip b { color: #fff; }
+
+/* demo */
+.play { margin-top: 12px; }
+.ctl { display: flex; flex-wrap: wrap; margin-bottom: 12px; }
+.ctl label { display: block; font-size: 12.5px; color: #b9c1d4; margin-right: 18px; }
+.ctl select { display: block; margin-top: 2px; background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 4px; padding: 3px; min-width: 220px; }
+.howto { color: #9ba3b7; font-size: 12.5px; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<h1>Mods tab – settings groups <span style="color:#9ba3b7;font-size:14px;font-weight:normal">mockup</span></h1>
+<p class="lead">Today the Mods tab draws one box per mod, sorted by name, and Toolbelt's 21 settings sit in one block of buttons in the middle. The idea: each setting gets a <b>group</b> (a new optional field in the mod loader, so any mod can use it), and the loader draws the groups. These are Toolbelt's settings split by what they change on screen.</p>
+<div class="bar">Theme:
+	<button data-theme="ns" class="on">Nightshade</button><button data-theme="def">Game default</button>
+</div>
+
+<h2>1. How the groups are shown</h2>
+<p class="note">Each card shows the Toolbelt box on a 1000px wide screen (scaled down here; the demo at the bottom is full size). Click any button to cycle it, as in the game.</p>
+<div class="opts" id="styleOpts"></div>
+
+<h2>2. Settings that only matter when another one is on</h2>
+<p class="note">Imp Click, Imp Count and Void Drops only change the Bonus Panel; the Heirloom Swap layout only matters with Heirloom Swap on. Turn the parent off in each card to see the difference.</p>
+<div class="opts three" id="subOpts"></div>
+
+<h2>3. The one-setting mods</h2>
+<p class="note">Seven mods have one or two settings each. Today they get their own box each, sorted by name, so Toolbelt lands between SeedsInfo and VoidsInfo.</p>
+<div class="opts three" id="smallOpts"></div>
+
+<h2>4. Try them together</h2>
+<div class="play">
+	<div class="ctl">
+		<label>Groups shown as
+			<select id="cStyle">
+				<option value="A" selected>A – subheadings</option>
+				<option value="B">B – columns</option>
+				<option value="C">C – sub-tabs</option>
+				<option value="D">D – collapsible</option>
+				<option value="N">Today – no groups</option>
+			</select></label>
+		<label>Dependent settings
+			<select id="cSub">
+				<option value="flat">1 – no change</option>
+				<option value="subIndent" selected>2 – marked and faded when the parent is off</option>
+				<option value="subHide">3 – hidden when the parent is off</option>
+			</select></label>
+		<label>One-setting mods
+			<select id="cSmall">
+				<option value="own">X – own boxes, by name (today)</option>
+				<option value="ownFirst" selected>Y – own boxes, Toolbelt last</option>
+				<option value="together">Z – one shared box</option>
+			</select></label>
+	</div>
+	<p class="howto">Click the buttons to cycle them; hover one for its description (shortened from the real one).</p>
+	<div id="demo"></div>
+</div>
+
+<script>
+// ------------------------------------------------------------------ data
+var TB = [
+	{ g: 'Grid', key: 'gi', t: ['Grid Icons: Vanilla', 'Grid Icons: Unlocks', 'Grid Icons: Dimmed', 'Grid Icons: Bright'], v: 1, d: 'Colors for the item icons on the grid.' },
+	{ g: 'Grid', key: 'imp', t: ['Grid Imp Icons: Off', 'Grid Imp Icons: On'], v: 1, d: 'Corner icons for exotic imps and Skeletimps on the grid.' },
+	{ g: 'Grid', key: 'cache', t: ['Cache Badge: Off', 'Cache Badge: On'], v: 1, d: 'A chest on the final cell of a cache map.' },
+	{ g: 'Grid', key: 'books', t: ['Double Books: Off', 'Double Books: Pair', 'Double Books: x2'], v: 1, d: 'Marks prestige books that give two levels (Scientist IV).' },
+	{ g: 'Bonus Panel', key: 'panel', t: ['Bonus Panel: Off', 'Bonus Panel: On'], v: 1, d: 'The panel under the battle buttons with imp bonuses and Void Maps.' },
+	{ g: 'Bonus Panel', key: 'click', parent: 'panel', t: ['Imp Click: All Rows', 'Imp Click: One Row'], v: 1, d: 'What a click on an imp row of the panel switches.' },
+	{ g: 'Bonus Panel', key: 'count', parent: 'panel', t: ['Imp Count: 134', 'Imp Count: x134', 'Imp Count: 134 Kills'], v: 1, d: 'How the panel writes an imp kill count.' },
+	{ g: 'Bonus Panel', key: 'void', parent: 'panel', t: ['Void Drops: Off', 'Void Drops: On'], v: 1, d: 'A panel row with the cells since your last Void Map.' },
+	{ g: 'Under the Grid', key: 'chal', t: ['Active Challenge: Off', 'Active Challenge: Strip', 'Active Challenge: Side'], v: 1, d: 'The challenge you are running, on the main screen.' },
+	{ g: 'Under the Grid', key: 'story', t: ['Story Button: Off', 'Story Button: On'], v: 1, d: 'A Story so far button under the grid.' },
+	{ g: 'Under the Grid', key: 'nature', t: ['Nature Forecast: Off', 'Nature Forecast: On'], v: 1, d: 'The coming Nature empowerments under the grid.' },
+	{ g: 'Under the Grid', key: 'heir', t: ['Heirloom Swap: Off', 'Heirloom Swap: On'], v: 1, d: 'Your carried Shields and Staffs under the grid, click to equip.' },
+	{ g: 'Under the Grid', key: 'heirL', parent: 'heir', t: ['Heirloom Swap: 2 Lines', 'Heirloom Swap: 1 Line'], v: 1, d: 'Shields and Staffs on one line or two.' },
+	{ g: 'Under the Grid', key: 'pres', t: ['Presimpt Box: Off', 'Presimpt Box: On'], v: 1, d: 'What the next Presimpt gives, during the Snowy event.' },
+	{ g: 'Upgrades & Popups', key: 'prest', t: ['Prestige Warnings: Off', 'Prestige Warnings: On'], v: 1, d: 'Marks prestige upgrades whose next tier starts weaker.' },
+	{ g: 'Upgrades & Popups', key: 'house', t: ['Best Housing: Off', 'Best Housing: On', 'Best Housing: No Auto'], v: 1, d: 'Highlights the housing with the most Trimps for its cost.' },
+	{ g: 'Upgrades & Popups', key: 'hlist', t: ['Heirloom List: Off', 'Heirloom List: Compact', 'Heirloom List: Detailed'], v: 1, d: 'Earlier heirloom drops listed in the heirloom popup.' },
+	{ g: 'Keys & Mouse', key: 'hot', t: ['Mod Hotkeys: Off', 'Mod Hotkeys: On'], v: 1, d: 'Q, W, E and R pick map presets in the map screen.' },
+	{ g: 'Keys & Mouse', key: 'shift', t: ['Shift for Max: Off', 'Shift for Max: On'], v: 1, d: 'Hold Shift to buy Max.' },
+	{ g: 'Keys & Mouse', key: 'alt', t: ['Alt for Custom: Off', 'Alt for Custom: On'], v: 1, d: 'Hold the left Alt key to buy your Custom amount.' },
+	{ g: 'Keys & Mouse', key: 'rc', t: ['Right-Click: Off', 'Right-Click: Remove'], v: 1, d: 'Right-click a job to fire, or a perk to remove levels.' },
+];
+var SMALL = [
+	{ name: 'Bone Ledger', opts: [{ t: ['Fast Skeletimps: Off', 'Fast Skeletimps: On'], v: 1, d: 'Bone Ledger setting.' }, { t: ['Skeletimp Banking: Off', 'Skeletimp Banking: On'], v: 1, d: 'Bone Ledger setting.' }] },
+	{ name: 'Graphs Only', opts: [{ t: ['Graphs Button: Off', 'Graphs Button: On'], v: 1, d: 'Graphs Only setting.' }] },
+	{ name: 'MazIO', opts: [{ t: ['MaZ Import/Export: Off', 'MaZ Import/Export: On'], v: 1, d: 'MazIO setting.' }] },
+	{ name: 'Perkalator', opts: [{ t: ['Perk Optimizer: Off', 'Perk Optimizer: On'], v: 1, d: 'Perkalator setting.' }, { t: ['Perk Change Colors: Off', 'Perk Change Colors: On'], v: 1, d: 'Perkalator setting.' }] },
+	{ name: 'RunetrinketInfo', opts: [{ t: ['Runetrinket Info: Off', 'Runetrinket Info: On'], v: 1, d: 'RunetrinketInfo setting.' }] },
+	{ name: 'SeedsInfo', opts: [{ t: ['Mutated Seed Info: Off', 'Mutated Seed Info: On'], v: 1, d: 'SeedsInfo setting.' }] },
+	{ name: 'VoidsInfo', opts: [{ t: ['Void Map Info: Off', 'Void Map Info: On'], v: 1, d: 'VoidsInfo setting.' }] },
+];
+var GROUPS = ['Grid', 'Bonus Panel', 'Under the Grid', 'Upgrades & Popups', 'Keys & Mouse'];
+var state = {}; TB.forEach(function (o) { state[o.key] = o.v; });
+var smallState = {}; SMALL.forEach(function (m, i) { m.opts.forEach(function (o, j) { o.key = 's' + i + '_' + j; smallState[o.key] = o.v; }); });
+var openGroups = { 'Grid': true }; var tabGroup = 'Grid';
+
+function val(o) { return o.key in state ? state[o.key] : smallState[o.key]; }
+function btn(o) {
+	var cls = 'oc' + (o.parent ? ' child' : '') + (o.parent && state[o.parent] === 0 ? ' parentOff' : '');
+	return '<div class="' + cls + '"><div class="sb v' + val(o) + '" data-k="' + o.key + '" data-d="' + o.d.replace(/"/g, '') + '">' + o.t[val(o)] + '</div></div>';
+}
+function groupBody(style, g) {
+	var opts = TB.filter(function (o) { return o.g === g; });
+	if (style === 'D') {
+		var on = opts.map(function (o) { return '<i class="v' + val(o) + '"></i>'; }).join('');
+		return '<div class="grp' + (openGroups[g] ? ' open' : '') + '"><div class="gh" data-g="' + g + '"><span class="chev">▸</span>' + g +
+			'<span class="sum">' + opts.length + ' settings <span class="dots">' + on + '</span></span></div><div class="body">' + opts.map(btn).join('') + '</div></div>';
+	}
+	return '<div class="grp' + (style === 'C' && g === tabGroup ? ' on' : '') + '"><div class="gh">' + g + '</div>' + opts.map(btn).join('') + '</div>';
+}
+function toolbeltBox(style, extraCls) {
+	var inner;
+	if (style === 'N') inner = TB.map(btn).join('');
+	else if (style === 'B') inner = '<div class="grpWrap">' + GROUPS.map(function (g) { return groupBody(style, g); }).join('') + '</div>';
+	else if (style === 'C') inner = '<div class="pills">' + GROUPS.map(function (g) {
+			return '<span class="pill' + (g === tabGroup ? ' on' : '') + '" data-tab="' + g + '">' + g + '<span class="cnt">' + TB.filter(function (o) { return o.g === g; }).length + '</span></span>';
+		}).join('') + '</div>' + GROUPS.map(function (g) { return groupBody(style, g); }).join('');
+	else inner = GROUPS.map(function (g) { return groupBody(style, g); }).join('');
+	return '<div class="box g' + style + ' ' + (extraCls || '') + '"><span class="legend">Toolbelt</span><br>' + inner + '</div>';
+}
+function smallBox(m) { return '<div class="box minibox"><span class="legend">' + m.name + '</span><br>' + m.opts.map(btn).join('') + '</div>'; }
+function smallTogether() {
+	return '<div class="box gA"><span class="legend">Other mods</span><br>' + SMALL.map(function (m) {
+		return '<div class="grp" style="display:inline-block;vertical-align:top"><div class="gh">' + m.name + '</div>' + m.opts.map(btn).join('') + '</div>';
+	}).join('') + '</div>';
+}
+function drawer(style, sub, small, tip) {
+	var boxes = '';
+	if (small === 'own') {
+		var all = SMALL.map(function (m) { return { name: m.name, html: smallBox(m) }; }).concat([{ name: 'Toolbelt', html: toolbeltBox(style) }]);
+		all.sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+		boxes = all.map(function (x) { return x.html; }).join('');
+	} else if (small === 'ownFirst') {
+		boxes = SMALL.map(smallBox).join('') + toolbeltBox(style, 'full');
+	} else if (small === 'together') {
+		boxes = toolbeltBox(style, 'full') + '<div style="flex-basis:100%"></div>' + smallTogether();
+	} else boxes = toolbeltBox(style);
+	return '<div class="drawer ' + sub + '"><ul class="tabs">' +
+		['General', 'Performance', 'Quality of Life', 'Pop-ups and Alerts', 'Layout', 'Other', 'Mods', 'Hotkeys'].map(function (t) { return '<li' + (t === 'Mods' ? ' class="sel"' : '') + '>' + t + '</li>'; }).join('') +
+		'</ul><div class="results"><div class="boxes">' + boxes + '</div></div>' + (tip ? '<div class="tip">&nbsp;</div>' : '') + '</div>';
+}
+
+// ------------------------------------------------------------------ cards
+var STYLES = [
+	['A', 'Subheadings', 'Each group gets a small heading with a line, and its buttons on the rows under it.', 'Everything stays visible; easiest to scan and to build.', 'Taller than today (one heading row per group).'],
+	['B', 'Columns', 'One column per group, its buttons stacked under the heading.', 'Very compact; groups read as lists.', 'Needs 5 columns side by side; a group with 6 settings sets the height.'],
+	['C', 'Sub-tabs', 'Pills for the groups at the top of the box; only one group shows at a time.', 'Smallest; scales to any number of settings.', 'Settings are hidden behind a click; harder to see everything at once.'],
+	['D', 'Collapsible', 'Each group is a bar you can open or close, with a dot per setting showing its color.', 'Overview of everything in five lines, details on demand.', 'More clicks; the open/closed state needs remembering.'],
+];
+var SUBS = [
+	['1', 'No change', 'flat', 'Dependent settings look like any other.'],
+	['2', 'Marked and faded', 'subIndent', 'A white bar on the left marks a setting that belongs to the one before it. It fades out while that one is off (still clickable).'],
+	['3', 'Hidden', 'subHide', 'Dependent settings disappear while their parent is off; the box gets shorter.'],
+];
+var SMALLS = [
+	['X', 'Own boxes, by name', 'own', 'Today. Toolbelt sits between the small boxes.'],
+	['Y', 'Own boxes, Toolbelt last', 'ownFirst', 'Small boxes share the first row; Toolbelt gets the full width under them. (Rule: mods with groups come last.)'],
+	['Z', 'One shared box', 'together', 'Toolbelt first, then one box with a subheading per small mod, using the same group look as A.'],
+];
+function renderCards() {
+	document.getElementById('styleOpts').innerHTML = STYLES.map(function (s) {
+		return '<div class="opt"><h3><span class="tag">' + s[0] + '</span>' + s[1] + '</h3><div class="scaled">' + drawer(s[0], 'flat', 'none') + '</div>' +
+			'<p class="desc">' + s[2] + '<br><span class="pro">+ ' + s[3] + '</span><br><span class="con">− ' + s[4] + '</span></p></div>';
+	}).join('');
+	document.getElementById('subOpts').innerHTML = SUBS.map(function (s) {
+		var g = TB.filter(function (o) { return o.g === 'Bonus Panel'; });
+		return '<div class="opt"><h3><span class="tag">' + s[0] + '</span>' + s[1] + '</h3><div class="drawer ' + s[2] + '" style="width:auto"><div class="boxes"><div class="box gA"><span class="legend">Toolbelt</span><br><div class="grp"><div class="gh">Bonus Panel</div>' +
+			g.map(btn).join('') + '</div></div></div></div><p class="desc">' + s[3] + '</p></div>';
+	}).join('');
+	document.getElementById('smallOpts').innerHTML = SMALLS.map(function (s) {
+		return '<div class="opt"><h3><span class="tag">' + s[0] + '</span>' + s[1] + '</h3><div class="scaled" style="zoom:.33">' + drawer('A', 'flat', s[2]) + '</div><p class="desc">' + s[3] + '</p></div>';
+	}).join('');
+}
+function renderDemo() {
+	var demo = document.getElementById('demo');
+	demo.style.zoom = Math.min(1, demo.parentNode.clientWidth / 1002);
+	demo.innerHTML = drawer(document.getElementById('cStyle').value, document.getElementById('cSub').value, document.getElementById('cSmall').value, true);
+}
+function renderAll() { renderCards(); renderDemo(); }
+
+document.addEventListener('click', function (e) {
+	var b = e.target.closest('.sb');
+	if (b) {
+		var k = b.dataset.k, o = TB.filter(function (x) { return x.key === k; })[0];
+		if (o) {
+			state[k] = (state[k] + 1) % o.t.length;
+		} else {
+			SMALL.forEach(function (m) { m.opts.forEach(function (x) { if (x.key === k) smallState[k] = (smallState[k] + 1) % x.t.length; }); });
+		}
+		renderAll(); return;
+	}
+	var gh = e.target.closest('.gD .gh');
+	if (gh) { openGroups[gh.dataset.g] = !openGroups[gh.dataset.g]; renderAll(); return; }
+	var pill = e.target.closest('.pill');
+	if (pill) { tabGroup = pill.dataset.tab; renderAll(); }
+});
+document.addEventListener('mouseover', function (e) {
+	var b = e.target.closest('#demo .sb'); var tip = document.querySelector('#demo .tip');
+	if (b && tip) tip.innerHTML = '<b>' + b.textContent + '</b> — ' + b.dataset.d;
+});
+['cStyle', 'cSub', 'cSmall'].forEach(function (id) { document.getElementById(id).onchange = renderDemo; });
+Array.prototype.forEach.call(document.querySelectorAll('[data-theme]'), function (b) {
+	b.onclick = function () {
+		document.body.classList.toggle('def', b.dataset.theme === 'def');
+		Array.prototype.forEach.call(document.querySelectorAll('[data-theme]'), function (x) { x.classList.toggle('on', x === b); });
+	};
+});
+renderAll();
+window.addEventListener('resize', renderDemo);
+</script>
+</body>
+</html>
