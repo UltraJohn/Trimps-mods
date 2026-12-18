@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.11.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.12.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -81,13 +81,15 @@
 //  * Settings > Mods also has an on/off toggle for the grid imp icons, the bonus panel, each part of
 //    the strip under the grid (Nature, heirlooms, story, Presimpts) and the hotkeys (all on by default).
 //  * The settings are in the Toolbelt box of Settings > Mods, which the Trimps Mod Loader
-//    (mods.js) adds, and are kept in your save like the game's own settings.
+//    (mods.js) adds, and are kept in your save like the game's own settings. With loader 1.4.0 or
+//    later they are grouped (Grid, Bonus Panel, Under the Grid, Upgrades & Popups, Keys & Mouse), and
+//    the Bonus Panel and Heirloom Swap layout settings hide while the panel or Heirloom Swap is off.
 //
 // Works with any theme (matches Nightshade when it's on).
 //
 // The game files are never changed. At runtime six game functions are wrapped (the wrapper
 // calls the game's original, then adds one step): drawGrid (put the grid icons back after each
-// redraw), mapsSwitch (hide the strip while the map chooser is open), updateButtonColor (mark
+// redraw), mapsSwitch (hide the strip while the map chooser is open, and recheck the double book marks), updateButtonColor (mark
 // prestige upgrades and the best housing after the game colours them) tooltip (the extra prestige line), displaySelectedHeirloom and closeHeirPopup (the heirloom drops list). Before wrapping, each
 // is compared with a fingerprint of the version this mod was made for. If a Trimps update
 // changed one, that part stays off and a warning names the function and its new fingerprint;
@@ -504,10 +506,13 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	// that match another settings tab's name (the game finds a tab's settings by text search: general,
 	// layout, alerts, qol, performance, other), and no quotes or apostrophes (the game puts them inside
 	// a quoted HTML attribute).
+	// group and parent need Trimps Mod Loader 1.4.0 (groups under headings, a setting hidden while its
+	// parent is off); older loaders ignore them and show one list.
 	const OPTIONS = [
 		{
 			// A new key, not nfGridIcons: the values changed order so the default Unlocks is green.
 			key: 'nfGridIconMode',
+			group: 'Grid',
 			titles: ['Grid Icons: Vanilla', 'Grid Icons: Unlocks', 'Grid Icons: Dimmed', 'Grid Icons: Bright'],
 			fallback: 1,
 			description: 'Colors for the item icons on the grid (Toolbelt mod). '
@@ -519,6 +524,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfImpIcons',
+			group: 'Grid',
 			titles: ['Grid Imp Icons: Off', 'Grid Imp Icons: On'],
 			fallback: 1,
 			description: 'Small corner icons on the grid for exotic imps (Magnimp, Goblimp, Chronoimp and more) and Skeletimps, '
@@ -527,6 +533,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfCacheBadge',
+			group: 'Grid',
 			titles: ['Cache Badge: Off', 'Cache Badge: On'],
 			fallback: 1,
 			description: 'On a map with a cache modifier, a small chest in the top-left corner of the final cell, where the cache pays out (Toolbelt mod). '
@@ -536,6 +543,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfDoubleBooks',
+			group: 'Grid',
 			titles: ['Double Books: Off', 'Double Books: Pair', 'Double Books: x2'],
 			fallback: 1,
 			description: 'With Scientist IV (Microchip 4 in Universe 2) most prestige books in maps give two levels instead of one (Toolbelt mod). '
@@ -545,6 +553,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfPanel',
+			group: 'Bonus Panel',
 			titles: ['Bonus Panel: Off', 'Bonus Panel: On'],
 			fallback: 1,
 			description: 'The panel under the battle buttons with your exotic imp bonuses, Blacksmithery Zone, Radortle, Void Map drops and Void Maps (Toolbelt mod). '
@@ -554,6 +563,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfImpClick',
+			group: 'Bonus Panel',
+			parent: 'nfPanel',
 			// Defaults sit on value 1 so their buttons are green (the game colors 0 red, 1 green, 2 yellow).
 			titles: ['Imp Click: All Rows', 'Imp Click: One Row'],
 			fallback: 1,
@@ -564,6 +575,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfImpCount',
+			group: 'Bonus Panel',
+			parent: 'nfPanel',
 			titles: ['Imp Count: 134', 'Imp Count: x134', 'Imp Count: 134 Kills'],
 			fallback: 1,
 			description: 'How the bonus panel writes an imp kill count when you switch a row to it (Toolbelt mod).',
@@ -571,6 +584,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfVoidDrops',
+			group: 'Bonus Panel',
+			parent: 'nfPanel',
 			titles: ['Void Drops: Off', 'Void Drops: On'],
 			fallback: 1,
 			description: 'A bonus panel row with the cells cleared since your last Void Map, over the average cells between drops with your current shield and Golden Void (Toolbelt mod). '
@@ -584,6 +599,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		{ key: 'nfVoidMode', hidden: true, titles: ['average', 'countdown'], fallback: 0 },
 		{
 			key: 'nfNature',
+			group: 'Under the Grid',
 			titles: ['Nature Forecast: Off', 'Nature Forecast: On'],
 			fallback: 1,
 			description: 'The coming Nature empowerments under the grid (Universe 1 from Zone 236), '
@@ -592,6 +608,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfHeirSwap',
+			group: 'Under the Grid',
 			titles: ['Heirloom Swap: Off', 'Heirloom Swap: On'],
 			fallback: 1,
 			description: 'Your carried Shields and Staffs under the grid: click one to equip it, hover it to see its mods (Toolbelt mod).',
@@ -600,6 +617,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		{
 			// A new key, not nfHeirLines: the values swapped places so the default 1 Line is green.
 			key: 'nfHeirLayout',
+			group: 'Under the Grid',
+			parent: 'nfHeirSwap',
 			titles: ['Heirloom Swap: 2 Lines', 'Heirloom Swap: 1 Line'],
 			fallback: 1,
 			description: 'How the Shields and Staffs under the grid are laid out (Toolbelt mod). '
@@ -608,6 +627,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfHeirDrops',
+			group: 'Upgrades & Popups',
 			titles: ['Heirloom List: Off', 'Heirloom List: Compact', 'Heirloom List: Detailed'],
 			fallback: 1,
 			description: 'When several Heirlooms drop while the Heirloom popup is open (Void Maps in a row), '
@@ -618,6 +638,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfStory',
+			group: 'Under the Grid',
 			titles: ['Story Button: Off', 'Story Button: On'],
 			fallback: 1,
 			description: 'A Story so far button under the grid that lists every story message up to your highest Zone, newest first (Toolbelt mod).',
@@ -625,6 +646,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfPresimpt',
+			group: 'Under the Grid',
 			titles: ['Presimpt Box: Off', 'Presimpt Box: On'],
 			fallback: 1,
 			description: 'A small box under the Story button during the Snowy event, December 15 to January 15 (Toolbelt mod). '
@@ -635,6 +657,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfChallenge',
+			group: 'Under the Grid',
 			titles: ['Active Challenge: Off', 'Active Challenge: Strip', 'Active Challenge: Side'],
 			fallback: 1,
 			description: 'Shows the challenge you are running on the main screen, so you can see it without opening the Portal (Toolbelt mod). '
@@ -646,6 +669,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfHotkeys',
+			group: 'Keys & Mouse',
 			titles: ['Mod Hotkeys: Off', 'Mod Hotkeys: On'],
 			fallback: 1,
 			description: 'Q, W, E and R pick map presets 1 to 4 while the map screen is open (Toolbelt mod). '
@@ -654,6 +678,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfPrestigeWarn',
+			group: 'Upgrades & Popups',
 			titles: ['Prestige Warnings: Off', 'Prestige Warnings: On'],
 			fallback: 1,
 			description: 'Marks equipment prestige upgrades you can afford when the next tier starts weaker than your current item (Toolbelt mod). '
@@ -665,6 +690,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfHousing',
+			group: 'Upgrades & Popups',
 			titles: ['Best Housing: Off', 'Best Housing: On', 'Best Housing: No Auto'],
 			fallback: 1,
 			description: 'Highlights the housing building that gives the most Trimps for its cost, the same way Highlight Equipment does for equipment (Toolbelt mod). '
@@ -674,6 +700,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfRightClick',
+			group: 'Keys & Mouse',
 			titles: ['Right-Click: Off', 'Right-Click: Remove'],
 			fallback: 1,
 			description: 'Right-click a job to fire workers, or a perk to remove levels, without switching to Fire or Remove (Toolbelt mod). '
@@ -682,6 +709,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfShiftMax',
+			group: 'Keys & Mouse',
 			titles: ['Shift for Max: Off', 'Shift for Max: On'],
 			fallback: 1,
 			description: 'While you hold Shift, the buy amount switches to Max, on the buy tabs and in the portal perks, '
@@ -691,6 +719,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		},
 		{
 			key: 'nfAltCustom',
+			group: 'Keys & Mouse',
 			titles: ['Alt for Custom: Off', 'Alt for Custom: On'],
 			fallback: 1,
 			description: 'While you hold the left Alt key, the buy amount switches to your Custom amount, on the buy tabs and in the portal perks (Toolbelt mod). '
@@ -2353,8 +2382,10 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		buildPanel();
 		buildStrip();
 		watchHeirloomDrops();
-		// Every switch between world, map chooser and map goes through mapsSwitch.
-		wrap('mapsSwitch', function () { updateStripVisibility(); });
+		// Every switch between world, map chooser and map goes through mapsSwitch. Going back into a
+		// half-run map shows its old grid without a redraw, and world Zones in between can drop the same
+		// prestiges (Blacksmithery, Watch), so the double book marks are worked out again here.
+		wrap('mapsSwitch', function () { updateStripVisibility(); queueGrid(); });
 		// Prestige warnings: after the game colours an upgrade button, and in its tooltip.
 		wrap('updateButtonColor', function (result, args) {
 			if (usingRealTimeOffline) return;
