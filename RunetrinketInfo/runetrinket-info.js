@@ -1,4 +1,4 @@
-// RunetrinketInfo v1.0.0 — Trimps Steam mod (loaded by mods/mods.js)
+// RunetrinketInfo v1.0.1 — Trimps Steam mod (loaded by mods/mods.js)
 //
 // Settings > Mods has "Runetrinket Info: Off/On" in the RunetrinketInfo box (added by the Trimps
 // Mod Loader, mods.js; on by default, kept in the save). Off removes the box.
@@ -58,7 +58,7 @@
 			key: 'nrInfo',
 			titles: ['Runetrinket Info: Off', 'Runetrinket Info: On'],
 			fallback: 1,
-			description: 'In Universe 2, a small box in the Wood panel with your Runetrinkets and their cap. Hover it for the bonus and the drop odds (RunetrinketInfo mod).',
+			description: 'In Universe 2, a small box in the Wood panel with your Runetrinkets and their cap. Hover it for the bonus and the drop odds.',
 			onToggle: update,
 		},
 	];

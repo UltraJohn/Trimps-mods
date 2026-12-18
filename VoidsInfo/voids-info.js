@@ -1,4 +1,4 @@
-// VoidsInfo v1.1.1 — Trimps Steam mod (loaded by mods/mods.js)
+// VoidsInfo v1.1.2 — Trimps Steam mod (loaded by mods/mods.js)
 //
 // Settings > Mods has "Void Map Info: Off/On" in the VoidsInfo box (added by the Trimps Mod Loader,
 // mods.js; on by default, kept in the save). Off removes the box.
@@ -63,7 +63,7 @@
 			key: 'nvInfo',
 			titles: ['Void Map Info: Off', 'Void Map Info: On'],
 			fallback: 1,
-			description: 'A small box in the Science panel with the cells cleared since your last Void Map and the average cells per drop. Hover it for the drop odds (VoidsInfo mod).',
+			description: 'A small box in the Science panel with the cells cleared since your last Void Map and the average cells per drop. Hover it for the drop odds.',
 			onToggle: update,
 		},
 	];

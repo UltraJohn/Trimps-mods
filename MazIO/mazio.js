@@ -1,4 +1,4 @@
-// MazIO v1.0.0 — Trimps Steam mod (loaded by mods/mods.js)
+// MazIO v1.0.1 — Trimps Steam mod (loaded by mods/mods.js)
 //
 // Settings > Mods has "MaZ Import/Export: Off/On" in the MazIO box (added by the Trimps Mod
 // Loader, mods.js; on by default, kept in the save). Off removes the two buttons.
@@ -71,7 +71,7 @@
 			key: 'nmIO',
 			titles: ['MaZ Import/Export: Off', 'MaZ Import/Export: On'],
 			fallback: 1,
-			description: 'Export and Import buttons in the Map at Zone window, to copy your MaZ rows and map presets as text and load them back (MazIO mod).',
+			description: 'Export and Import buttons in the Map at Zone window, to copy your MaZ rows and map presets as text and load them back.',
 			onToggle: function () { if (!optionOn('nmIO')) closePanel(); },
 		},
 	];

@@ -1,4 +1,4 @@
-// Bone Ledger v4.0.0 — Trimps Steam mod, formerly Nice Bones (loaded by mods/mods.js)
+// Bone Ledger v4.0.1 — Trimps Steam mod, formerly Nice Bones (loaded by mods/mods.js)
 //
 // Settings > Mods has two toggles in the Bone Ledger box (added by the Trimps Mod Loader, mods.js;
 // both on by default, kept in the save): "Fast Skeletimps" (the
@@ -106,7 +106,7 @@
 			key: 'nbFastTimer',
 			titles: ['Fast Skeletimps: Off', 'Fast Skeletimps: On'],
 			fallback: 1,
-			description: 'Skeletimps every 10 minutes instead of 45 (35 with the talent) until your bones plus 50 per Exotic Import owned reach 500 (Bone Ledger mod).',
+			description: 'Skeletimps every 10 minutes instead of 45 (35 with the talent) until your bones plus 50 per Exotic Import owned reach 500.',
 			onToggle: refreshStatus,
 		},
 		{
@@ -114,7 +114,7 @@
 			titles: ['Skeletimp Banking: Off', 'Skeletimp Banking: On'],
 			fallback: 1,
 			description: 'Every full Skeletimp wait that passes is banked, up to 6, and a world Zone can spawn one Skeletimp per banked one, '
-				+ 'so time spent in maps or slow Zones is not wasted (Bone Ledger mod). Off: one Skeletimp per wait, like the game.',
+				+ 'so time spent in maps or slow Zones is not wasted. Off: one Skeletimp per wait, like the game.',
 			onToggle: refreshStatus,
 		},
 	];

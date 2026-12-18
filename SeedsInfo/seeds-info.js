@@ -1,4 +1,4 @@
-// SeedsInfo v1.0.0 — Trimps Steam mod (loaded by mods/mods.js)
+// SeedsInfo v1.0.1 — Trimps Steam mod (loaded by mods/mods.js)
 //
 // Settings > Mods has "Mutated Seed Info: Off/On" in the SeedsInfo box (added by the Trimps Mod
 // Loader, mods.js; on by default, kept in the save). Off removes the box.
@@ -56,7 +56,7 @@
 			key: 'nsInfo',
 			titles: ['Mutated Seed Info: Off', 'Mutated Seed Info: On'],
 			fallback: 1,
-			description: 'In Universe 2 from Z201, a small box in the Metal panel with the Mutated Seeds left in this Zone and its total. Hover it for the mutated enemies by kind (SeedsInfo mod).',
+			description: 'In Universe 2 from Z201, a small box in the Metal panel with the Mutated Seeds left in this Zone and its total. Hover it for the mutated enemies by kind.',
 			onToggle: update,
 		},
 	];
