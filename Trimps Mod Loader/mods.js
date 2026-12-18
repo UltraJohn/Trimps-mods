@@ -1,4 +1,4 @@
-// Trimps Mod Loader 1.3.0 (Steam mod)
+// Trimps Mod Loader 1.4.0 (Steam mod)
 //
 // The Steam version of Trimps only loads mods/mods.js, so this file loads the other mods in the
 // mods folder for you: every .js file directly in that folder. To add a mod: put its .js file in
@@ -39,6 +39,12 @@
 //
 //   TrimpsModLoader.value('mmThing')  ->  the current value (the fallback before the save has it)
 //   TrimpsModLoader.setValue('mmThing', 2)  ->  sets it (0 up to titles.length - 1)
+//
+// Optional, for a mod with many settings:
+//   group: 'Grid'          the settings of one group are drawn together under a small heading, in
+//                          the order each group first appears; settings without a group come first
+//   parent: 'mmOtherKey'   a setting that only matters while another one (of the same mod) is on:
+//                          it is hidden while that one is at value 0, and shows again when it is not
 //
 // An option with hidden: true is kept in the save but never shown in any settings tab. Use it for
 // a value a mod remembers itself (its titles are then just the list of allowed values).
@@ -106,11 +112,18 @@
 					if (typeof opt.onToggle === 'function') {
 						try { opt.onToggle(); } catch (e) { console.error('[Mod loader]', e); }
 					}
+					// Settings that hang on this one show or hide: redraw the tab once the game has
+					// finished updating the clicked button.
+					if (isParent(opt.key)) setTimeout(function () { try { refreshIfShown(); } catch (e) { console.error('[Mod loader]', e); } }, 0);
 				},
 			};
 			added = true;
 		});
 		return added;
+	}
+
+	function isParent(key) {
+		return allOptions().some(function (o) { return o.parent === key; });
 	}
 
 	function allOptions() {
@@ -172,6 +185,8 @@
 				description: String(opt.description || ''),
 				onToggle: opt.onToggle,
 				hidden: !!opt.hidden,
+				group: opt.group ? String(opt.group) : '',
+				parent: opt.parent ? String(opt.parent) : '',
 			};
 		});
 		let category = categories.find(function (c) { return c.name === def.name; });
@@ -197,7 +212,7 @@
 		if (item) item.enabled = v;
 	}
 
-	window.TrimpsModLoader = { version: '1.3.0', register: register, value: value, setValue: setValue };
+	window.TrimpsModLoader = { version: '1.4.0', register: register, value: value, setValue: setValue };
 	// The old name, from when this was the Nice Mod Loader, so mods written for it keep working.
 	window.NiceModLoader = window.TrimpsModLoader;
 
@@ -214,6 +229,12 @@
 	font-size: 1.1vw; line-height: inherit; color: inherit; opacity: 0.85;
 }
 .nmlBox .optionContainer { margin-left: 0.5vw; margin-right: 0.5vw; }
+/* Groups: a small heading with a line to the box edge. Flex, but no gap: the Steam build runs Chromium 69. */
+.nmlGroupHead {
+	display: flex; align-items: center; margin: 0.1vw 0.5vw 0.4vw;
+	font-size: 0.8vw; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75;
+}
+.nmlGroupHead::after { content: ''; flex: 1 1 auto; height: 1px; margin-left: 0.6vw; background: currentColor; opacity: 0.4; }
 .nmlEmpty { padding: 0.5vw 2vw; opacity: 0.85; }
 `;
 
@@ -234,12 +255,22 @@
 		const tooltips = {};
 		let html = '';
 		categories.slice().sort(function (a, b) { return byName(a.name, b.name); }).forEach(function (c) {
+			// Groups in the order they first appear; settings without a group first, with no heading.
+			const groups = [''];
+			c.options.forEach(function (opt) { if (groups.indexOf(opt.group) < 0) groups.push(opt.group); });
 			let buttons = '';
-			c.options.forEach(function (opt) {
-				const item = game.options.menu[opt.key];
-				if (!item || opt.hidden) return;
-				buttons += getSettingHtml(item, opt.key);
-				tooltips['toggle' + opt.key] = getSettingsHTMLTooltipArgs(opt.key);
+			groups.forEach(function (group) {
+				let part = '';
+				c.options.forEach(function (opt) {
+					const item = game.options.menu[opt.key];
+					if (!item || opt.hidden || opt.group !== group) return;
+					const parent = opt.parent && game.options.menu[opt.parent];
+					if (parent && parent.enabled === 0) return;
+					part += getSettingHtml(item, opt.key);
+					tooltips['toggle' + opt.key] = getSettingsHTMLTooltipArgs(opt.key);
+				});
+				if (part && group) part = '<div class="nmlGroup"><div class="nmlGroupHead">' + escapeHtml(group) + '</div>' + part + '</div>';
+				buttons += part;
 			});
 			if (buttons) html += '<fieldset class="nmlBox"><legend>' + escapeHtml(c.name) + '</legend>' + buttons + '</fieldset>';
 		});
@@ -247,6 +278,28 @@
 			? '<div class="nmlBoxes">' + html + '</div>'
 			: '<div class="nmlEmpty">No mod settings yet.</div>';
 		Object.keys(tooltips).forEach(function (id) { makeAccessibleTooltip(id, tooltips[id]); });
+		fitBoxes(resultsElem);
+	}
+
+	// A box with more buttons than fit on one line takes the full width, but its buttons wrap at
+	// a whole number of columns, which leaves a gap on the right. Shrink each box to its widest row,
+	// so the space on the right matches the space on the left.
+	function fitBoxes(resultsElem) {
+		const boxes = resultsElem.querySelectorAll('.nmlBox');
+		for (let i = 0; i < boxes.length; i++) boxes[i].style.width = '';
+		for (let i = 0; i < boxes.length; i++) {
+			const box = boxes[i];
+			const items = box.querySelectorAll('.optionContainer');
+			if (!items.length) continue;
+			const boxLeft = box.getBoundingClientRect().left;
+			const firstStyle = getComputedStyle(items[0]);
+			const leftGap = items[0].getBoundingClientRect().left - parseFloat(firstStyle.marginLeft) - boxLeft;
+			let right = 0;
+			for (let j = 0; j < items.length; j++) {
+				right = Math.max(right, items[j].getBoundingClientRect().right + parseFloat(getComputedStyle(items[j]).marginRight));
+			}
+			box.style.width = Math.ceil(right - boxLeft + leftGap) + 'px';
+		}
 	}
 
 	function ensureModsTab() {
@@ -352,6 +405,12 @@
 		});
 		ensureModsTab();
 		warnChanged();
+		// The boxes are sized in pixels after drawing, so draw again when the window size changes.
+		let resizeTimer = null;
+		window.addEventListener('resize', function () {
+			clearTimeout(resizeTimer);
+			resizeTimer = setTimeout(function () { try { refreshIfShown(); } catch (e) { console.error('[Mod loader]', e); } }, 150);
+		});
 		setInterval(function () {
 			try { ensureOptions(); } catch (e) { console.error('[Mod loader]', e); }
 		}, 1000);
