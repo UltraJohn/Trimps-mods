@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.13.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.13.1 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -1244,6 +1244,12 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	}
 	function voidCells(n) { return prettify(Math.round(n)) + ' cell' + (Math.round(n) === 1 ? '' : 's'); }
 	function voidPct(x) { return prettify(x * 100) + '%'; }
+	// Chance per cell, in steps of 0.002%. prettify writes values under 0.005 as 2.00e-3 and rounds the
+	// rest to two decimals (0.006% and 0.010% both read 0.01%), so under 1% show the exact step.
+	function voidChancePct(c) {
+		const pct = c * 100;
+		return (pct > 0 && pct < 1 ? String(+pct.toFixed(3)) : prettify(pct)) + '%';
+	}
 	// Row views (a left click swaps): 0 = cells since the last drop / average cells between drops,
 	// 1 = the cells left in the cooldown, then (once drops can happen) the chance per cell.
 	const VOID_MODES = ['average', 'countdown'];
@@ -1267,7 +1273,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		const last = game.global.lastVoidMap;
 		if (voidMode() === 1) {
 			const left = voidCooldownLeft(min);
-			return left > 0 ? prettify(left) + ' to go' : prettify(voidChanceAt(last, min) * 100) + '%/cell';
+			return left > 0 ? prettify(left) + ' to go' : voidChancePct(voidChanceAt(last, min)) + '/cell';
 		}
 		return prettify(last) + ' / ' + prettify(Math.round(voidDropStats(min, 0).mean));
 	}
@@ -1294,7 +1300,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			['Next drop in:', '<b>~' + voidCells(next.mean) + '</b>, 50% chance within ' + prettify(next.p50)],
 			['Since last drop:', voidCells(last)],
 			['Average between:', voidCells(avg.mean)],
-			left > 0 ? ['Drops start in:', voidCells(left)] : ['Chance per cell:', prettify(voidChanceAt(last, min) * 100) + '%'],
+			left > 0 ? ['Drops start in:', voidCells(left)] : ['Chance per cell:', voidChancePct(voidChanceAt(last, min))],
 		];
 		const parts = ['Z' + voidCooldownZone()];
 		if (shieldPct) parts.push(prettify(shieldPct) + '% shield');
