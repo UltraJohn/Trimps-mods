@@ -651,6 +651,29 @@ const Graphs = {
 			this.chart = undefined;
 		},
 
+		// Steam mod: the zoomed range of each axis, or null if not zoomed or if the chart shows another graph,
+		// universe or set of toggles (whose axes mean something else)
+		getZoom: function (viewKey) {
+			if (!this.chart || !this.chart.resetZoomButton || this.chart.trimpsViewKey !== viewKey) return null;
+			return this.chart.axes.map((axis) => [axis.userMin, axis.userMax]);
+		},
+		// Steam mod: zoom a new chart to ranges from getZoom. Does not redraw.
+		setZoom: function (zoom) {
+			if (!zoom || zoom.length !== this.chart.axes.length) return;
+			this.chart.axes.forEach((axis, i) => {
+				if (zoom[i][0] === undefined && zoom[i][1] === undefined) return;
+				axis.setExtremes(zoom[i][0], zoom[i][1], false);
+				axis.displayBtn = true; // as Highcharts does when zooming by dragging
+			});
+			this.chart.showResetZoom();
+		},
+
+		// Steam mod: opening the window can show a scrollbar for a moment (Steam's Chromium 69). A chart made then
+		// is narrower than the window, which left a gap on the right until the next redraw.
+		fitWidth: function () {
+			if (this.chart.chartWidth !== this.chart.renderTo.clientWidth) this.chart.setSize(undefined, undefined, false);
+		},
+
 		// Graph Selection
 		saveSelected: function () {
 			if (!this.chart) return;
@@ -923,8 +946,14 @@ const Graphs = {
 			if (this.graphType == "line") HighchartsObj = this.lineGraph();
 			if (this.graphType == "column") HighchartsObj = this.columnGraph();
 			Graphs.ChartArea.saveSelected();
+			// Steam mod: keep the zoom when the same graph is drawn again (live updates, Refresh)
+			var viewKey = JSON.stringify([Graphs.Settings.universeSelection, this.selectorText, Graphs.Settings.toggles[this.id]]);
+			var zoom = Graphs.ChartArea.getZoom(viewKey);
 			Graphs.ChartArea.chart = new Highcharts.Chart(HighchartsObj);
-			Graphs.ChartArea.applyRemembered();
+			Graphs.ChartArea.chart.trimpsViewKey = viewKey;
+			Graphs.ChartArea.setZoom(zoom);
+			Graphs.ChartArea.applyRemembered(); // also redraws
+			Graphs.ChartArea.fitWidth();
 		}
 
 		// Data parsing for line graphs

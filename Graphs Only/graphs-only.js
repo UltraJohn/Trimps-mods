@@ -1,4 +1,4 @@
-// Graphs Only v1.3.0 — Trimps Steam mod (loaded by mods/mods.js)
+// Graphs Only v1.3.1 — Trimps Steam mod (loaded by mods/mods.js)
 //
 // Settings > Mods has "Graphs Button: Off/On" in the Graphs Only box (added by the Trimps Mod Loader,
 // mods.js; on by default, kept in the save). Off only hides the button; data is still recorded.
@@ -20,6 +20,9 @@
 //                     the current portal or, in zone 1, starts it over and recompresses the whole
 //                     history twice; closing no longer draws a chart (it frees it instead); and the
 //                     check for empty graphs no longer copies every portal's data.
+//                   - the zoom is kept when the same graph is drawn again (1.3.1). With Live Updates on,
+//                     every map and zone draws a new chart, which used to reset the zoom.
+//                   - the graph fills the window's full width right after opening (1.3.1).
 //   highcharts.js, boost.js, dark-graph.css   unchanged copies from the same commit.
 //
 // Version check: Graphs.js wraps 7 game functions to collect data. Before loading it, this
