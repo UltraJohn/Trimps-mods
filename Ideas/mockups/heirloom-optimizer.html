@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Heirloom optimizer mockup</title>
+<!-- Needs the game's css/ and fonts/ folders (Steam install) beside this page. -->
+<link rel="stylesheet" href="css/bootstrap.css">
+<link rel="stylesheet" href="fonts/icomoon/style.css">
+<style>
+/* ===== copied from the game's style.css and Nightshade; 1vw became var(--u) ===== */
+.heirloomRenameTip { margin-top: calc(0.2 * var(--u)); font-size: calc(0.8 * var(--u)); color: white; display: block; }
+#heirloomWrapper { background-color: black; width: calc(100 * var(--u)); height: 100vh; padding: 20px calc(5 * var(--u)); text-align: center; font-size: calc(1.5 * var(--u)); color: white; }
+#heirloomSelections { max-height: 80vh; overflow-y: auto; }
+#modReplaceBox, #modUpgradeBox { border: calc(0.1 * var(--u)) solid rgb(119, 119, 119); font-size: calc(1.05 * var(--u)); padding: calc(0.55 * var(--u)) calc(0.2 * var(--u)) calc(0.2 * var(--u)); height: calc(6 * var(--u)); }
+#recycleAllHeirloomsBtn, #sortHeirloomsBtn { display: inline-block; width: initial; font-size: calc(0.9 * var(--u)); padding: calc(0.1 * var(--u)) calc(0.2 * var(--u)); margin: 0px; }
+.heirloomEquippedContainer.col-xs-4 { font-size: calc(1.7 * var(--u)); }
+.heirloomEquippedContainer.col-xs-4 div { margin-top: calc(0.5 * var(--u)); margin-bottom: calc(0.25 * var(--u)) !important; }
+.heirloomBtnGroup { background-color: rgb(51, 51, 51); border-top: calc(0.1 * var(--u)) solid rgb(85, 85, 85); font-size: calc(1.3 * var(--u)); }
+.heirBtn { display: inline-block; padding: calc(0.2 * var(--u)) calc(0.5 * var(--u)); margin-top: calc(0.1 * var(--u)); margin-bottom: calc(0.1 * var(--u)); border: calc(0.1 * var(--u)) solid rgb(119, 119, 119); cursor: pointer; }
+.heirBtn.heirloomBtnActive:hover { box-shadow: rgb(255, 255, 255) 0px 0px 0px calc(0.2 * var(--u)) inset; opacity: 0.5; }
+#modReplaceBtn { padding: calc(0.25 * var(--u)); width: 90%; margin-left: 5%; margin-top: 2%; display: block; }
+.modUpgradeBtn { width: 30%; display: inline-block; font-size: 0.8em; padding: calc(0.25 * var(--u)); }
+#modCantReplace { margin-top: calc(1 * var(--u)); }
+.heirloomBtnActive, .heirloomRecycleWarning { background-color: rgb(59, 0, 118); color: rgb(221, 221, 255); }
+.heirloomBtnInactive { background-color: rgb(51, 51, 51); color: white; }
+#modUpgradeCost { margin-bottom: calc(-1px + calc(0.4 * var(--u))); }
+#modReplaceSelect { background-color: black; cursor: pointer; margin-top: 2%; border: calc(0.2 * var(--u)) solid purple; margin-left: calc(-0.2 * var(--u)); margin-bottom: calc(0.25 * var(--u)); }
+.heirloomMod:hover { background-color: rgb(51, 51, 51); }
+.heirloomThing { color: white; font-size: calc(2 * var(--u)); line-height: calc(2 * var(--u)); text-align: center; width: calc(2 * var(--u)); display: inline-block; position: relative; }
+.portalHeirloom { position: absolute; font-size: 0.2em; color: yellow; top: 0%; left: 90%; }
+.heirloomChangeIcon { display: inline-block; font-size: calc(2.5 * var(--u)); width: 20%; padding: 2%; text-align: center; cursor: pointer; }
+#selectedHeirloomIcon { cursor: pointer; }
+.heirloomChangeIcon:hover { background-color: rgb(27, 25, 25); }
+.heirloomRare0 { color: rgb(136, 136, 136); }
+.heirloomRare0 .heirloomMod:hover, .heirloomRare0.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(136, 136, 136); }
+.heirloomRare1 { color: rgb(31, 126, 31); }
+.heirloomRare1 .heirloomMod:hover, .heirloomRare1.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(31, 126, 31); }
+.heirloomRare2 { color: rgb(43, 43, 206); }
+.heirloomRare2 .heirloomMod:hover, .heirloomRare2.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(43, 43, 206); }
+.heirloomRare3 { color: rgb(126, 31, 126); }
+.heirloomRare3 .heirloomMod:hover, .heirloomRare3.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(126, 31, 126); }
+.heirloomRare4 { color: rgb(226, 114, 46); }
+.heirloomRare4 .heirloomMod:hover, .heirloomRare4.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(226, 114, 46); }
+.heirloomRare5 { color: rgb(185, 39, 39); }
+.heirloomRare5 .heirloomMod:hover, .heirloomRare5.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(185, 39, 39); }
+.heirloomRare6 { color: rgb(38, 147, 255); text-shadow: rgb(80, 0, 186) calc(-0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.2 * var(--u)), rgb(91, 0, 211) calc(0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.25 * var(--u)), rgb(102, 0, 236) calc(-0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.2 * var(--u)), rgb(47, 0, 109) calc(0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.3 * var(--u)); }
+.selectedHeirloomItem.heirloomRare6 { background: linear-gradient(135deg, rgb(0, 11, 56) 0%, rgb(40, 0, 33) 50%, rgb(0, 11, 56) 100%); }
+.selectedHeirloomItem.heirloomRare7 { background: linear-gradient(135deg, rgb(0, 0, 0) 0%, rgb(64, 0, 0) 50%, rgb(16, 0, 0) 100%); }
+.heirloomRare6 .heirloomMod:hover, .heirloomRare6.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(38, 147, 255); }
+.heirloomRare6 .heirloomMod { background-color: initial; }
+.heirloomRare7 { color: rgb(115, 0, 0); text-shadow: rgb(255, 147, 38) 1px 1px 2px, rgb(255, 64, 0) 0px 0px 25px, rgb(243, 121, 0) 0px 0px 5px, rgba(140, 35, 0, 0.8) calc(-0.17 * var(--u)) calc(-0.17 * var(--u)) calc(0.17 * var(--u)), rgba(89, 0, 0, 0.72) calc(0.17 * var(--u)) calc(-0.17 * var(--u)) calc(0.17 * var(--u)), rgba(102, 0, 0, 0.58) calc(-0.17 * var(--u)) calc(0.17 * var(--u)) calc(0.17 * var(--u)), rgba(89, 0, 0, 0.72) calc(0.17 * var(--u)) calc(0.17 * var(--u)) calc(0.3 * var(--u)); }
+.heirloomRare7.heirloomThing, .heirloomRare7 div .selectedHeirloomIcon { color: rgb(115, 0, 0); text-shadow: rgb(255, 147, 38) 1px 1px 2px, rgb(255, 64, 0) 0px 0px 25px, rgb(243, 121, 0) 0px 0px 5px, rgba(140, 35, 0, 0.8) calc(-0.17 * var(--u)) calc(-0.17 * var(--u)) calc(0.17 * var(--u)), rgba(89, 0, 0, 0.72) calc(0.17 * var(--u)) calc(-0.17 * var(--u)) calc(0.17 * var(--u)), rgba(102, 0, 0, 0.58) calc(-0.17 * var(--u)) calc(0.17 * var(--u)) calc(0.17 * var(--u)), rgba(89, 0, 0, 0.72) calc(0.17 * var(--u)) calc(0.17 * var(--u)) calc(0.3 * var(--u)); }
+.heirloomRare7 .heirloomMod:hover, .heirloomRare7.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(140, 0, 0); }
+.heirloomRare7 .heirloomMod { background-color: initial; }
+.heirloomRare8 { color: rgb(14, 90, 7); text-shadow: rgba(15, 158, 74, 0.6) 1px 1px 2px, rgba(43, 64, 185, 0.6) 0px 0px 25px, rgba(33, 114, 51, 0.6) 0px 0px 5px; }
+.heirloomRare8.heirloomThing, .heirloomRare8 div .selectedHeirloomIcon { color: rgb(8, 54, 4); text-shadow: rgb(15, 158, 74) 1px 1px 2px, rgb(42, 64, 187) 0px 0px 25px, rgb(33, 114, 51) 0px 0px 5px, rgba(70, 3, 82, 0.8) calc(-0.17 * var(--u)) calc(-0.17 * var(--u)) calc(0.17 * var(--u)), rgba(37, 80, 12, 0.72) calc(0.17 * var(--u)) calc(-0.17 * var(--u)) calc(0.17 * var(--u)), rgba(124, 126, 9, 0.58) calc(-0.17 * var(--u)) calc(0.17 * var(--u)) calc(0.17 * var(--u)), rgba(33, 9, 36, 0.72) calc(0.17 * var(--u)) calc(0.17 * var(--u)) calc(0.3 * var(--u)); }
+.heirloomRare8 .heirloomMod:hover, .heirloomRare8.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(14, 90, 7); }
+.heirloomRare8 .heirloomMod { background-color: initial; }
+.heirloomRare9 { color: rgb(95, 57, 230); text-shadow: rgba(11, 2, 138, 0.6) 1px 1px 2px, rgba(3, 110, 17, 0.6) 0px 0px 25px, rgba(38, 28, 128, 0.6) 0px 0px 5px; }
+.rarityBdBox.heirloomRare9 { color: rgb(21, 2, 90); font-weight: bold; text-shadow: rgb(255, 255, 255) 1px 1px 8px, rgb(11, 255, 2) 0px 0px 50px, rgb(5, 61, 3) 0px 0px 25px, rgba(17, 71, 1, 0.8) calc(-0.17 * var(--u)) calc(-0.17 * var(--u)) calc(0.17 * var(--u)), rgba(13, 0, 89, 0.72) calc(0.17 * var(--u)) calc(-0.17 * var(--u)) calc(0.17 * var(--u)), rgba(5, 44, 1, 0.58) calc(-0.17 * var(--u)) calc(0.17 * var(--u)) calc(0.17 * var(--u)), rgba(24, 0, 89, 0.72) calc(0.17 * var(--u)) calc(0.17 * var(--u)) calc(0.3 * var(--u)); }
+.heirloomRare9.heirloomThing, .heirloomRare9 div .selectedHeirloomIcon { color: rgb(21, 2, 90); text-shadow: rgb(131, 118, 1) 1px 1px 2px, rgb(54, 20, 180) 0px 0px 25px, rgb(77, 70, 7) 0px 0px 5px, rgba(17, 71, 1, 0.8) calc(-0.17 * var(--u)) calc(-0.17 * var(--u)) calc(0.17 * var(--u)), rgba(13, 0, 89, 0.72) calc(0.17 * var(--u)) calc(-0.17 * var(--u)) calc(0.17 * var(--u)), rgba(5, 44, 1, 0.58) calc(-0.17 * var(--u)) calc(0.17 * var(--u)) calc(0.17 * var(--u)), rgba(24, 0, 89, 0.72) calc(0.17 * var(--u)) calc(0.17 * var(--u)) calc(0.3 * var(--u)); }
+.heirloomRare9 .heirloomMod:hover, .heirloomRare9.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(21, 2, 90); }
+.heirloomRare9 .heirloomMod { background-color: initial; }
+.rarityBdBox.heirloomRare10, .heirloomRare10 { color: rgb(255, 162, 41); text-shadow: rgb(64, 5, 73) calc(0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(64, 5, 73) calc(-0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(64, 5, 73) calc(0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(64, 5, 73) calc(-0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(191, 0, 0) calc(0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(191, 0, 0) calc(-0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(191, 0, 0) calc(0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), rgb(191, 0, 0) calc(-0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), black 5px 5px calc(1.4 * var(--u)), black 5px -5px calc(1.4 * var(--u)), black -5px 5px calc(1.4 * var(--u)), black -5px -5px calc(1.4 * var(--u)); }
+.heirloomRare10 .heirloomMod:hover, .heirloomRare10.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(255, 162, 41); }
+.heirloomRare10 .heirloomMod { background-color: initial; }
+.heirloomRare10.heirloomThing, .heirloomRare10 div .selectedHeirloomIcon, .rarityBdBox.heirloomRare10 { color: rgb(255, 162, 41); text-shadow: rgb(191, 0, 0) calc(0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(191, 0, 0) calc(-0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(191, 0, 0) calc(0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(191, 0, 0) calc(-0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(191, 0, 0) calc(0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(191, 0, 0) calc(-0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(191, 0, 0) calc(0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), rgb(191, 0, 0) calc(-0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), black 5px 5px calc(1.4 * var(--u)), black 5px -5px calc(1.4 * var(--u)), black -5px 5px calc(1.4 * var(--u)), black -5px -5px calc(1.4 * var(--u)); }
+.rarityBdBox.heirloomRare10 { animation: 6s ease 0s infinite normal none running heirRare10Animated; }
+.selectedHeirloomItem.heirloomRare10 { font-size: calc(1.55 * var(--u)); }
+.selectedHeirloomItem.heirloomRare11 { font-size: calc(1.35 * var(--u)); }
+.rarityBdBox.heirloomRare11, .heirloomRare11 { color: rgb(25, 137, 212); text-shadow: rgb(5, 12, 73) calc(0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(5, 12, 73) calc(-0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(5, 12, 73) calc(0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(5, 12, 73) calc(-0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(95, 4, 104) calc(0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(95, 4, 104) calc(-0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(95, 4, 104) calc(0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), rgb(95, 4, 104) calc(-0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), black 5px 5px calc(1.4 * var(--u)), black 5px -5px calc(1.4 * var(--u)), black -5px 5px calc(1.4 * var(--u)), black -5px -5px calc(1.4 * var(--u)); }
+.heirloomRare11 .heirloomMod:hover, .heirloomRare11.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(25, 137, 212); }
+.heirloomRare11 .heirloomMod { background-color: initial; }
+.selectedHeirloomItem.heirloomRare11 { background: linear-gradient(15deg, rgb(0, 0, 0) 0%, rgb(5, 12, 73) 25%, rgb(0, 0, 0) 50%, rgb(175, 0, 191) 75%, rgb(0, 11, 56) 100%); }
+.heirloomRare11.heirloomThing, .heirloomRare11 div .selectedHeirloomIcon, .rarityBdBox.heirloomRare11 { color: rgb(25, 137, 212); text-shadow: rgb(175, 0, 191) calc(0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(175, 0, 191) calc(-0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(175, 0, 191) calc(0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(175, 0, 191) calc(-0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(175, 0, 191) calc(0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(175, 0, 191) calc(-0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(175, 0, 191) calc(0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), rgb(175, 0, 191) calc(-0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), black 5px 5px calc(1.4 * var(--u)), black 5px -5px calc(1.4 * var(--u)), black -5px 5px calc(1.4 * var(--u)), black -5px -5px calc(1.4 * var(--u)); }
+.rarityBdBox.heirloomRare11 { animation: 60s ease 0s infinite normal none running heirRare11Animated; }
+.selectedHeirloomItem.heirloomRare12 { font-size: calc(1.35 * var(--u)); }
+.rarityBdBox.heirloomRare12, .heirloomRare12 { color: rgb(255, 255, 255); text-shadow: rgb(102, 0, 102) calc(0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(0, 51, 0) calc(-0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(0, 51, 153) calc(0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(0, 51, 153) calc(-0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(102, 0, 102) calc(0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(0, 51, 0) calc(-0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(0, 51, 153) calc(0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), rgb(0, 51, 153) calc(-0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), black 5px 5px calc(1.4 * var(--u)), black 5px -5px calc(1.4 * var(--u)), black -5px 5px calc(1.4 * var(--u)), black -5px -5px calc(1.4 * var(--u)); }
+.heirloomRare12 .heirloomMod:hover, .heirloomRare12.rarityBdBox { border: calc(0.2 * var(--u)) solid rgb(255, 255, 255); }
+.heirloomRare12 .heirloomMod { background-color: initial; }
+.selectedHeirloomItem.heirloomRare12 { background: linear-gradient(35deg, rgb(0, 0, 0) 0%, rgb(102, 0, 102) 20%, rgb(0, 51, 0) 40%, rgb(0, 51, 153) 60%, rgb(255, 153, 0) 80%, rgb(0, 0, 0) 100%); }
+.heirloomRare12.heirloomThing, .heirloomRare12 div .selectedHeirloomIcon, .rarityBdBox.heirloomRare12 { color: rgb(255, 255, 255); text-shadow: rgb(102, 0, 102) calc(0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(0, 51, 0) calc(-0.05 * var(--u)) calc(0.05 * var(--u)) calc(0.05 * var(--u)), rgb(0, 51, 153) calc(0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(255, 153, 0) calc(-0.05 * var(--u)) calc(-0.05 * var(--u)) calc(0.05 * var(--u)), rgb(102, 0, 102) calc(0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(0, 51, 0) calc(-0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.15 * var(--u)), rgb(0, 51, 153) calc(0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), rgb(255, 153, 0) calc(-0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.15 * var(--u)), black 5px 5px calc(1.4 * var(--u)), black 5px -5px calc(1.4 * var(--u)), black -5px 5px calc(1.4 * var(--u)), black -5px -5px calc(1.4 * var(--u)); }
+.rarityBdBox.heirloomRare12 { animation: 10s linear 0s infinite alternate none running heirRare12Animated; }
+.upgradeCostTextMax { font-size: 0.7em; margin-top: -2.5%; display: block; }
+.upgradeCostTextMax span:first-child { font-size: 1.1em; display: block; }
+.upgradeCostTextMax span:nth-child(2) { display: block; }
+#specialModDescription { font-size: calc(0.8 * var(--u)); margin-bottom: calc(0.45 * var(--u)); }
+.rarityBdBox { display: inline-block; width: 15%; margin: calc(0.1 * var(--u)); }
+#heirloomRarityMisc { margin-top: calc(0.25 * var(--u)); line-height: 0.8em; }
+#buyHeirloomArea .miscDesc { margin-top: 0px; }
+#heirloomRarityMisc div { padding: calc(0.2 * var(--u)) 0px; }
+#heirloomRarityMisc .heirloomRare6 { background-color: black; }
+#modBreakdown { margin-top: calc(0.45 * var(--u)); width: 95%; margin-left: 2.5%; }
+.selectedHeirloomIcon { font-size: calc(3.5 * var(--u)); text-align: center; line-height: calc(2 * var(--u)); }
+#ShieldEquipped, #StaffEquipped, #CoreEquipped { background-color: rgb(51, 51, 51); display: inline-block; padding: calc(1 * var(--u)); width: calc(4.6 * var(--u)); height: calc(4.6 * var(--u)); font-size: calc(2.5 * var(--u)); line-height: calc(2.5 * var(--u)); margin-bottom: calc(-0.25 * var(--u)); box-shadow: rgb(100, 100, 115) 0px 0px 0px calc(0.2 * var(--u)) inset; }
+#ShieldEquippedName, #StaffEquippedName, #CoreEquippedName { font-size: calc(1.4 * var(--u)); line-height: calc(1.4 * var(--u)); }
+.renameHeirloomBtn { background-color: black; color: white; cursor: pointer; border: 1px solid white; padding: calc(0.25 * var(--u)); border-radius: 25px; font-size: calc(1 * var(--u)); display: inline-block; position: relative; top: calc(-0.4 * var(--u)); }
+#renameHeirloomBtn:hover { background-color: rgb(34, 34, 34); }
+.selectedHeirloomRow { margin-bottom: calc(0.4 * var(--u)); }
+#equippedHeirlooms { font-size: calc(2 * var(--u)); margin-bottom: calc(1 * var(--u)); background-color: rgb(17, 17, 17); border: calc(0.3 * var(--u)) solid rgb(85, 85, 85); }
+#carriedHeirlooms { font-size: calc(1.3 * var(--u)); background-color: rgb(17, 17, 17); border: calc(0.3 * var(--u)) solid rgb(85, 85, 85); margin-bottom: calc(1 * var(--u)); }
+#carriedHeirloomsText, #extraHeirloomsText { font-size: calc(1 * var(--u)); line-height: calc(1.3 * var(--u)); display: inline-block; }
+#extraHeirloomsHere { padding: calc(0.5 * var(--u)); }
+.heirloomModBtn { border: 1px solid white; cursor: pointer; color: white; }
+.heirloomMod { cursor: pointer; padding: calc(0.2 * var(--u)) calc(0.4 * var(--u)); border: calc(0.2 * var(--u)) solid rgb(51, 51, 51); background-color: rgb(34, 34, 34); border-radius: 40px; margin-bottom: calc(0.3 * var(--u)); display: inline-block; }
+.heirloomMod.innate { cursor: initial; border: initial; font-size: calc(1.3 * var(--u)); text-align: center; display: block; margin-bottom: calc(-0.6 * var(--u)); margin-top: calc(-0.35 * var(--u)); height: calc(2.3 * var(--u)); padding: 0px; }
+.heirloomMod.innate:hover { border: initial; }
+.heirloomThing:hover { text-shadow: rgb(170, 170, 170) calc(-0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.2 * var(--u)), rgb(170, 170, 170) calc(0.15 * var(--u)) calc(-0.15 * var(--u)) calc(0.2 * var(--u)), rgb(170, 170, 170) calc(-0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.2 * var(--u)), rgb(170, 170, 170) calc(0.15 * var(--u)) calc(0.15 * var(--u)) calc(0.2 * var(--u)); cursor: pointer; }
+#extraHeirlooms { font-size: calc(1.3 * var(--u)); background-color: rgb(17, 17, 17); border: calc(0.3 * var(--u)) solid rgb(85, 85, 85); margin-bottom: calc(1 * var(--u)); overflow-y: auto; max-height: calc(20 * var(--u)); }
+.selectedHeirloomItem { font-size: calc(1.8 * var(--u)); border: calc(0.3 * var(--u)) solid rgb(85, 85, 85); padding: calc(0.4 * var(--u)) calc(0.4 * var(--u)) calc(0.4 * var(--u)) calc(2 * var(--u)); text-align: left; background-color: rgb(17, 17, 17); }
+#heirloomTitleBar { padding: calc(1 * var(--u)); background-color: rgb(34, 34, 34); border: calc(0.3 * var(--u)) solid rgb(85, 85, 85); margin-bottom: calc(1 * var(--u)); }
+#nullifiumContainer { color: rgb(138, 0, 138); }
+.heirInfo { font-size: calc(1 * var(--u)); line-height: calc(1 * var(--u)); padding: calc(0.3 * var(--u)) calc(0.5 * var(--u)); border-radius: 50px; }
+#heirloomHelp { font-size: calc(1 * var(--u)); line-height: calc(1 * var(--u)); margin-bottom: calc(0.5 * var(--u)); }
+#nullifiumCount { font-weight: bold; }
+#selectedHeirloomTitle { font-size: calc(2.3 * var(--u)); cursor: pointer; }
+#selectedHeirloomTitle:hover { text-decoration: underline; }
+#heirloomNameInput { width: 70%; color: black !important; }
+.heirloomEquipped { color: white; }
+.colorDanger { background-color: rgb(217, 83, 79); color: white; }
+.btn.colorDanger { border: 1px solid rgb(212, 63, 58); }
+.colorDanger:hover { background-color: rgb(201, 48, 44); border-color: rgb(172, 41, 37); color: white; }
+.autoUpgradeBtn.colorDanger:hover, #talentRespecBtn.colorDanger:hover, .colorDanger.hoverColor:hover { background-color: rgb(212, 63, 58); }
+.colorInfo { background-color: rgb(91, 192, 222); }
+.btn.colorInfo { border: 1px solid rgb(70, 184, 218); }
+.colorInfo:hover { border-color: rgb(38, 154, 188); background-color: rgb(49, 176, 213); }
+.colorPrimary { background-color: rgb(51, 122, 183); color: white; }
+.colorPrimary.hoverColor:hover { background-color: rgb(45, 109, 163); }
+#heirloomChanceRight, #heirloomChanceLeft { font-size: 3em; cursor: pointer; }
+#heirloomRarityMain { display: inline-block; }
+.heirloomChanceBtnContainer { width: calc(10 * var(--u)); display: inline-block; }
+#heirloomRarityMain .rarityBdBox { width: calc(10 * var(--u)); }
+.heirloomsBtnColor { background-color: rgb(103, 58, 167); border: 1px solid rgb(91, 51, 148); }
+.heirloomsBtnColor:hover { background-color: rgb(89, 50, 143); color: white; }
+.heirloomSpent { font-size: 0.8em; }
+body.ns { --nt-bg: #1a202c; --nt-bg-2: #232a38; --nt-edge: #10141c; --nt-band: #4a5568; --nt-panel: rgba(45, 55, 72, 0.78); --nt-panel-2: #2d3748; --nt-panel-3: #4a5568; --nt-border: #4a5568; --nt-border-2: #718096; --nt-text: #f3f5fb; --nt-muted: #cbd5e0; --nt-dim: #a0aec0; --nt-tip: #2d3748; --nt-disabled: #8a96aa; --nt-accent: #8d9bff; --nt-accent-2: #5a6cf2; --nt-afford: #4f5db5; --nt-afford-2: #5d6bc8; --nt-noafford: #353f52; --nt-success: #23955f; --nt-success-2: #1c7c4f; --nt-success-l: #68d391; --nt-danger: #d43f4f; --nt-danger-2: #b83443; --nt-danger-l: #fc8181; --nt-warning: #e8b53f; --nt-warning-2: #cf9d2b; --nt-orange: #dd6b20; --nt-info: #3bb3c9; --nt-info-2: #2c97ab; --nt-purple: #805ad5; --nt-void: #3a2a6e; --nt-pink: #b83280; --nt-pink-l: #f9a8d4; --nt-radius: 10px; --nt-radius-sm: 6px; --nt-shadow: 0 8px 22px rgba(0, 0, 0, 0.3); --nt-shadow-sm: 0 2px 5px rgba(0, 0, 0, 0.25) }
+:where(body.ns) .colorDanger { background-color: var(--nt-danger); color: rgb(255, 255, 255); }
+:where(body.ns) .colorDanger:hover { background-color: var(--nt-danger-2); border-color: var(--nt-danger-2); }
+:where(body.ns) .colorInfo { background-color: var(--nt-info); color: rgb(6, 33, 42); }
+:where(body.ns) .colorInfo:hover { background-color: var(--nt-info-2); border-color: var(--nt-info-2); }
+:where(body.ns) .colorPrimary { background-color: var(--nt-accent-2); color: rgb(255, 255, 255); }
+:where(body.ns) .colorPrimary.hoverColor:hover { background-color: var(--nt-accent); }
+:where(body.ns) .autoUpgradeBtn.colorDanger, :where(body.ns) .autoUpgradeBtn.colorDanger:hover { background: var(--nt-panel-3); color: var(--nt-muted); }
+:where(body.ns) .battleSideBtnContainer .heirloomsBtnColor { background: var(--nt-pink); color: rgb(255, 245, 247); }
+:where(body.ns) #heirloomWrapper { background-color: var(--nt-bg) !important; color: var(--nt-text); }
+:where(body.ns) .dailyTop.colorInfo { background: rgb(43, 108, 176); color: rgb(255, 255, 255); }
+:where(body.ns) #heirloomTitleBar { background: var(--nt-panel-2); border: 0px; border-radius: var(--nt-radius); }
+:where(body.ns) #nullifiumContainer { color: var(--nt-pink-l); }
+:where(body.ns) #equippedHeirlooms, :where(body.ns) #carriedHeirlooms, :where(body.ns) #extraHeirlooms { background: var(--nt-panel); border-radius: var(--nt-radius); overflow: hidden; border: 1px solid var(--nt-border) !important; }
+:where(body.ns) #ShieldEquipped, :where(body.ns) #StaffEquipped, :where(body.ns) #CoreEquipped { background: var(--nt-bg-2); border-radius: var(--nt-radius); box-shadow: var(--nt-shadow); border: 0px !important; }
+:where(body.ns) .heirBtn { border-radius: var(--nt-radius-sm); border: 0px !important; }
+:where(body.ns) .heirBtn .colorPrimary { background-color: rgb(43, 108, 176); color: rgb(255, 255, 255); }
+:where(body.ns) .heirBtn .colorDanger { background-color: rgb(197, 48, 48); color: rgb(255, 255, 255); }
+:where(body.ns) .heirloomBtnGroup { background: var(--nt-panel-3); border: 0px; }
+:where(body.ns) .heirloomBtnInactive { background: var(--nt-panel-3); color: var(--nt-muted); }
+:where(body.ns) .heirloomBtnActive, :where(body.ns) .heirloomRecycleWarning { background-color: rgb(112, 36, 89); color: rgb(255, 245, 247); }
+:where(body.ns) .heirBtn.heirloomBtnActive:hover { background: rgb(151, 38, 109); opacity: 1; }
+:where(body.ns) .rarityBdBox { border-radius: var(--nt-radius-sm); border: 0px !important; }
+:where(body.ns) .heirloomMod { background: var(--nt-panel-3); border-radius: var(--nt-radius-sm); border: 0px !important; }
+:where(body.ns) .heirloomMod:hover { background: var(--nt-afford); }
+:where(body.ns) #heirloomNameInput { background: var(--nt-bg-2); color: var(--nt-text); border-radius: var(--nt-radius-sm); }
+:where(body.ns) .renameHeirloomBtn { background: var(--nt-panel-3); color: var(--nt-text); border: 0px; border-radius: var(--nt-radius-sm); }
+:where(body.ns) .heirloomEquipped { color: var(--nt-pink-l); text-shadow: none; }
+:where(body.ns) #modReplaceBox, :where(body.ns) #modUpgradeBox { background: var(--nt-panel-2); border: 0px !important; }
+:where(body.ns) #modReplaceBox { border-radius: var(--nt-radius) 0 0 var(--nt-radius); }
+:where(body.ns) #modUpgradeBox { border-radius: 0 var(--nt-radius) var(--nt-radius) 0; }
+:where(body.ns) #modReplaceSelect { border: 0px; background-color: var(--nt-panel-3); }
+:where(body.ns) .selectedHeirloomItem { background-color: var(--nt-bg-2); border-radius: var(--nt-radius); border: 0px !important; }
+:where(body.ns) #heirloomHelp { background: var(--nt-panel-2); border-radius: var(--nt-radius); box-shadow: var(--nt-shadow); }
+:where(body.ns) .heirloomRare0 { color: rgb(247, 250, 252); }
+:where(body.ns) .heirloomRare1 { color: rgb(72, 187, 120); }
+:where(body.ns) .heirloomRare2 { color: rgb(66, 153, 225); }
+:where(body.ns) .heirloomRare3 { color: rgb(196, 97, 209); }
+:where(body.ns) .heirloomRare4 { color: rgb(237, 137, 54); }
+:where(body.ns) .heirloomRare5 { color: rgb(245, 101, 101); }
+:where(body.ns) .heirloomRare6 { color: rgb(127, 140, 240); }
+:where(body.ns) .heirloomRare7 { color: rgb(254, 235, 200); }
+:where(body.ns) .heirloomRare0.rarityBdBox { background: rgb(247, 250, 252); color: rgb(26, 32, 44); }
+:where(body.ns) .heirloomRare1.rarityBdBox { background: rgb(56, 161, 105); color: rgb(240, 255, 244); }
+:where(body.ns) .heirloomRare2.rarityBdBox { background: rgb(49, 130, 206); color: rgb(235, 248, 255); }
+:where(body.ns) .heirloomRare3.rarityBdBox { background: rgb(162, 61, 173); color: rgb(245, 225, 247); }
+:where(body.ns) .heirloomRare4.rarityBdBox { background: rgb(221, 107, 32); color: rgb(255, 250, 240); }
+:where(body.ns) .heirloomRare5.rarityBdBox { background: rgb(229, 62, 62); color: rgb(255, 245, 245); }
+:where(body.ns) .heirloomRare6.rarityBdBox { background: rgb(90, 103, 216); color: rgb(235, 244, 255); }
+:where(body.ns) .heirloomRare7.rarityBdBox { background: linear-gradient(135deg, rgb(0, 0, 0) 0%, rgb(64, 0, 0) 50%, rgb(16, 0, 0) 100%); color: rgb(254, 235, 200); }
+
+</style>
+<style>
+/* ===== page ===== */
+body { background: #000; color: #f3f5fb; font: 14px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 18px 28px 60px; margin: 0; --u: 12px; }
+body.ns { background: #1a202c; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 6px; border-bottom: 1px solid #58637f; padding-bottom: 4px; }
+h3 { font-size: 15px; margin: 0 0 8px; font-weight: bold; }
+p.lead { color: #b9c1d4; max-width: 1040px; font-size: 14px; }
+.note { color: #b9c1d4; font-size: 12.5px; max-width: 1040px; }
+.bar button, .submit button { background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 999px; padding: 2px 12px; margin-right: 6px; cursor: pointer; }
+.bar button.on, .submit button { background: #5a6cf2; border-color: #8d9bff; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(570px, 1fr)); grid-gap: 16px; margin-top: 12px; }
+.opts.small { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.opt, .play { background: #1b1b1b; border: 1px solid #555; border-radius: 8px; padding: 12px 14px; }
+body.ns .opt, body.ns .play { background: #242c3b; border-color: #4a5568; }
+.tag { display: inline-block; background: #8d9bff; color: #1a1a1a; font-weight: bold; border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.rec { display: inline-block; background: #23955f; color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+.desc { color: #b9c1d4; font-size: 12.5px; margin: 8px 0 0; }
+.pro { color: #8ee6ad; } .con { color: #f0a868; }
+.play label { font-weight: normal; margin: 0 14px 8px 0; font-size: 12.5px; }
+.play select, .submit textarea { color: #111; }
+.submit textarea { width: 100%; max-width: 640px; height: 60px; display: block; margin: 6px 0 8px; }
+.submit { margin-top: 12px; }
+
+/* ===== the game window at --u scale ===== */
+#heirloomWrapper { width: calc(100 * var(--u)); height: auto; min-height: calc(47 * var(--u)); padding: calc(1.2 * var(--u)) calc(4 * var(--u)); line-height: 1.43; position: relative; }
+.game { text-align: center; font-size: calc(1.5 * var(--u)); color: #fff; line-height: 1.43; }
+.game .selectedHeirloomItem { margin-top: 0; }
+#heirloomSelections { max-height: none; overflow: visible; }
+.opt .row, .play .row { margin-left: -15px; margin-right: -15px; }
+.game .heirloomThing { cursor: pointer; }
+.off { visibility: hidden; }
+
+/* ===== the mod (Chromium 69 safe: no flex gap, :is, aspect-ratio) ===== */
+.hoBtn { background: #1d6a45 !important; color: #eafff3 !important; }
+.hoBtn:hover { opacity: 1 !important; background: #23855a !important; box-shadow: none !important; }
+.hoBar { display: flex; align-items: center; justify-content: space-between; margin: calc(.7 * var(--u)) calc(.8 * var(--u)) calc(.3 * var(--u)); font-size: calc(1.15 * var(--u)); text-shadow: none; color: #cfd6e6; text-align: left; }
+.hoBar .heirBtn { font-size: calc(1.2 * var(--u)); flex: none; margin-left: calc(.8 * var(--u)); }
+.hoHead { float: right; font-size: calc(1.1 * var(--u)); text-shadow: none; margin: calc(.6 * var(--u)) calc(.8 * var(--u)) 0 0; }
+/* allocation bar */
+.hoAlloc { height: calc(.7 * var(--u)); border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; margin: calc(.35 * var(--u)) calc(.8 * var(--u)) calc(.5 * var(--u)); display: flex; }
+.hoAlloc i { display: block; height: 100%; background: #8a8f9d; } .hoAlloc i.new { background: #68d391; }
+/* mod rows */
+.hoRow { display: flex; align-items: center; text-align: left; padding: 0 calc(.8 * var(--u)); min-height: calc(2.7 * var(--u)); }
+.hoRow .b { flex: none; width: calc(1.2 * var(--u)); text-align: center; }
+.hoRow .heirloomMod { flex: 0 1 auto; white-space: nowrap; }
+.hoRow.same .heirloomMod, .hoRow.same .b { opacity: .55; }
+.hoRow .r { margin-left: auto; flex: none; display: flex; align-items: center; font-size: calc(1.1 * var(--u)); text-shadow: none; color: #cfd6e6; }
+.hoRow .r > * + * { margin-left: calc(.45 * var(--u)); }
+.hoNew { color: #68d391; text-shadow: none; font-weight: bold; }
+.hoOld { opacity: .75; } .hoArr { color: #cfd6e6; text-shadow: none; opacity: .8; font-size: .8em; }
+.hoChip { background: #1d6a45; color: #eafff3; border-radius: 99px; padding: 0 calc(.6 * var(--u)); font-weight: bold; text-shadow: none; }
+.hoCost { min-width: calc(4.9 * var(--u)); text-align: right; }
+.hoIc { cursor: pointer; color: #9ba3b7; width: calc(1.7 * var(--u)); height: calc(1.7 * var(--u)); line-height: calc(1.7 * var(--u)); text-align: center; border-radius: 4px; user-select: none; }
+.hoIc:hover { background: rgba(255,255,255,.18); color: #fff; } .hoIc.on { color: #1a1a1a; background: #e8b53f; }
+.hoPM { background: rgba(255,255,255,.12); color: #fff; font-weight: bold; }
+/* menu */
+.hoMenu { background: #111; border: calc(.2 * var(--u)) solid #555; margin-top: calc(.5 * var(--u)); padding: calc(.7 * var(--u)) calc(.9 * var(--u)); font-size: calc(1.15 * var(--u)); text-align: left; color: #fff; }
+body.ns .hoMenu { background: var(--nt-panel-2); border: 0; border-radius: var(--nt-radius); }
+.hoMenu .line { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: calc(.6 * var(--u)); }
+.hoMenu .line > .k { color: #b9c1d4; margin-right: calc(.6 * var(--u)); min-width: calc(5 * var(--u)); }
+.hoPick { display: inline-block; cursor: pointer; background: #333; color: #fff; padding: calc(.15 * var(--u)) calc(.8 * var(--u)); border-radius: 99px; margin: 0 calc(.35 * var(--u)) calc(.2 * var(--u)) 0; user-select: none; }
+body.ns .hoPick { background: var(--nt-panel-3); }
+.hoPick.on, body.ns .hoPick.on { background: #8d9bff; color: #111; }
+.hoIn { width: calc(5 * var(--u)); background: #000; color: #fff; border: 1px solid #777; padding: 0 4px; margin: 0 calc(1 * var(--u)) 0 calc(.4 * var(--u)); font-size: calc(1.1 * var(--u)); }
+.hoSum { display: flex; align-items: center; border-top: 1px solid rgba(255,255,255,.18); padding-top: calc(.6 * var(--u)); }
+.hoSum .t { flex: 1 1 auto; line-height: 1.45; } .hoSum .t small { color: #b9c1d4; font-size: calc(.98 * var(--u)); }
+.hoSum .heirBtn { flex: none; margin-left: calc(.5 * var(--u)); font-size: calc(1.2 * var(--u)); }
+.hoWarn { color: #ffcf85; margin-bottom: calc(.5 * var(--u)); }
+.hoCancel { background: #444; color: #fff; }
+.hoList { width: 100%; margin-bottom: calc(.6 * var(--u)); } .hoList td { padding: calc(.12 * var(--u)) calc(.5 * var(--u)) calc(.12 * var(--u)) 0; } .hoList td.n { text-align: right; padding-right: 0; }
+.hoTwo { display: flex; } .hoTwo > div { flex: 1 1 0; min-width: 0; } .hoTwo > div + div { margin-left: calc(.6 * var(--u)); }
+.hoTwo .selectedHeirloomItem { font-size: calc(1.12 * var(--u)) !important; text-align: left; padding: calc(.5 * var(--u)); } .hoTwo .cap { text-align: center; font-size: calc(1.1 * var(--u)); color: #cfd6e6; }
+.hoTwo .hoRow { padding: 0; min-height: calc(2.1 * var(--u)); } .hoTwo .heirloomMod { overflow: hidden; text-overflow: ellipsis; }
+.hoTwo .hoChip { font-size: calc(.95 * var(--u)); }
+.hoPop { position: absolute; left: 50%; top: calc(9 * var(--u)); width: calc(48 * var(--u)); margin-left: calc(-24 * var(--u)); z-index: 5; box-shadow: 0 0 0 200vmax rgba(0,0,0,.0), 0 10px 50px #000; }
+.hoConfirm { position: absolute; left: 50%; top: calc(14 * var(--u)); width: calc(34 * var(--u)); margin-left: calc(-17 * var(--u)); z-index: 9; background: #ddd; color: #111; border: 2px solid #00b; font-size: calc(1.1 * var(--u)); padding: calc(.8 * var(--u)); text-align: left; }
+body.ns .hoConfirm { background: var(--nt-tip); color: #f3f5fb; border: 1px solid var(--nt-border); border-radius: 10px; }
+.hoConfirm .t { text-align: center; font-size: calc(1.3 * var(--u)); border-bottom: 1px solid rgba(128,128,128,.4); margin-bottom: calc(.6 * var(--u)); }
+.hoConfirm .btns { text-align: center; margin-top: calc(.8 * var(--u)); }
+.stage { overflow-x: auto; }
+</style>
+</head>
+<body class="ns">
+<h1>Heirloom optimizer <span style="color:#b9c1d4;font-size:14px;font-weight:normal">mockup, using the heirlooms and Nullifium in test_save.txt</span></h1>
+<p class="lead">Select an heirloom, press <b>Optimize</b>, see on the item what would change, then Apply. Nullifium is not spent in Trimps: each Shield and Staff can be built up to your full total, so optimizing one never takes from another. But an upgrade can't be moved to another mod later, which is why the preview matters. The live version is in <a href="#try">section 7</a>.</p>
+<div class="bar">Theme: <button data-theme="ns" class="on">Nightshade</button><button data-theme="def">Game default</button></div>
+
+<h2>1. Name</h2><div class="opts small" id="s_name"></div>
+<h2>2. Where the Optimize button goes</h2><div class="opts" id="s_btn"></div>
+<h2>3. Where the menu opens</h2><p class="note">Drawn small to show the position only.</p><div class="opts" id="s_menu"></div>
+<h2>4. Telling it what you want</h2><p class="note">All three use the same maths underneath.</p><div class="opts" id="s_goal"></div>
+<h2>5. Showing what will change</h2><p class="note">The same plan in all four. The grey and green bar is the Nullifium already in the item and what this plan adds.</p><div class="opts" id="s_prev"></div>
+<h2>6. Changing the plan, and applying it</h2><div class="opts" id="s_edit"></div><div class="opts" id="s_apply"></div>
+
+<h2 id="try">7. Try them together</h2>
+<div class="play">
+	<div id="selects"></div>
+	<div class="bar" id="jumps" style="margin:4px 0 10px">Jump to: </div>
+	<div class="stage"><div id="stage"></div></div>
+	<div class="submit">
+		<label for="notes">Notes</label>
+		<textarea id="notes" placeholder="Anything to change?"></textarea>
+		<button id="copy">Copy my choices</button> <button id="reset" style="background:#3a4259">Reset heirlooms</button> <span id="copied" class="pro"></span>
+	</div>
+</div>
+<script>
+/* ---------- data: heirlooms from test_save.txt (Trimps 5.10.1, Universe 1) ---------- */
+var NU = 770214057, SS = 21694080, MULT = 1.2;
+var LOOMS = {
+	se: { n: 'Hazardous Shield', t: 'Shield', r: 10, i: 'icomoon icon-eraser', eq: 1, spent: 768771066, m: [['critChance',141],['critDamage',6000],['plaguebringer',125],['prismatic',180],['trimpAttack',3000],['trimpHealth',2000]] },
+	ce: { n: 'Magnificent Core', t: 'Core', r: 5, i: 'glyphicon glyphicon-adjust', eq: 1, spent: 16000000, m: [['runestones',163],['fireTrap',199],['lightningTrap',94],['strengthEffect',76]] },
+	st: { n: 'Hazardous Staff', t: 'Staff', r: 10, i: 'icomoon icon-flag', eq: 1, spent: 707740912, m: [['DragimpSpeed',23040],['ExplorerSpeed',22400],['FarmerSpeed',23680],['FluffyExp',450],['LumberjackSpeed',24704],['MinerSpeed',27008]] },
+	c0: { n: 'Bublé', t: 'Shield', r: 9, i: 'icomoon icon-shield2', spent: 384820423, m: [['critChance',125],['critDamage',4010],['prismatic',200],['trimpAttack',2500],['trimpHealth',2700],['voidMaps',99]] },
+	c1: { n: 'Hazardous Shield', t: 'Shield', r: 10, i: 'icomoon icon-shield2', spent: 268620228, m: [['breedSpeed',500],['critChance',120],['plaguebringer',112.5],['prismatic',190],['trimpAttack',2250],['trimpHealth',2500]] },
+	c2: { n: 'Hazardous Staff', t: 'Staff', r: 10, i: 'icomoon icon-lab-flask', spent: 703460526, m: [['DragimpSpeed',26496],['ExplorerSpeed',22912],['FarmerSpeed',26496],['FluffyExp',353],['MinerSpeed',26880],['ScientistSpeed',33408]] },
+	c4: { n: 'Trappa', t: 'Staff', r: 10, i: 'icomoon icon-hour-glass', spent: 477506197, m: [['FluffyExp',350],['foodDrop',22656],['fragmentsDrop',22656],['gemsDrop',22656],['metalDrop',29056],['woodDrop',27776]] },
+	c5: { n: 'Hazardous Shield', t: 'Shield', r: 10, i: 'icomoon icon-shield3', spent: 0, m: [['critDamage',1050],['prismatic',40],['trimpAttack',740],['voidMaps',6.7],['empty',0],['empty',0]] },
+	c6: { n: 'Hazardous Shield', t: 'Shield', r: 10, i: 'icomoon icon-heart3', spent: 651567662, m: [['critChance',130],['critDamage',3600],['plaguebringer',125],['prismatic',240],['trimpAttack',2650],['trimpHealth',3000]] },
+	c9: { n: 'Hazardous Shield', t: 'Shield', r: 10, i: 'icomoon icon-fast-forward', spent: 709671460, m: [['critChance',136],['critDamage',4450],['plaguebringer',125],['prismatic',205],['trimpAttack',2750],['trimpHealth',3000]] },
+	c10: { n: 'Hazardous Shield', t: 'Shield', r: 10, i: 'icomoon icon-star2', spent: 708918135, m: [['critChance',133.5],['plaguebringer',125],['prismatic',192],['trimpAttack',2500],['trimpHealth',2700],['voidMaps',30]] },
+	c12: { n: 'Hazardous Staff', t: 'Staff', r: 10, i: 'icomoon icon-cubes', spent: 743121465, m: [['DragimpSpeed',12160],['ExplorerSpeed',1920],['FluffyExp',400],['fragmentsDrop',2560],['MinerSpeed',38016],['woodDrop',2176]] },
+	x0: { n: 'Magmatic Shield', t: 'Shield', r: 7, i: 'icomoon icon-shield3', spent: 0, m: [['critChance',13.8],['playerEfficiency',480],['trainerEfficiency',100],['trimpAttack',230],['empty',0]] }
+};
+var FRESH = JSON.stringify(LOOMS);
+/* name, then per rarity [step, normal max, hard max] from game.heirlooms */
+var D9 = [64, 1280], D10 = [128, 2560], D7 = [16, 320];
+var MODS = {
+	critChance: ['Crit Chance, additive', { 7: [.3, 15.9, 30], 9: [.5, 50, 125], 10: [.25, 80, 200] }], critDamage: ['Crit Damage, additive', { 7: [10, 500], 9: [20, 850], 10: [25, 1100] }],
+	plaguebringer: ['Plaguebringer', { 9: [.5, 30, 100], 10: [.5, 45, 125] }], prismatic: ['Prismatic Shield', { 9: [1, 50, 250], 10: [1, 40, 500] }],
+	trimpAttack: ['Trimp Attack', { 7: [6, 260], 9: [10, 460], 10: [10, 750] }], trimpHealth: ['Trimp Health', { 7: [6, 260], 9: [10, 460], 10: [10, 750] }],
+	voidMaps: ['Void Map Drop Chance', { 7: [.5, 38, 50], 9: [.25, 60, 99], 10: [.1, 7, 40] }], breedSpeed: ['Breed Speed', { 7: [3, 190], 9: [5, 280], 10: [10, 360] }],
+	playerEfficiency: ['Player Efficiency', { 7: [32, 512] }], trainerEfficiency: ['Trainer Efficiency', { 7: [2, 120] }],
+	FluffyExp: ['Pet (Fluffy) Exp', { 9: [1, 100], 10: [1, 200] }], empty: ['Empty'],
+	runestones: ['Runestone Drop Rate', { 5: [3, 199] }], fireTrap: ['Fire Trap Damage', { 5: [3, 199] }], lightningTrap: ['Lightning Trap Power', { 5: [2, 100] }], strengthEffect: ['Strength Tower Effect', { 5: [2, 100] }]
+};
+[['DragimpSpeed','Dragimp Efficiency'],['ExplorerSpeed','Explorer Efficiency'],['FarmerSpeed','Farmer Efficiency'],['LumberjackSpeed','Lumberjack Efficiency'],['MinerSpeed','Miner Efficiency'],['ScientistSpeed','Scientist Efficiency'],['foodDrop','Food Drop Rate'],['fragmentsDrop','Fragment Drop Rate'],['gemsDrop','Gem Drop Rate'],['metalDrop','Metal Drop Rate'],['woodDrop','Wood Drop Rate']]
+	.forEach(function (d) { MODS[d[0]] = [d[1], { 9: D9, 10: D10 }]; });
+var PRICE = { 5: [2e6, 1.12], 7: [1000, 1.06], 9: [7500, 1.03], 10: [50000, 1.02] };
+/* percent gain per step from omsi's page for this core; the real mod would simulate the Spire */
+var CORE = { runestones: 1.1076, fireTrap: 1.0033, lightningTrap: 1.8371, strengthEffect: 1.1244 };
+
+/* ---------- maths ---------- */
+function r2(n) { return Math.round(n * 100) / 100; }
+function cost(l, k, v) {
+	var s = MODS[k][1][l.r];
+	if (s[2] && v + s[0] > s[2] + 1e-9) return Infinity;
+	return Math.floor(PRICE[l.r][0] * (v <= s[1] ? 1 : Math.pow(PRICE[l.r][1], (v - s[1]) / s[0])));
+}
+function val(m, k) { for (var i = 0; i < m.length; i++) if (m[i][0] === k) return m[i][1]; return 0; }
+function critMult(cc, cd) { /* Relentlessness 10, both Fluffy crit rewards and Charged Crits, as in the save */
+	var c = (100 + cc * 1.5) / 100, d = (500 + cd) / 100, t = Math.floor(c), f = c - t;
+	return t < 1 ? 1 - f + f * d : d * Math.pow(8, t - 1) * (1 - f + 8 * f);
+}
+function dmg(m) { return (1 + val(m, 'trimpAttack') / 100) * critMult(val(m, 'critChance'), val(m, 'critDamage')); }
+function metal(v, s) { var b = Math.pow(1.2, 90) - 1; return Math.log((v + 100 + s) / (v + 100) * b + 1) / Math.log(1.2) / 90; }
+function gain(l, m, i, w) {
+	var k = m[i][0], v = m[i][1], s = k === 'empty' ? 0 : MODS[k][1][l.r][0];
+	if (l.t === 'Core') return CORE[k] / 100 * (k === 'runestones' ? w.rs : w.trap);
+	if (k === 'trimpAttack' || k === 'critChance' || k === 'critDamage') { var a = m.map(function (x) { return x.slice(); }); a[i][1] += s; return (dmg(a) / dmg(m) - 1) * w.dmg; }
+	if (k === 'plaguebringer') return s / (v + 100) * w.dmg;
+	if (k === 'trimpHealth') return s * w.hp / (v + 100);
+	if (k === 'voidMaps') return s * w.vm / v;
+	if (k === 'FluffyExp') return s * w.xp / (v + 100);
+	if (k === 'MinerSpeed') return (metal(v, s) - 1) * w.metal;
+	return 0;
+}
+function plan(l, w, lock, man) {
+	var free = (l.t === 'Core' ? SS : NU) - l.spent;
+	function run(force) {
+		var m = l.m.map(function (x) { return [x[0], x[1]]; }), n = m.map(function () { return 0; }), c = n.slice(), paid = 0, next = null, ci = -1, tier = 0;
+		function buy(i) { var p = cost(l, m[i][0], m[i][1]); if (p > free - paid) return false; paid += p; c[i] += p; n[i]++; m[i][1] = r2(m[i][1] + MODS[m[i][0]][1][l.r][0]); return true; }
+		if (man) { man.forEach(function (x, i) { for (var j = 0; j < x; j++) if (!buy(i)) break; }); return { m: m, n: n, c: c, paid: paid, free: free, next: null }; }
+		if (force) {
+			m.forEach(function (x, i) { if (x[0] === 'critChance') ci = i; });
+			if (ci < 0 || lock[ci] || !w.dmg) return null;
+			tier = Math.floor(m[ci][1] * 1.5 / 100);
+			while (Math.floor(m[ci][1] * 1.5 / 100) === tier) if (!buy(ci)) return null;
+		}
+		for (var z = 0; z < 5000; z++) {
+			var best = 0, bi = -1;
+			for (var i = 0; i < m.length; i++) {
+				if (m[i][0] === 'empty' || lock[i]) continue;
+				var p = cost(l, m[i][0], m[i][1]); if (p === Infinity) continue;
+				var e = gain(l, m, i, w) / p; if (e > best) { best = e; bi = i; }
+			}
+			if (bi < 0) break;
+			if (!buy(bi)) { next = { k: m[bi][0], need: cost(l, m[bi][0], m[bi][1]) - (free - paid) }; break; }
+		}
+		return { m: m, n: n, c: c, paid: paid, free: free, next: next };
+	}
+	var a = run(false), b = l.t === 'Shield' && !man ? run(true) : null;
+	return b && dmg(b.m) > dmg(a.m) ? b : a;
+}
+/* game number style */
+function fmt(n) {
+	if (n < 10000) return String(r2(n));
+	var e = 0; while (n >= 999.5) { n /= 1000; e += 3; }
+	return n.toPrecision(3).replace(/\.0+$/, '') + 'e' + e;
+}
+function unit(l) { return l.t === 'Core' ? 'Ss' : 'Nu'; }
+function cap(l) { return l.t === 'Core' ? SS : NU; }
+function gamma(s) { return Math.log(s + 1e6) / Math.LN10 * 4000; }
+
+/* ---------- the choices ---------- */
+var O = {
+	name: { t: 'Name', d: 'A', o: {
+		A: ['Loomsmith', 'Players call them looms, and it works the metal for you. Short, and covers Cores too.'],
+		B: ['Nullsmith', 'Same idea from the Nullifium side. Fits Cores less well, they use Spirestones.'],
+		C: ['Heirloomancer', 'A pun like Perkalator. Long for the settings page.'],
+		D: ['Heirlooper', 'A nod to the game\'s own "Heirloopy" pet reward. Sounds the least like an optimizer.'] } },
+	btn: { t: 'Button', d: 'B', o: {
+		A: ['With the other item buttons', 'Next to Unequip, Equip On Portal, Carry and so on.', 'Where the game already puts what you can do with an heirloom.', 'It moves between three rows, and it is far from the preview.'],
+		B: ['Foot of the item', 'A line under the mods with what is available.', 'Always in the same place, right above the menu it opens, and says beforehand if there is anything to buy.', 'Makes the item box a line taller.'],
+		C: ['Beside the name', 'Top right of the item.', 'Takes no extra room.', 'Close to the name, which you click to rename.'] } },
+	menu: { t: 'Menu', d: 'A', o: {
+		A: ['Under the item', 'Takes the place of the game\'s upgrade box while it is open.', 'Covers nothing; you can click through your heirlooms and each one shows its plan.', 'About half the window wide.'],
+		B: ['Over the left side', 'Covers the equipped, carried and temporary lists.', 'Most room.', 'You close it to pick another heirloom.'],
+		C: ['Popup', 'A box over the middle of the window.', 'Familiar.', 'Hides the item you are changing.'] } },
+	goal: { t: 'Goal', d: 'B', o: {
+		A: ['Weights', 'Number boxes, as on omsi\'s page.', 'Exact.', 'You need to know what 11.25 means.'],
+		B: ['Goals, with weights behind them', 'One click per goal. Custom shows the number boxes.', 'Quick, with the exact numbers one click away.', 'Two levels to learn.'],
+		C: ['A level for each thing', 'Off, Low, Normal or High.', 'No numbers.', 'Less exact, and more clicks than a goal.'] } },
+	prev: { t: 'Preview', d: 'A', o: {
+		A: ['Old → new on each mod', 'Upgrade count and cost on the right. Untouched mods fade.', 'Everything in the place you already look.', 'The busiest rows.'],
+		B: ['New value with the change', 'Same style as Perkalator: the new value, then (+change).', 'Shortest.', 'You work out the old value yourself.'],
+		C: ['Now and After side by side', 'Two copies of the item.', 'Closest to omsi\'s page.', 'Small text, and you compare by eye.'],
+		D: ['List under the item', 'The item stays as it is; the changes are a table in the menu.', 'The item never shows numbers it doesn\'t have yet.', 'Taller, and you read two places.'] } },
+	edit: { t: 'Changing the plan', d: 'B', o: {
+		A: ['Not possible', 'Take the plan or leave it.', 'Simplest.', 'No way to keep Nullifium off one mod.'],
+		B: ['Lock a mod', 'A lock on each mod. Locked mods get nothing and the plan is worked out again.', 'One click, and the rest stays optimal.', 'No exact counts.'],
+		C: ['− and + on each mod', 'Change the counts yourself, starting from the plan. Shift-click for 10.', 'Full control.', 'Easy to make it worse than the plan.'] } },
+	apply: { t: 'Apply', d: 'A', o: {
+		A: ['Apply button only', 'The preview is the confirmation.', 'One click.', 'No second chance.'],
+		B: ['Then the game\'s popup', 'Asks once more, as the game does for each upgrade. Follows the game\'s Confirmation popups setting.', 'Safest.', 'Repeats what the preview just showed.'] } }
+};
+var GOALS = {
+	Shield: { bal: ['Balanced', { dmg: 1, vm: 12, hp: 0 }], dmg: ['Damage', { dmg: 1, vm: 0, hp: 0 }], vm: ['Void Maps', { dmg: 1, vm: 60, hp: 0 }], hp: ['Damage + Health', { dmg: 1, vm: 12, hp: 1 }] },
+	Staff: { bal: ['Balanced', { xp: 11.25, metal: 1 }], xp: ['Pet Exp', { xp: 11.25, metal: 0 }], metal: ['Metal', { xp: 0, metal: 1 }] },
+	Core: { bal: ['Balanced', { rs: 1, trap: 1 }], rs: ['Runestones', { rs: 1, trap: 0 }], trap: ['Spire damage', { rs: 0, trap: 1 }] }
+};
+var WNAME = { dmg: 'Damage', vm: 'Void Maps', hp: 'Health', xp: 'Pet Exp', metal: 'Metal', rs: 'Runestones', trap: 'Spire damage' };
+var NORMAL = { dmg: 1, vm: 12, hp: 1, xp: 11.25, metal: 1, rs: 1, trap: 1 };
+var S = { sel: 'c6', open: true, lock: {}, man: null, goal: { Shield: 'bal', Staff: 'bal', Core: 'bal' }, w: {}, mod: -1, ask: false, done: '' };
+Object.keys(GOALS).forEach(function (t) { S.w[t] = copy(GOALS[t].bal[1]); });
+function copy(o) { return JSON.parse(JSON.stringify(o)); }
+function $(id) { return document.getElementById(id); }
+function cur() { var c = {}; Object.keys(O).forEach(function (k) { c[k] = $('x_' + k) ? $('x_' + k).value : O[k].d; }); return c; }
+
+/* ---------- drawing ---------- */
+function rows(l, p, c, st) {
+	var u = unit(l), left = cap(l) - l.spent;
+	return l.m.map(function (x, i) {
+		var k = x[0], nm = MODS[k][0] + (k === 'voidMaps' && l.r >= 10 ? '*' : ''), n = p ? p.n[i] : 0, v = fmt(x[1]) + '%', act = '';
+		if (k === 'empty') return '<div class="hoRow' + (p ? ' same' : '') + '"><span class="b">-</span><span class="heirloomMod heirloomModEmpty">Empty</span></div>';
+		var after = p ? p.m[i][1] : 0, txt = v + ' ' + nm;
+		if (n && c.prev === 'A') txt = '<span class="hoOld">' + v + '</span> <span class="hoArr">→</span> <span class="hoNew">' + fmt(after) + '%</span> ' + nm.replace(', additive', '').replace('*', '');
+		if (n && c.prev === 'B') txt = fmt(after) + '% <span class="hoNew">(+' + fmt(r2(after - x[1])) + '%)</span> ' + nm.replace(', additive', '').replace('*', '');
+		if (p && c.prev !== 'C') {
+			if (n && c.prev !== 'D') act += '<span class="hoChip">+' + n + '</span><span class="hoCost">' + fmt(p.c[i]) + ' ' + u + '</span>';
+			else if (cost(l, k, x[1]) === Infinity) act += '<span>At max</span>';
+			if (c.edit === 'B') act += '<span role="button" class="hoIc glyphicon glyphicon-lock' + (st.lock[i] ? ' on' : '') + '" data-lock="' + i + '" title="' + (st.lock[i] ? 'Locked: gets no upgrades' : 'Lock: give this mod no upgrades') + '"></span>';
+			if (c.edit === 'C') act += '<span role="button" class="hoIc hoPM" data-pm="' + i + ',-1">−</span><span role="button" class="hoIc hoPM" data-pm="' + i + ',1">+</span>';
+		}
+		return '<div class="hoRow' + (p && !n ? ' same' : '') + '"><span class="b">' + (left >= cost(l, k, x[1]) ? '!' : '•') + '</span><span role="button" class="heirloomMod" data-mod="' + i + '">' + txt + '</span>' + (act ? '<span class="r">' + act + '</span>' : '') + '</div>';
+	}).join('');
+}
+function half(l, m, n, capt) {
+	return '<div><div class="cap">' + capt + '</div><div class="selectedHeirloomItem heirloomRare' + l.r + '">' + m.map(function (x, i) {
+		return '<div class="hoRow' + (n && !n[i] ? ' same' : '') + '"><span class="heirloomMod">' + (x[0] === 'empty' ? 'Empty' : (n && n[i] ? '<span class="hoNew">' + fmt(x[1]) + '%</span> ' : fmt(x[1]) + '% ') + MODS[x[0]][0].replace(', additive', '')) + '</span>' + (n && n[i] ? '<span class="r"><span class="hoChip">+' + n[i] + '</span></span>' : '') + '</div>';
+	}).join('') + '</div></div>';
+}
+function item(l, p, c, st) {
+	var u = unit(l), tot = cap(l), after = l.spent + (p ? p.paid : 0), h = '';
+	h += '<div class="selectedHeirloomItem heirloomRare' + l.r + '"><div class="row selectedHeirloomRow"><div class="col-xs-2 selectedHeirloomIcon" id="selectedHeirloomIcon"><span class="' + l.i + '"></span></div><div class="col-xs-10">';
+	if (c.btn === 'C' && !p) h += '<div class="hoHead"><div role="button" class="heirBtn heirloomBtnActive hoBtn noselect" data-act="open">Optimize</div></div>';
+	h += '<h5 id="selectedHeirloomTitle" style="margin: 10px 0">' + l.n + '</h5></div></div>';
+	h += (l.eq ? '<span class="heirloomEquipped">Equipped</span>&nbsp;' : '') + '<span class="heirloomSpent">' + fmt(l.spent) + (p && p.paid ? ' <span class="hoNew">→ ' + fmt(after) + '</span>' : '') + ' / ' + fmt(tot) + ' ' + u + ' Allocated - ' + fmt(tot - after) + ' Available</span><br>';
+	if (p) h += '<div class="hoAlloc"><i style="width:' + (l.spent / tot * 100) + '%"></i><i class="new" style="width:' + (p.paid / tot * 100) + '%"></i></div>';
+	if (p && c.prev === 'C') h += '</div><div class="hoTwo" style="margin-top:4px">' + half(l, l.m, null, 'Now') + half(l, p.m, p.n, 'After') + '</div><div class="heirloomRare' + l.r + '">';
+	else h += rows(l, p, c, st);
+	if (l.t === 'Shield' && l.r >= 10) h += '<span class="heirloomMod innate">' + (p && p.paid ? fmt(gamma(l.spent)) + '% → <span class="hoNew">' + fmt(gamma(after)) + '%</span>' : fmt(gamma(l.spent)) + '%') + ' Gamma Burst (Innate)</span>';
+	if (c.btn === 'B' && !p) {
+		var q = plan(l, S.w[l.t], {}, null);
+		h += '<div class="hoBar"><span>' + (q.paid ? fmt(tot - l.spent) + ' ' + u + ' available for upgrades' : q.next ? 'Next: ' + MODS[q.next.k][0].replace(', additive', '') + ', needs ' + fmt(l.t === 'Core' ? q.next.need : q.next.need / MULT) + ' more ' + u : 'Nothing here it can weigh') + '</span><div role="button" class="heirBtn ' + 'heirloomBtnActive hoBtn noselect" data-act="open">Optimize</div></div>';
+	}
+	return h + '</div>';
+}
+function result(l, p) {
+	if (!p.paid) return '';
+	var o = [];
+	if (l.t === 'Shield') { var g = dmg(p.m) / dmg(l.m); if (g > 1.0005) o.push('Damage ×' + g.toFixed(2)); var v = val(p.m, 'voidMaps') - val(l.m, 'voidMaps'); if (v > 0) o.push('Void Map drops +' + fmt(r2(v)) + '%'); var hp = (val(p.m, 'trimpHealth') + 100) / (val(l.m, 'trimpHealth') + 100); if (hp > 1) o.push('Health ×' + hp.toFixed(2)); }
+	if (l.t === 'Staff') { var x = (val(p.m, 'FluffyExp') + 100) / (val(l.m, 'FluffyExp') + 100); if (x > 1) o.push('Pet Exp ×' + x.toFixed(2)); var mt = (val(p.m, 'MinerSpeed') + 100) / (val(l.m, 'MinerSpeed') + 100); if (mt > 1) o.push('Miner Efficiency ×' + mt.toFixed(2)); }
+	if (l.t === 'Core') p.n.forEach(function (n, i) { if (n) o.push(MODS[l.m[i][0]][0] + ' +' + fmt(p.m[i][1] - l.m[i][1]) + '%'); });
+	return o.join(' · ');
+}
+function goalUI(l, c) {
+	var t = l.t, w = S.w[t], g = S.goal[t], h = '';
+	function boxes() { return Object.keys(w).filter(function (k) { return k !== 'dmg'; }).map(function (k) { return '<span>' + WNAME[k] + '</span><input class="hoIn" type="number" min="0" step="any" data-w="' + k + '" value="' + w[k] + '">'; }).join(''); }
+	if (c.goal === 'A') return '<div class="line"><span class="k">Weights</span>' + boxes() + '</div>';
+	if (c.goal === 'B') {
+		h = '<div class="line"><span class="k">Goal</span>' + Object.keys(GOALS[t]).map(function (k) { return '<span role="button" class="hoPick' + (g === k ? ' on' : '') + '" data-goal="' + k + '">' + GOALS[t][k][0] + '</span>'; }).join('') + '<span role="button" class="hoPick' + (g === 'cus' ? ' on' : '') + '" data-goal="cus">Custom</span></div>';
+		return h + (g === 'cus' ? '<div class="line"><span class="k">Weights</span>' + boxes() + '</div>' : '');
+	}
+	return Object.keys(w).map(function (k) {
+		var at = [0, .3, 1, 4].map(function (q) { return q * NORMAL[k]; }), near = 0; at.forEach(function (a, i) { if (Math.abs(a - w[k]) < Math.abs(at[near] - w[k])) near = i; });
+		return '<div class="line" style="margin-bottom:2px"><span class="k" style="min-width:7.5em">' + WNAME[k] + '</span>' + ['Off', 'Low', 'Normal', 'High'].map(function (n, i) { return '<span role="button" class="hoPick' + (i === near ? ' on' : '') + '" data-setw="' + k + ',' + at[i] + '">' + n + '</span>'; }).join('') + '</div>';
+	}).join('');
+}
+function menu(l, p, c, cls) {
+	var u = unit(l), h = '<div class="hoMenu ' + (cls || '') + '">' + goalUI(l, c), e = l.m.filter(function (x) { return x[0] === 'empty'; }).length;
+	if (e) h += '<div class="hoWarn">' + e + ' empty mod slot' + (e > 1 ? 's' : '') + '. Fill ' + (e > 1 ? 'them' : 'it') + ' first (' + fmt(PRICE[l.r][0] * 2) + ' ' + u + ' each), or the plan spends that Nullifium on the other mods.</div>';
+	if (c.prev === 'D' && p.paid) h += '<table class="hoList">' + p.n.map(function (n, i) { return n ? '<tr><td><span class="hoChip">+' + n + '</span></td><td>' + MODS[l.m[i][0]][0] + '</td><td>' + fmt(l.m[i][1]) + '% → <span class="hoNew">' + fmt(p.m[i][1]) + '%</span></td><td class="n">' + fmt(p.c[i]) + ' ' + u + '</td></tr>' : ''; }).join('') + '</table>';
+	var nx = p.next ? 'Next: ' + MODS[p.next.k][0].replace(', additive', '') + ', needs ' + fmt(l.t === 'Core' ? p.next.need : p.next.need / MULT) + ' more ' + (l.t === 'Core' ? 'Spirestones' : 'Nullifium') : '';
+	h += '<div class="hoSum"><div class="t">' + (p.paid ? '<b class="hoNew">' + result(l, p) + '</b><br><small>' + p.n.reduce(function (a, b) { return a + b; }, 0) + ' upgrades for ' + fmt(p.paid) + ' ' + u + '. These can\'t be undone.' + (nx ? '<br>' + nx : '') + '</small>' : '<b>Nothing to upgrade right now.</b>' + (nx ? '<br><small>' + nx + '</small>' : '')) + '</div>'
+		+ (S.man && c.edit === 'C' ? '<div role="button" class="heirBtn hoCancel noselect" data-act="replan">Reset plan</div>' : '')
+		+ (p.paid ? '<div role="button" class="heirBtn heirloomBtnActive hoBtn noselect" data-act="apply">Apply</div>' : '') + '<div role="button" class="heirBtn hoCancel noselect" data-act="close">' + (p.paid ? 'Cancel' : 'Close') + '</div></div>';
+	return h + '</div>';
+}
+function upgradeBox(l, i) {
+	var k = l.m[i][0]; if (k === 'empty') return '';
+	var s = MODS[k][1][l.r], left = cap(l) - l.spent;
+	function b(n) { var t = 0, v = l.m[i][1]; for (var j = 0; j < n; j++) { t += cost(l, k, v); v = r2(v + s[0]); } return '<div class="' + (t > left ? 'heirloomBtnInactive' : 'heirloomBtnActive') + ' heirBtn noselect modUpgradeBtn">x' + n + '<br>' + (t === Infinity ? '∞' : fmt(t)) + ' ' + unit(l) + '</div> '; }
+	return '<div id="modBreakdown"><div class="row"><div class="col-xs-6" id="modReplaceBox"><div id="modCantReplace">Can\'t replace mods other than \'Empty\' at this tier.</div></div><div class="col-xs-6" id="modUpgradeBox"><div id="modUpgradeCost">Each upgrade adds ' + s[0] + '%</div>' + b(1) + b(10) + b(100) + '</div></div></div>';
+}
+function thing(k) { var l = LOOMS[k]; return '<span role="button" class="heirloomThing heirloomRare' + l.r + (l.eq ? ' equipped' : '') + '" data-sel="' + k + '" title="' + l.n + '"> <span class="' + l.i + '"></span></span>'; }
+function group(id, on, btns, c) { return '<div class="heirloomBtnGroup' + (on ? '' : ' off') + '">' + btns.map(function (b) { return '<div class="noselect heirloomBtnActive heirBtn">' + b + '</div> '; }).join('') + (c.btn === 'A' ? '<div role="button" class="noselect heirloomBtnActive heirBtn hoBtn" data-act="open">Optimize</div>' : '') + '</div>'; }
+function win() {
+	var c = cur(), l = LOOMS[S.sel], p = S.open ? plan(l, S.w[l.t], S.lock, c.edit === 'C' ? S.man : null) : null, g = l.eq ? 'e' : S.sel.charAt(0);
+	var left = '<div id="equippedHeirlooms"><div class="row">' + [['Shield', 'se'], ['Core', 'ce'], ['Staff', 'st']].map(function (x) { return '<div class="col-xs-4 heirloomEquippedContainer">Equipped ' + x[0] + '<br><div id="' + x[0] + 'Equipped">' + thing(x[1]) + '</div><br><span id="' + x[0] + 'EquippedName">' + LOOMS[x[1]].n + '</span></div>'; }).join('') + '</div>' + group('e', g === 'e', ['Unequip'].concat(l.t === 'Core' ? [] : ['Equip On Portal']), c) + '</div>'
+		+ '<div id="carriedHeirlooms">Carried <span id="carriedHeirloomsText"> - You can carry <b>15</b> additional Heirlooms through the Portal.</span><div id="carriedHeirloomsHere">' + Object.keys(LOOMS).filter(function (k) { return k.charAt(0) === 'c' && !LOOMS[k].eq; }).map(thing).join('') + '</div>' + group('c', g === 'c', ['Swap', 'Stop Carrying'], c) + '</div>'
+		+ '<div id="extraHeirlooms">Temporary <span id="extraHeirloomsText"> - 1 Heirloom, recycled for 1000 Nu and 0 Ss on Portal</span><div id="extraHeirloomsHere">' + thing('x0') + '</div>' + group('x', g === 'x', ['Swap', 'Carry', 'Recycle (+1000 Nullifium)'], c) + '</div>';
+	if (p && c.menu === 'B') left = '<div style="min-height:calc(34 * var(--u))">' + menu(l, p, c, '') + '</div>';
+	var right = '<div id="selectedHeirloom">' + item(l, p, c, S) + '</div>' + (p && c.menu === 'A' ? menu(l, p, c) : '') + (!p && S.mod >= 0 ? upgradeBox(l, S.mod) : '') + (S.done ? '<div style="font-size:calc(1.1 * var(--u));margin-top:6px" class="hoNew">' + S.done + '</div>' : '');
+	var h = '<div id="heirloomWrapper"><div id="heirloomTitleBar" class="row"><div class="col-xs-5">Heirlooms - Gifts to past you from future you</div><div class="col-xs-5" id="nullifiumContainer">You have <b>642e6</b> Nullifium and <b>21.7e6</b> Spirestones</div><div class="col-xs-2"><div class="noselect colorInfo heirBtn heirInfo">Chances</div><div class="noselect colorPrimary heirBtn heirInfo">Help</div><div class="noselect colorDanger heirBtn heirInfo">Close</div></div></div><div class="row"><div class="col-xs-6" id="heirloomSelections">' + left + '</div><div class="col-xs-6">' + right + '</div></div>';
+	if (p && c.menu === 'C') h += menu(l, p, c, 'hoPop');
+	if (S.ask) h += '<div class="hoConfirm"><div class="t">Upgrade Heirloom</div>You are about to apply ' + p.n.reduce(function (a, b) { return a + b; }, 0) + ' upgrades to ' + l.n + ' for ' + fmt(p.paid) + ' ' + (l.t === 'Core' ? 'Spirestones' : 'Nullifium') + '. Are you sure?<div class="btns"><span class="btn btn-info" data-act="yes">Upgrade</span> <span class="btn btn-danger" data-act="no">Cancel</span></div></div>';
+	$('stage').innerHTML = h + '</div>';
+}
+function choose(k) { S.sel = k; S.lock = {}; S.man = null; S.mod = -1; S.ask = false; S.done = ''; win(); }
+function doApply() {
+	var c = cur(), l = LOOMS[S.sel], p = plan(l, S.w[l.t], S.lock, c.edit === 'C' ? S.man : null), n = p.n.reduce(function (a, b) { return a + b; }, 0);
+	l.m = p.m; l.spent += p.paid; S.open = false; S.ask = false; S.man = null; S.lock = {}; S.done = n + ' upgrades applied.'; win();
+}
+$('stage').onclick = function (e) {
+	var t = e.target.closest('[data-act],[data-sel],[data-lock],[data-pm],[data-goal],[data-setw],[data-mod]'); if (!t) return;
+	var d = t.dataset, l = LOOMS[S.sel], c = cur();
+	if (d.sel) return choose(d.sel);
+	if (d.act === 'open') { S.open = true; S.done = ''; S.mod = -1; }
+	if (d.act === 'close') { S.open = false; S.lock = {}; S.man = null; }
+	if (d.act === 'replan') S.man = null;
+	if (d.act === 'apply') { if (c.apply === 'A') return doApply(); S.ask = true; }
+	if (d.act === 'no') S.ask = false;
+	if (d.act === 'yes') return doApply();
+	if (d.lock) S.lock[d.lock] = !S.lock[d.lock];
+	if (d.goal) { S.goal[l.t] = d.goal; S.man = null; if (d.goal !== 'cus') S.w[l.t] = copy(GOALS[l.t][d.goal][1]); }
+	if (d.setw) { var q = d.setw.split(','); S.w[l.t][q[0]] = +q[1]; S.goal[l.t] = 'cus'; }
+	if (d.pm) { var x = d.pm.split(','), p = plan(l, S.w[l.t], S.lock, S.man); S.man = p.n.slice(); S.man[x[0]] = Math.max(0, S.man[x[0]] + x[1] * (e.shiftKey ? 10 : 1)); S.man = plan(l, S.w[l.t], {}, S.man).n; }
+	if (d.mod && !S.open) { S.mod = +d.mod; S.done = ''; }
+	win();
+};
+$('stage').onchange = function (e) { if (e.target.dataset.w) { var l = LOOMS[S.sel]; S.w[l.t][e.target.dataset.w] = Math.max(0, +e.target.value || 0); S.goal[l.t] = 'cus'; S.man = null; win(); } };
+
+/* ---------- option cards ---------- */
+function card(k, id, body) {
+	var o = O[id].o[k];
+	return '<div class="opt"><h3><span class="tag">' + k + '</span>' + o[0] + (O[id].d === k ? '<span class="rec">my pick</span>' : '') + '</h3>' + (body ? '<div class="game">' + body + '</div>' : '') + '<p class="desc">' + o[1] + (o[2] ? ' <span class="pro">+ ' + o[2] + '</span>' : '') + (o[3] ? ' <span class="con">– ' + o[3] + '</span>' : '') + '</p></div>';
+}
+function base(o) { var c = {}; Object.keys(O).forEach(function (k) { c[k] = O[k].d; }); Object.keys(o || {}).forEach(function (k) { c[k] = o[k]; }); return c; }
+function each(id, f) { $('s_' + id).innerHTML = Object.keys(O[id].o).map(function (k) { return card(k, id, f ? f(k) : ''); }).join(''); }
+var L6 = JSON.parse(FRESH).c6, L1 = JSON.parse(FRESH).c1, W = GOALS.Shield.bal[1], P6 = plan(L6, W, {}, null), P1 = plan(L1, W, {}, null), none = { lock: {} };
+function sketch(k) {
+	var box = 'border:1px solid #667;border-radius:4px;padding:6px;font-size:12px;', on = 'background:#1d6a45;color:#eafff3;';
+	var left = '<div style="flex:1;' + (k === 'B' ? box + on + 'height:150px">Optimizer menu' : '"><div style="' + box + 'height:62px">Equipped</div><div style="' + box + 'height:38px;margin-top:6px">Carried</div><div style="' + box + 'height:38px;margin-top:6px">Temporary</div>') + '</div>';
+	return '<div style="display:flex;position:relative;color:#cfd6e6;height:158px">' + left + '<div style="flex:1;margin-left:10px"><div style="' + box + 'height:' + (k === 'A' ? 88 : 106) + 'px">Selected heirloom, with the preview on it</div>' + (k === 'A' ? '<div style="' + box + on + 'margin-top:6px;height:56px">Optimizer menu</div>' : '') + '</div>' + (k === 'C' ? '<div style="position:absolute;left:27%;top:24px;width:46%;height:104px;' + box + on + 'box-shadow:0 4px 20px #000">Optimizer menu</div>' : '') + '</div>';
+}
+function cards() {
+	each('name');
+	each('btn', function (k) { return (k === 'A' ? '<div style="margin-bottom:8px">' + group('c', true, ['Swap', 'Stop Carrying'], { btn: 'A' }) + '</div>' : '') + item(L6, null, base({ btn: k }), none); });
+	each('menu', sketch);
+	each('goal', function (k) { var g = S.goal.Shield; S.goal.Shield = 'bal'; var w = S.w.Shield; S.w.Shield = copy(W); var h = menu(L1, P1, base({ goal: k })); S.goal.Shield = g; S.w.Shield = w; return h; });
+	each('prev', function (k) { var c = base({ prev: k, edit: 'A' }); return item(L6, P6, c, none) + (k === 'D' ? menu(L6, P6, c) : ''); });
+	each('edit', function (k) { var lk = k === 'B' ? { 0: true } : {}; return item(L6, plan(L6, W, lk, null), base({ edit: k }), { lock: lk }); });
+	each('apply');
+}
+/* ---------- demo controls ---------- */
+$('selects').innerHTML = Object.keys(O).map(function (k) { return '<label>' + O[k].t + ' <select id="x_' + k + '">' + Object.keys(O[k].o).map(function (q) { return '<option value="' + q + '"' + (q === O[k].d ? ' selected' : '') + '>' + q + ' – ' + O[k].o[q][0] + '</option>'; }).join('') + '</select></label>'; }).join('');
+$('selects').onchange = function () { S.man = null; S.lock = {}; S.ask = false; win(); };
+$('jumps').innerHTML += [['c6', 'Shield with some room'], ['c1', 'Shield with a lot of room'], ['se', 'Almost full'], ['c5', 'New, with empty slots'], ['c4', 'Staff'], ['ce', 'Core']].map(function (j) { return '<button data-j="' + j[0] + '">' + j[1] + '</button>'; }).join('');
+$('jumps').onclick = function (e) { if (e.target.dataset.j) { S.open = true; choose(e.target.dataset.j); } };
+$('reset').onclick = function () { LOOMS = JSON.parse(FRESH); S.open = true; choose('c6'); };
+document.querySelectorAll('[data-theme]').forEach(function (b) { b.onclick = function () {
+	document.body.classList.toggle('ns', b.dataset.theme === 'ns');
+	document.querySelectorAll('[data-theme]').forEach(function (o) { o.classList.toggle('on', o === b); });
+}; });
+$('copy').onclick = function () {
+	var i = 0, t = 'Heirloom optimizer choices:\n' + Object.keys(O).map(function (k) { return (++i) + '. ' + O[k].t + ': ' + $('x_' + k).options[$('x_' + k).selectedIndex].text; }).join('\n') + ($('notes').value.trim() ? '\nNotes: ' + $('notes').value.trim() : '');
+	var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+	var ok = document.execCommand('copy'); a.remove();
+	$('copied').textContent = ok ? 'Copied, paste it into the chat.' : 'Could not copy: ' + t;
+};
+function size() { document.body.style.setProperty('--u', Math.max(10, Math.min(16, ($('stage').parentNode.clientWidth) / 100)) + 'px'); document.querySelectorAll('.opts').forEach(function (o) { o.style.setProperty('--u', '11.5px'); }); }
+window.onresize = size; size(); cards(); win();
+
+</script>
+</body>
+</html>
