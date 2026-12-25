@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Challenge bar – abandon button mockup</title>
+<link rel="stylesheet" href="css/bootstrap.css">
+<style>
+/* ---------- page (same frame as the other mockups) ---------- */
+body { background: #1d2335; color: #f3f5fb; font: 14px/1.45 "Helvetica Neue", Arial, sans-serif; padding: 18px 28px 60px; margin: 0; --u: 13px; }
+body.def { background: #000; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 6px; border-bottom: 1px solid #58637f; padding-bottom: 4px; }
+h3 { font-size: 15px; margin: 0 0 8px; font-weight: bold; }
+p.lead { color: #b9c1d4; max-width: 1040px; font-size: 14px; }
+.note { color: #9ba3b7; font-size: 12.5px; max-width: 1040px; }
+.bar button, .submit button { background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 999px; padding: 2px 12px; margin-right: 6px; cursor: pointer; }
+.bar button.on, .submit button { background: #5a6cf2; border-color: #8d9bff; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(640px, 1fr)); grid-gap: 16px; margin-top: 12px; }
+.opts.two { grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); }
+.opt, .play { background: rgba(52, 60, 82, 0.95); border: 1px solid #58637f; border-radius: 8px; padding: 12px 14px; }
+body.def .opt, body.def .play { background: #222; border-color: #555; }
+.tag { display: inline-block; background: #8d9bff; color: #1a1a1a; font-weight: bold; border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.desc { color: #b9c1d4; font-size: 12.5px; margin: 8px 0 0; }
+.pro { color: #8ee6ad; } .con { color: #f0a868; }
+
+/* ---------- Toolbelt strip; --u stands in for 1vw ---------- */
+.strip { display: flex; align-items: center; width: calc(45.6 * var(--u)); font-size: calc(0.95 * var(--u)); margin-bottom: 7px; color: #fff; line-height: 1.45; }
+.chall { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; padding: 1px calc(0.7 * var(--u)); overflow: hidden; white-space: nowrap; border-radius: 999px; border: 1px solid #e0a243;
+	background: linear-gradient(90deg, rgba(224,162,67,.35), rgba(224,162,67,.08)); cursor: default; }
+.chall.Reg { border-color: #4fb3f0; background: linear-gradient(90deg, rgba(79,179,240,.32), rgba(79,179,240,.08)); }
+.chall.Daily { border-color: #68d391; background: linear-gradient(90deg, rgba(104,211,145,.32), rgba(104,211,145,.08)); }
+.chall.None { border-color: rgba(255,255,255,.15); background: rgba(0,0,0,.45); color: #cfcfcf; }
+body.def .chall { background: #b8741f; border-color: #8f5814; }
+body.def .chall.Reg { background: #2b6cb0; border-color: #1f5288; }
+body.def .chall.Daily { background: #2f855a; border-color: #226343; }
+body.def .chall.None { background: rgba(0,0,0,.45); border-color: rgba(255,255,255,.15); }
+.chall > * + * { margin-left: calc(0.5 * var(--u)); }
+.ct { flex: none; padding: 0 calc(0.45 * var(--u)); border-radius: 999px; line-height: 1.2; background: #e0a243; color: #1a1a1a; font-weight: bold; }
+body.def .ct { background: #fff1dc; color: #6b3f00; }
+.cn { flex: none; font-weight: bold; }
+.cr { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto !important; padding-left: calc(0.5 * var(--u)); color: #eee; }
+.cg { flex: none; margin-left: calc(0.25 * var(--u)) !important; color: #ddd; }
+.cg b { color: #7ee08f; } body.def .cg b { text-shadow: 0 0 2px rgba(0,0,0,.7), 0 0 1px rgba(0,0,0,.7); }
+.pb { flex: none; width: calc(3.6 * var(--u)); height: 5px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
+body.def .pb { background: rgba(0,0,0,.25); }
+.pb i { display: block; height: 100%; background: #7ee08f; }
+.nx { flex: none; color: #ddd; }
+.story { flex: none; margin-left: calc(0.5 * var(--u)); background: #5b4bc4; border: 1px solid #8576e6; border-radius: 999px; padding: 1px calc(0.7 * var(--u)); }
+
+/* ---------- the button ---------- */
+.ab { flex: none; cursor: pointer; user-select: none; }
+.ab:focus { outline: 1px solid #fff; }
+.abA { width: 1.35em; height: 1.35em; line-height: 1.35em; text-align: center; border-radius: 50%; background: rgba(0,0,0,.35); color: #fff; margin-right: calc(-0.45 * var(--u)); }
+.abA .glyphicon { font-size: .72em; top: 0; }
+.abB { padding: 0 calc(0.55 * var(--u)); line-height: 1.3; border-radius: 999px; background: rgba(0,0,0,.35); color: #fff; margin-right: calc(-0.45 * var(--u)); }
+.abC { margin-left: calc(0.5 * var(--u)); padding: 1px calc(0.7 * var(--u)); border-radius: 999px; background: #a8323e; border: 1px solid #d9626d; color: #fff; }
+.abC.fin { background: #2f855a; border-color: #68d391; }
+.abA:hover, .abB:hover, .abC:hover { background: #d43f4f; }
+.abA.fin:hover, .abB.fin:hover, .abC.fin:hover { background: #23955f; }
+.abD { display: none; }
+.chall.dHover { cursor: pointer; flex: 1 1 auto; }
+.chall.dHover:hover .abD { display: inline-block; font-weight: bold; }
+.chall.dHover:hover .cr, .chall.dHover:hover .cg, .chall.dHover:hover .pb, .chall.dHover:hover .nx { display: none; }
+.abD { margin-left: auto !important; }
+
+/* ---------- the game's popup ---------- */
+.pop { width: 370px; background: #ddd; color: #111; border: 2px solid #0000bb; font-size: 12.5px; padding: 10px 12px; }
+body:not(.def) .pop { background: #252c3e; color: #f3f5fb; border: 1px solid #58637f; border-radius: 10px; }
+.pop .t { text-align: center; font-size: 14px; border-bottom: 1px solid rgba(128,128,128,.4); padding-bottom: 6px; margin-bottom: 8px; }
+.pop .btns { text-align: center; margin-top: 10px; }
+.pop .btn { font-size: 12.5px; padding: 4px 10px; margin: 0 3px; }
+.pop table { margin: 8px 0 0; } .pop td { padding: 0 14px 0 0; }
+.up { color: #2f855a; font-weight: bold; } body:not(.def) .up { color: #7ee08f; }
+.sure { background: #d43f4f !important; font-weight: bold; }
+/* ---------- Zone box (Side mode) ---------- */
+.zone { width: 130px; background: #333; color: #fff; text-align: center; padding: 5px 4px; font-size: 14px; border-radius: 3px; display: inline-block; vertical-align: top; }
+.zone .s { display: block; font-size: 11px; font-weight: bold; color: #ffcf85; margin-top: 3px; }
+.zone .g { display: block; font-size: 10px; color: #7ee08f; font-weight: bold; }
+.zone .ab { display: inline-block; font-size: 11px; margin: 0 0 0 4px; color: #fff; }
+.play label { font-weight: normal; margin: 0 14px 10px 0; font-size: 12.5px; }
+.play select, .submit textarea { color: #111; }
+.stage { min-height: 215px; padding-top: 8px; position: relative; }
+.submit textarea { width: 100%; max-width: 640px; height: 60px; display: block; margin: 6px 0 8px; }
+</style>
+</head>
+<body>
+<h1>Challenge bar – abandon button <span style="color:#9ba3b7;font-size:14px;font-weight:normal">mockup</span></h1>
+<p class="lead">Does what the portal's <b>Abandon Challenge</b> button does, without opening the portal. On a Daily the portal's button is <b>Finish Daily</b> (green, and it pays the reward), so this one changes the same way. With no challenge running there is no button.</p>
+<div class="bar">Theme: <button data-theme="ns" class="on">Nightshade</button><button data-theme="def">Game default</button></div>
+
+<h2>1. How the button looks</h2>
+<p class="note">Each card shows a C² with a gain, the longest names at a high Zone, a normal challenge, a Daily, and nothing running. Hover the buttons.</p>
+<div class="opts" id="looks"></div>
+
+<h2>2. What a click does</h2>
+<div class="opts two" id="clicks"></div>
+
+<h2>3. Side mode</h2>
+<p class="note">Active Challenge: Side puts the challenge in the Zone box left of the grid, where there is less room.</p>
+<div class="opts two" id="sides"></div>
+
+<h2>4. Try them together</h2>
+<div class="play">
+	<label>Look <select id="sLook"></select></label>
+	<label>Click <select id="sClick"></select></label>
+	<label>Side mode <select id="sSide"></select></label><br>
+	<label>Situation <select id="sSit"></select></label>
+	<label>Shown as <select id="sMode"><option value="strip">Strip</option><option value="side">Side</option></select></label>
+	<div class="stage" id="stage"></div>
+	<div class="submit">
+		<label for="notes">Notes</label>
+		<textarea id="notes" placeholder="Anything to change?"></textarea>
+		<button id="copy">Copy my choices</button> <span id="copied" class="pro"></span>
+	</div>
+</div>
+
+<script>
+var SITS = {
+	c2: { n: 'C² with a gain', name: 'Nometal', type: 'Sq', right: 'Best: Nom none, Metal Z50', gain: '5% → 7% (59%)', next: 'Z30', fill: 80, own: '57% → <b>59%</b>', add: '+2%' },
+	long: { n: 'C², longest names', name: 'Enlightened', type: 'Sq', right: 'Best: Discipline Z410, Meditate Z395', gain: '201% → 220% (267%)', next: 'Z430', fill: 5, own: '248% → <b>267%</b>', add: '+19%' },
+	restart: { n: 'C² that restarts the run', name: 'Obliterated', type: 'Sq', right: 'Best Z6', gain: '12% → 14% (61%)', next: 'Z9', fill: 40, own: '59% → <b>61%</b>', add: '+2%', restart: true },
+	reg: { n: 'Normal challenge', name: 'Electricity', type: 'Reg', right: 'Goal Z80 · The Prison' },
+	daily: { n: 'Daily', name: 'Daily', type: 'Daily', right: '+212% He' },
+	none: { n: 'Nothing running', type: 'None' }
+};
+var LOOKS = {
+	A: ['Small ✕ in the bar', 'A round ✕ at the right end; a ✓ on a Daily. The hover names it.', 'Takes the least room and keeps the strip as it is.', 'You need the hover to learn what it does.'],
+	B: ['Word in the bar', '"Abandon" at the right end; "Finish" on a Daily.', 'Says what it does.', 'With long names, the bests are cut much shorter.'],
+	C: ['Own pill beside Story', 'A red pill between the bar and Story; green on a Daily.', 'Clearest, and hard to mistake for part of the bar.', 'Always red on screen, the bar loses the most room, and it changes width when a challenge ends.'],
+	D: ['The bar itself', 'Hover the bar and its right side turns into "Click to abandon".', 'Takes no room at all.', 'Hides the numbers while you hover, and the bar is easy to click by accident.']
+};
+var CLICKS = {
+	'1': ["The game's own popup", 'Exactly what the portal shows.', 'Same text and buttons, including Restart Challenge where the game offers it.', 'Does not say what you gain.'],
+	'2': ["The game's popup plus your gain", 'The same popup, with a C²/C³ gain added under the question.', 'You see what you get right before you confirm.', 'A little text the portal does not have.'],
+	'3': ['Second click on the button', 'The button turns into "Sure?" for 3 seconds; click again to abandon.', 'Fastest.', 'Skips the popup, so no Restart choice; those challenges and Dailies would still need it.']
+};
+var SIDES = { X: ['Small ✕ after the name', 'Works in both modes, whatever you pick in 1.', '', ''], Y: ['Not in Side mode', 'Only the strip gets the button.', '', ''] };
+function label(sit, look) { return sit.type === 'Daily' ? (look === 'C' ? 'Finish' : 'Finish') : 'Abandon'; }
+function icon(sit) { return '<span class="glyphicon glyphicon-' + (sit.type === 'Daily' ? 'ok' : 'remove') + '"></span>'; }
+function btn(look, sit) {
+	var fin = sit.type === 'Daily' ? ' fin' : '', title = sit.type === 'Daily' ? 'Finish Daily' : 'Abandon Challenge';
+	if (look === 'D') return '<span class="abD">Click to ' + (fin ? 'finish' : 'abandon') + '</span>';
+	return '<span role="button" tabindex="0" class="ab ab' + look + fin + '" title="' + title + '">' + (look === 'A' ? icon(sit) : label(sit)) + '</span>';
+}
+function strip(look, sit) {
+	var h = '<div class="strip"><div class="chall ' + sit.type + (look === 'D' && sit.name ? ' dHover ab' : '') + '">';
+	if (!sit.name) h += '<span>No active challenge.</span>';
+	else {
+		if (sit.type === 'Sq') h += '<span class="ct">C²</span>';
+		h += '<span class="cn">' + sit.name + '</span><span class="cr">' + sit.right + '</span>';
+		if (sit.gain) h += '<span class="cg">· <b>' + sit.gain + '</b></span><span class="pb"><i style="width:' + sit.fill + '%"></i></span><span class="nx">' + sit.next + '</span>';
+		if (look !== 'C') h += btn(look, sit);
+	}
+	h += '</div>';
+	if (look === 'C' && sit.name) h += btn(look, sit);
+	return h + '<span class="story"><span class="glyphicon glyphicon-book"></span> Story</span></div>';
+}
+function zone(side, sit) {
+	return '<div class="zone">Zone 28' + (sit.name ? '<span class="s">' + (sit.type === 'Sq' ? 'C² ' : '') + sit.name
+		+ (side === 'X' ? '<span role="button" tabindex="0" class="ab abA' + (sit.type === 'Daily' ? ' fin' : '') + '" title="' + (sit.type === 'Daily' ? 'Finish Daily' : 'Abandon Challenge') + '">' + icon(sit) + '</span>' : '')
+		+ '</span>' + (sit.gain ? '<span class="g">' + sit.gain + '</span>' : '') : '') + '</div>';
+}
+function popup(click, sit) {
+	if (sit.type === 'Daily') return '<div class="pop"><div class="t">Finish Daily</div>The game\'s own Finish Daily popup, with the reward.<div class="btns"><span class="btn btn-info" data-end="1">Finish</span><span class="btn btn-danger" data-end="0">Cancel</span></div></div>';
+	var h = '<div class="pop"><div class="t">Confirm</div>Are you sure you want to abandon this challenge?';
+	if (sit.restart) h += ' <b>Abandoning this challenge will cause the portal to become unstable and start you from the beginning of this run. (You\'ll keep your permanent rewards like helium and perks)</b>';
+	if (click === '2' && sit.gain) h += '<table><tr><td>Abandon now adds</td><td class="up">' + sit.add + '</td></tr><tr><td>C² total</td><td>' + sit.own + '</td></tr></table>';
+	return h + '<div class="btns"><span class="btn btn-info" data-end="1">Abandon Challenge</span><span class="btn btn-danger" data-end="0">Cancel</span>' + (sit.restart ? '<span class="btn btn-success" data-end="0">Restart Challenge</span>' : '') + '</div></div>';
+}
+function card(k, o, body) {
+	return '<div class="opt"><h3><span class="tag">' + k + '</span>' + o[0] + '</h3>' + body + '<p class="desc">' + o[1] + (o[2] ? ' <span class="pro">+ ' + o[2] + '</span>' : '') + (o[3] ? ' <span class="con">– ' + o[3] + '</span>' : '') + '</p></div>';
+}
+function $(id) { return document.getElementById(id); }
+$('looks').innerHTML = Object.keys(LOOKS).map(function (k) {
+	return card(k, LOOKS[k], ['c2', 'long', 'reg', 'daily', 'none'].map(function (s) { return strip(k, SITS[s]); }).join(''));
+}).join('');
+$('clicks').innerHTML = card('1', CLICKS['1'], popup('1', SITS.c2)) + card('2', CLICKS['2'], popup('2', SITS.c2))
+	+ card('3', CLICKS['3'], '<div style="font-size:13px"><span class="ab abB">Abandon</span> &nbsp;&nbsp;→&nbsp; <span class="ab abB sure">Sure?</span></div>');
+$('sides').innerHTML = Object.keys(SIDES).map(function (k) { return card(k, SIDES[k], zone(k, SITS.c2) + ' ' + zone(k, SITS.daily)); }).join('');
+function fill(id, o, def) { $(id).innerHTML = Object.keys(o).map(function (k) { return '<option value="' + k + '"' + (k === def ? ' selected' : '') + '>' + (o[k].n || k + ' – ' + o[k][0]) + '</option>'; }).join(''); $(id).onchange = draw; }
+fill('sLook', LOOKS, 'A'); fill('sClick', CLICKS, '2'); fill('sSide', SIDES, 'X'); fill('sSit', SITS, 'c2'); $('sMode').onchange = draw;
+var timer;
+function draw() {
+	clearTimeout(timer);
+	var sit = SITS[$('sSit').value];
+	$('stage').innerHTML = ($('sMode').value === 'side' ? zone($('sSide').value, sit) : strip($('sLook').value, sit)) + '<div id="pop"></div>';
+	var b = $('stage').querySelector('.ab');
+	if (!b) return;
+	b.onclick = function () {
+		var c = $('sClick').value;
+		if (c === '3' && !sit.restart && sit.type !== 'Daily') {
+			if (b.dataset.sure) return done(true);
+			b.dataset.sure = '1'; b.classList.add('sure');
+			var t = b.querySelector('.abD') || b; t.textContent = b.classList.contains('abA') ? '?' : 'Sure?';
+			timer = setTimeout(draw, 3000);
+			return;
+		}
+		$('pop').innerHTML = popup(c, sit);
+		$('pop').onclick = function (e) { if (e.target.dataset.end) done(e.target.dataset.end === '1'); };
+	};
+}
+function done(ended) { if (ended) $('sSit').value = 'none'; draw(); }
+draw();
+document.querySelectorAll('[data-theme]').forEach(function (b) { b.onclick = function () {
+	document.body.classList.toggle('def', b.dataset.theme === 'def');
+	document.querySelectorAll('[data-theme]').forEach(function (o) { o.classList.toggle('on', o === b); });
+}; });
+$('copy').onclick = function () {
+	var t = 'Abandon button choices:\n1. Look: ' + pick('sLook') + '\n2. Click: ' + pick('sClick') + '\n3. Side mode: ' + pick('sSide') + ($('notes').value.trim() ? '\nNotes: ' + $('notes').value.trim() : '');
+	var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+	var ok = document.execCommand('copy'); a.remove();
+	$('copied').textContent = ok ? 'Copied, paste it into the chat.' : 'Could not copy: ' + t;
+};
+function pick(id) { return $(id).options[$(id).selectedIndex].text; }
+</script>
+</body>
+</html>

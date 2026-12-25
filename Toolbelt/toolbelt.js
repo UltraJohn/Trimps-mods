@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.13.2 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.14.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -358,6 +358,16 @@ body.nfNoStory #nfChallenge { grid-column: 1 / -1; }
 .nfChallBar.nfGainBelow i { background: #9a9a9a; }
 .nfChallBar.nfGainWait i { background: #f0a868; }
 #nfChallenge .nfChallNext { flex: none; color: #aaa; }
+/* The abandon button: a round ✕ (✓ on a Daily, which it finishes), red or green on hover. */
+.nfAbandon {
+	flex: none; display: inline-block; width: 1.35em; height: 1.35em; line-height: 1.35em; text-align: center;
+	border-radius: 50%; background: rgba(0, 0, 0, 0.35); color: #fff; cursor: pointer; transition: background-color .12s ease;
+}
+.nfAbandon .glyphicon { top: 0; font-size: 0.72em; line-height: inherit; vertical-align: top; }
+.nfAbandon:hover { background: #d43f4f; }
+.nfAbandon.nfFinish:hover { background: #23955f; }
+#nfChallenge .nfAbandon { margin-right: -0.45vw; }
+#nfChallSide .nfAbandon { margin-left: 0.4em; }
 #nfChallSide .nfChallSub { display: block; font-size: 0.65vw; }
 #nfChallSide .nfChallBarRow { display: block; text-align: center; margin-top: 2px; }
 #nfChallSide .nfChallBar { width: 5vw; }
@@ -687,7 +697,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 				+ 'Strip: a bar on the first line under the grid, next to the Story button, with the Zone that completes the challenge and the map to clear there if it ends on one, '
 				+ 'or for a C2 or C3 your best Zone, what abandoning now would add to your C2 or C3 bonus, and a bar to the next Zone that adds more. '
 				+ 'With no challenge running it reads No active challenge and keeps its place, so the strip does not move. '
-				+ 'Side: a line in the Zone box left of the grid, with the gain and the bar under it for a C2 or C3. Hover either one for the challenge description.',
+				+ 'Side: a line in the Zone box left of the grid, with the gain and the bar under it for a C2 or C3. Hover either one for the challenge description. '
+				+ 'The small ✕ on either one abandons the challenge (✓ finishes a Daily), with the same confirmation as in the portal.',
 			onToggle: function () { applyBodyClasses(); renderChallenge(); },
 		},
 		{
@@ -2013,9 +2024,62 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		});
 		elem.addEventListener('mouseout', function () { tooltip('hide'); });
 	}
+	// The portal's Abandon Challenge (Finish Daily) button: the game's own popup, plus the gain for a C²/C³.
+	function abandonButton() {
+		const daily = game.global.challengeActive === 'Daily';
+		const btn = el('span', 'nfAbandon' + (daily ? ' nfFinish' : ''));
+		btn.appendChild(el('span', 'glyphicon glyphicon-' + (daily ? 'ok' : 'remove')));
+		btn.setAttribute('role', 'button');
+		btn.setAttribute('aria-label', daily ? 'Finish Daily' : 'Abandon Challenge');
+		btn.addEventListener('mouseover', function (e) {
+			// The bar around it shows the challenge on hover.
+			e.stopPropagation();
+			tooltip(daily ? 'Finish Daily' : 'Abandon Challenge', 'customText', e,
+				(daily ? 'End this Daily and collect its reward' : 'Abandon this challenge') + ', as the button in the portal does. It asks you to confirm first.');
+		});
+		btn.addEventListener('mouseout', function () { tooltip('hide'); });
+		btn.addEventListener('click', function (e) {
+			e.stopPropagation();
+			askAbandon();
+		});
+		return btn;
+	}
+	function askAbandon() {
+		const g = game.global, name = g.challengeActive;
+		if (!name || g.lockTooltip) return; // another popup is waiting for an answer
+		tooltip('hide');
+		applyThemeClasses();
+		// Abandoning closes the portal, which puts back the buy amount saved when it was last opened.
+		// It is not open here, so there is nothing to put back (-1 is the game's own value for that).
+		savedBuyAmt = -1;
+		confirmAbandonChallenge();
+		const text = document.getElementById('tipText');
+		if (!text || !g.lockTooltip) return;
+		const extra = el('div');
+		extra.id = 'nfAbandonAsk';
+		if (g.runningChallengeSquared) {
+			try {
+				const gain = squaredGain(challengeParts(name) || [name]);
+				extra.innerHTML = '<br>' + voidTipTable([[
+					['Abandon now adds', '<span class="' + (gain.add > 0 ? 'nfGainUp' : 'nfGainBelow') + '">+' + prettify(gain.add) + '%</span>'],
+					[(g.universe === 2 ? 'C³' : 'C²') + ' total', prettify(gain.now) + '% → <b>' + prettify(gain.after) + '%</b>'],
+				]]);
+			} catch (e) { /* game not ready */ }
+		}
+		text.appendChild(extra);
+	}
+	// The game keeps running behind the popup, so the challenge can complete before you answer; the
+	// popup's button would then fail with nothing to abandon.
+	function checkAbandonAsk() {
+		const ask = document.getElementById('nfAbandonAsk');
+		if (!ask || game.global.challengeActive) return;
+		ask.remove();
+		if (game.global.lockTooltip) cancelTooltip();
+	}
 	// Rebuilt only when something shown changes (it is called once a second).
 	let challengeKey = '';
 	function renderChallenge() {
+		checkAbandonAsk();
 		const mode = optionValue('nfChallenge');
 		const info = mode ? challengeInfo() : null;
 		const gain = info && info.gain;
@@ -2045,6 +2109,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 					bar.appendChild(gainBar(gain));
 					bar.appendChild(el('span', 'nfChallNext', 'Z' + gain.next));
 				}
+				bar.appendChild(abandonButton());
 			}
 		}
 
@@ -2060,6 +2125,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			side.hidden = !(mode === 2 && info);
 			side.className = info ? 'nfChall' + info.type : '';
 			side.textContent = info ? (info.tag ? info.tag + ' ' : '') + info.name : '';
+			if (info) side.appendChild(abandonButton());
 			if (gain) {
 				side.appendChild(el('span', 'nfChallSub nfGain' + gain.state, gainText(gain)));
 				if (gain.next) {
