@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.14.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.14.1 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -2024,6 +2024,18 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		});
 		elem.addEventListener('mouseout', function () { tooltip('hide'); });
 	}
+	// Worded like the game's own tooltips.
+	function abandonTip() {
+		const g = game.global, name = g.challengeActive;
+		if (name === 'Daily') return 'Call it a day and collect your reward, with no second attempt at this Daily.';
+		if (game.challenges[name] && game.challenges[name].mustRestart) {
+			return 'Give up on this challenge and let the unstable portal send you back to Zone 1.';
+		}
+		if (g.runningChallengeSquared) {
+			return 'Give up on this Challenge<sup>' + (g.universe === 2 ? '3' : '2') + '</sup> and carry on with your run, keeping your highest Zone.';
+		}
+		return 'Give up on this challenge and carry on with your run as if nothing happened.';
+	}
 	// The portal's Abandon Challenge (Finish Daily) button: the game's own popup, plus the gain for a C²/C³.
 	function abandonButton() {
 		const daily = game.global.challengeActive === 'Daily';
@@ -2034,8 +2046,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		btn.addEventListener('mouseover', function (e) {
 			// The bar around it shows the challenge on hover.
 			e.stopPropagation();
-			tooltip(daily ? 'Finish Daily' : 'Abandon Challenge', 'customText', e,
-				(daily ? 'End this Daily and collect its reward' : 'Abandon this challenge') + ', as the button in the portal does. It asks you to confirm first.');
+			// Not titled Finish Daily: the game takes that name for its own popup and locks it open.
+			tooltip(daily ? 'Finish this Daily' : 'Abandon Challenge', 'customText', e, abandonTip());
 		});
 		btn.addEventListener('mouseout', function () { tooltip('hide'); });
 		btn.addEventListener('click', function (e) {
