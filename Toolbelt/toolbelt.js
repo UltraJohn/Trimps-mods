@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.13.1 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.13.2 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -339,6 +339,7 @@ body.nfNoStory #nfChallenge { grid-column: 1 / -1; }
 .nfChallParts { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: #ddd; }
 /* Shrinks last, with an ellipsis, so a long map name in the goal cannot push the bar out of shape. */
 #nfChallenge .nfChallRight { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin-left: auto; padding-left: 0.5vw; color: #ddd; }
+#nfChallenge .nfChallGain { flex: none; margin-left: 0.25vw; color: #ddd; }
 #nfChallenge.nfChallReg { border-color: #4fb3f0; background: linear-gradient(90deg, rgba(79, 179, 240, 0.32), rgba(79, 179, 240, 0.08)); }
 #nfChallenge.nfChallDaily { border-color: #68d391; background: linear-gradient(90deg, rgba(104, 211, 145, 0.32), rgba(104, 211, 145, 0.08)); }
 /* Same dark fill as the heirloom pills, so it reads the same on every theme. */
@@ -430,7 +431,7 @@ body.nfLightStrip #nfChallenge.nfChallReg { background: #2b6cb0; border-color: #
 body.nfLightStrip #nfChallenge.nfChallDaily { background: #2f855a; border-color: #226343; }
 body.nfLightStrip #nfChallenge.nfChallNone { background: rgba(0, 0, 0, 0.45); border-color: rgba(255, 255, 255, 0.15); }
 body.nfLightStrip .nfChallTag { background: #fff1dc; color: #6b3f00; }
-body.nfLightStrip .nfChallParts, body.nfLightStrip #nfChallenge .nfChallRight { color: #f2f2f2; }
+body.nfLightStrip .nfChallParts, body.nfLightStrip #nfChallenge .nfChallRight, body.nfLightStrip #nfChallenge .nfChallGain { color: #f2f2f2; }
 /* The light strip is a solid fill, so the grey and orange go paler to stay readable; the gain keeps
    the same green as the dark strip, with a soft dark edge so it reads on the orange. */
 body.nfLightStrip #nfChallenge .nfGainUp { text-shadow: 0 0 2px rgba(0, 0, 0, 0.7), 0 0 1px rgba(0, 0, 0, 0.7); }
@@ -1873,9 +1874,11 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		const c = game.challenges[name];
 		return c && c.multiChallenge && c.multiChallenge.length ? c.multiChallenge : null;
 	}
-	// What abandoning a C²/C³ now would add: the game's own portal sums (each part's reward at this Zone
-	// less its reward at its best, added up; Trimps 5.10.1 squaredChallengeDescription), plus the next Zone
-	// that adds more. State: Up (it adds), Below (under a best), Past (past the best, same step), Wait (no best yet).
+	// What abandoning a C²/C³ now would add: each part's reward at this Zone less its reward at its best, for
+	// the parts past their best, plus the next Zone that adds more. The game's portal text (Trimps 5.10.1
+	// squaredChallengeDescription) also subtracts the parts still below their best, but abandoning keeps
+	// those records, so for a combined challenge it can say less than you get.
+	// State: Up (it adds), Below (under a best), Past (past the best, same step), Wait (no best yet).
 	let gainKey = '', gainCache = null;
 	function squaredGain(parts) {
 		const g = game.global, world = g.world;
@@ -1889,7 +1892,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			own += getIndividualSquaredReward(p);
 			if (best > 0) anyBest = true;
 			if (best > world) above = Math.max(above, best);
-			add += getIndividualSquaredReward(p, world) - getIndividualSquaredReward(p);
+			if (world > best) add += getIndividualSquaredReward(p, world) - getIndividualSquaredReward(p);
 			// Usually the next multiple of the reward step; none past the Obsidian cap, where nothing more is added.
 			const from = Math.max(world, best), have = getIndividualSquaredReward(p, from);
 			const freq = c.replaceSquareFreq || squaredConfig.rewardFreq;
@@ -1911,7 +1914,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		if (next) fill = state === 'Up' || state === 'Past' ? (world - (next - step)) / step : world / next;
 		const gain = {
 			// own: this challenge's share of the total (its parts' rewards at their bests); ownAfter adds the
-			// game's gain, so before + gain = after and the total in brackets agrees with the portal.
+			// gain, so before + gain = after.
 			add: add, own: own, ownAfter: own + add, now: now, after: now + add, next: next, above: above, state: state,
 			fill: Math.round(Math.max(0, Math.min(1, fill)) * 100),
 		};
@@ -1924,6 +1927,12 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		gainKey = key;
 		gainCache = gain;
 		return gain;
+	}
+	// A combined challenge keeps a best per part: each is named unless they match (Best: Nom none, Metal Z50).
+	function bestText(parts) {
+		const bests = parts.map(function (p) { return game.c2[p] || 0; });
+		if (bests.every(function (b) { return b === bests[0]; })) return bests[0] > 0 ? 'Best Z' + bests[0] : 'No best yet';
+		return 'Best: ' + parts.map(function (p, i) { return p + ' ' + (bests[i] > 0 ? 'Z' + bests[i] : 'none'); }).join(', ');
 	}
 	function challengeInfo() {
 		const g = game.global, name = g.challengeActive;
@@ -1940,9 +1949,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			try { info.name += ' ' + romanNumeral(getScientistLevel()); } catch (e) { /* game not ready */ }
 		}
 		if (sq) {
-			// For a combined one the lowest part best is the one to beat.
-			const best = Math.min.apply(null, (parts || [name]).map(function (p) { return game.c2[p] || 0; }));
-			info.right = best > 0 ? 'Best Z' + best : 'No best yet';
+			info.right = bestText(parts || [name]);
 			try { info.gain = squaredGain(parts || [name]); } catch (e) { /* game not ready */ }
 		} else if (name === 'Daily') {
 			try { info.right = '+' + prettify(getDailyHeliumValue(countDailyWeight())) + '% ' + (g.universe === 2 ? 'Rn' : 'He'); } catch (e) { /* no daily data */ }
@@ -2027,13 +2034,12 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 				bar.appendChild(el('span', 'nfChallName', info.name));
 				// A C²/C³ needs the room for its gain; the hover lists its parts.
 				if (info.parts && !gain) bar.appendChild(el('span', 'nfChallParts', info.parts));
-				if (info.right) {
-					const right = el('span', 'nfChallRight', info.right);
-					if (gain) {
-						right.appendChild(document.createTextNode(' · '));
-						right.appendChild(el('span', 'nfGain' + gain.state, gainText(gain)));
-					}
-					bar.appendChild(right);
+				if (info.right) bar.appendChild(el('span', 'nfChallRight', info.right));
+				// On its own, so long part names are cut short before the gain is.
+				if (gain) {
+					const add = el('span', 'nfChallGain', '· ');
+					add.appendChild(el('span', 'nfGain' + gain.state, gainText(gain)));
+					bar.appendChild(add);
 				}
 				if (gain && gain.next) {
 					bar.appendChild(gainBar(gain));
