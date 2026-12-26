@@ -1,4 +1,4 @@
-// Trimps – Loomsmith 1.1.1 (Steam mod)
+// Trimps – Loomsmith 1.2.0 (Steam mod)
 //
 // Adds an Optimize button to the Heirlooms window, next to Unequip, Equip, Carry and so on. It works
 // out the best upgrades the selected heirloom can still take and shows them on the heirloom itself
@@ -36,7 +36,7 @@
 (function () {
 	'use strict';
 
-	const VERSION = '1.1.1';
+	const VERSION = '1.2.0';
 	const IGNORE_VERSION_CHECK = false;
 	const FINGERPRINTS = {
 		selectHeirloom: 'd2dd1d56',
@@ -67,45 +67,50 @@
 
 	/* ------------------------------------------------------------------ Goals */
 	// What each mod counts for, and the custom weight boxes. A weight multiplies the value of a mod: at 11.25,
-	// a Pet Exp upgrade worth 1% counts like 11.25% damage. The defaults are omsi's, except for Void Maps.
+	// a Pet Exp upgrade worth 1% counts like 11.25% damage. The defaults are omsi's, except for
+	// Void Maps, Seeds (AutoTrimps) and the small weights for the other gathering mods (ours, see GOALS).
 	const WEIGHTS = {
 		vm: { name: 'Void Maps', mods: ['voidMaps'], text: 'How much Void Map Drop Chance counts against damage. Balanced uses 2, the Void Maps goal uses 12.' },
 		hp: { name: 'Health', mods: ['trimpHealth', 'breedSpeed', 'prismatic'], text: 'How much Trimp Health counts against damage. Also used for Breed Speed in Universe 1 and Prismatic Shield in Universe 2. At 1 it counts the same as damage.' },
 		equality: { name: 'Equality', mods: ['inequality'], text: 'The number of Equality levels active in the hardest zones of your run. More levels make Inequality worth more.' },
 		xp: { name: 'Pet Exp', mods: ['FluffyExp'], text: 'How much Pet Exp counts against gathering. The usual value is 11.25.' },
 		metal: { name: 'Metal', mods: ['MinerSpeed', 'allMetal'], text: 'How much Miner Efficiency counts. The usual value is 1.' },
-		food: { name: 'Food', mods: ['FarmerSpeed', 'allFood'], text: 'How much Farmer Efficiency counts.' },
-		wood: { name: 'Wood', mods: ['LumberjackSpeed', 'allWood'], text: 'How much Lumberjack Efficiency counts.' },
-		science: { name: 'Science', mods: ['ScientistSpeed'], text: 'How much Scientist Efficiency counts.' },
-		gems: { name: 'Dragimps', mods: ['DragimpSpeed'], text: 'How much Dragimp Efficiency counts.' },
-		frags: { name: 'Explorers', mods: ['ExplorerSpeed'], text: 'How much Explorer Efficiency counts.' },
+		food: { name: 'Food', mods: ['FarmerSpeed', 'allFood'], text: 'How much Farmer Efficiency counts. Balanced uses 0.25.' },
+		wood: { name: 'Wood', mods: ['LumberjackSpeed', 'allWood'], text: 'How much Lumberjack Efficiency counts. Balanced uses 0.25.' },
+		science: { name: 'Science', mods: ['ScientistSpeed'], text: 'How much Scientist Efficiency counts. Balanced uses 0.1.' },
+		gems: { name: 'Dragimps', mods: ['DragimpSpeed'], text: 'How much Dragimp Efficiency counts. Balanced uses 0.1.' },
+		frags: { name: 'Explorers', mods: ['ExplorerSpeed'], text: 'How much Explorer Efficiency counts. Balanced uses 0.1.' },
 		parity: { name: 'Parity', mods: ['ParityPower'], text: 'How much Parity Power counts. The usual value is 1.' },
 		seeds: { name: 'Seeds', mods: ['SeedDrop'], text: 'How much Seed Drop Rate counts. The usual value is 2.' },
 		levels: { name: 'Weapon levels', mods: ['MinerSpeed', 'FarmerSpeed', 'LumberjackSpeed', 'ScientistSpeed', 'DragimpSpeed', 'ExplorerSpeed', 'allMetal', 'allFood', 'allWood', 'ParityPower'], text: 'The average weapon level (not prestige) at the end of your run. Gathering is worth less the higher it is. The usual value is 90.' },
 		trap: { name: 'Spire damage', mods: ['fireTrap', 'poisonTrap', 'lightningTrap', 'strengthEffect', 'condenserEffect'], text: 'How much the damage of your Spire counts.' },
 		rs: { name: 'Runestones', mods: ['runestones'], text: 'How much Runestone Drop Rate counts.' },
 	};
-	// needs: only offered when the heirloom has one of these mods (and any other weighed mod to choose from).
+	// text: shown under the goals. needs: only offered when the heirloom has one of these mods, and for a Staff
+	// only when Balanced would also count something else on it (see goalsFor).
+	// omsi's page skips the gathering mods other than Miner and Parity because they are hard to weigh, not
+	// because they are worthless. Balanced gives them a little: enough for their cheap first upgrades, while
+	// Pet Exp and metal still get most of the Nullifium.
 	const GOALS = {
 		Shield: [
-			{ key: 'balanced', name: 'Balanced', w: { vm: 2 } },
-			{ key: 'damage', name: 'Damage', w: {} },
-			{ key: 'voids', name: 'Void Maps', w: { vm: 12 }, needs: ['voidMaps'] },
-			{ key: 'health', name: 'Damage + Health', w: { vm: 2, hp: 1 }, needs: ['trimpHealth', 'breedSpeed', 'prismatic'] },
+			{ key: 'balanced', name: 'Balanced', w: { vm: 2 }, text: 'Damage, with a fair share for Void Maps.' },
+			{ key: 'damage', name: 'Damage', w: {}, text: 'Only damage.' },
+			{ key: 'voids', name: 'Void Maps', w: { vm: 12 }, needs: ['voidMaps'], text: 'Void Maps first, then damage.' },
+			{ key: 'health', name: 'Damage + Health', w: { vm: 2, hp: 1 }, needs: ['trimpHealth', 'breedSpeed', 'prismatic'], text: 'Like Balanced, with health counting as much as damage.' },
 		],
 		Staff: [
-			{ key: 'balanced', name: 'Balanced', w: { xp: 11.25, metal: 1, parity: 1, seeds: 2 } },
-			{ key: 'xp', name: 'Pet Exp', w: { xp: 11.25 }, needs: ['FluffyExp'] },
-			{ key: 'metal', name: 'Metal', w: { metal: 1, parity: 1 }, needs: ['MinerSpeed', 'allMetal'] },
-			{ key: 'food', name: 'Food', w: { food: 1, parity: 1 }, needs: ['FarmerSpeed', 'allFood'] },
-			{ key: 'wood', name: 'Wood', w: { wood: 1, parity: 1 }, needs: ['LumberjackSpeed', 'allWood'] },
-			{ key: 'science', name: 'Science', w: { science: 1 }, needs: ['ScientistSpeed'] },
-			{ key: 'seeds', name: 'Seeds', w: { seeds: 2 }, needs: ['SeedDrop'] },
+			{ key: 'balanced', name: 'Balanced', w: { xp: 11.25, metal: 1, parity: 1, seeds: 2, food: 0.25, wood: 0.25, science: 0.1, gems: 0.1, frags: 0.1 }, text: 'Pet Exp and metal first, with a little of everything else.' },
+			{ key: 'xp', name: 'Pet Exp', w: { xp: 11.25 }, needs: ['FluffyExp'], text: 'Only Pet Exp.' },
+			{ key: 'metal', name: 'Metal', w: { metal: 1, parity: 1 }, needs: ['MinerSpeed', 'allMetal'], text: 'Only Miner Efficiency and Parity Power.' },
+			{ key: 'food', name: 'Food', w: { food: 1, parity: 1 }, needs: ['FarmerSpeed', 'allFood'], text: 'Only Farmer Efficiency and Parity Power.' },
+			{ key: 'wood', name: 'Wood', w: { wood: 1, parity: 1 }, needs: ['LumberjackSpeed', 'allWood'], text: 'Only Lumberjack Efficiency and Parity Power.' },
+			{ key: 'science', name: 'Science', w: { science: 1 }, needs: ['ScientistSpeed'], text: 'Only Scientist Efficiency.' },
+			{ key: 'seeds', name: 'Seeds', w: { seeds: 2 }, needs: ['SeedDrop'], text: 'Only Seed Drop Rate.' },
 		],
 		Core: [
-			{ key: 'balanced', name: 'Balanced', w: { trap: 1, rs: 1 } },
-			{ key: 'income', name: 'Runestones', w: { income: 1 } },
-			{ key: 'trap', name: 'Spire damage', w: { trap: 1 } },
+			{ key: 'balanced', name: 'Balanced', w: { trap: 1, rs: 1 }, text: 'Spire damage and Runestone Drop Rate.' },
+			{ key: 'income', name: 'Runestones', w: { income: 1 }, text: 'Whatever earns the most Runestones, damage included.' },
+			{ key: 'trap', name: 'Spire damage', w: { trap: 1 }, text: 'Only the damage of your Spire.' },
 		],
 	};
 
@@ -118,7 +123,14 @@
 	function keep() { try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* no storage */ } }
 
 	function hasMod(loom, names) { return loom.mods.some(function (m) { return names.indexOf(m[0]) >= 0; }); }
-	function goalsFor(loom) { return GOALS[loom.type].filter(function (g) { return !g.needs || hasMod(loom, g.needs); }); }
+	function goalsFor(loom) {
+		return GOALS[loom.type].filter(function (g) {
+			if (!g.needs) return true;
+			if (!hasMod(loom, g.needs)) return false;
+			// With nothing else to choose from, the goal would give the same plan as Balanced.
+			return loom.type !== 'Staff' || loom.mods.some(function (m) { const k = WEIGHT_OF[m[0]]; return k && GOALS.Staff[0].w[k] && !g.w[k]; });
+		});
+	}
 	function goalKey(loom) {
 		const key = store.goal[loom.type];
 		if (key === 'custom') return key;
@@ -571,6 +583,7 @@
 }
 .lsLine { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 0.5vw; }
 .lsLabel { min-width: 4.6vw; color: #b9c1d4; }
+.lsWhy { margin: -0.4vw 0 0.5vw 4.6vw; }
 .lsPick { cursor: pointer; padding: 0.15vw 0.7vw; margin: 0 0.3vw 0.2vw 0; border-radius: 1vw; background: var(--nt-panel-3, #333); color: #fff; }
 .lsPick:hover { background: #5a6cf2; }
 .lsPick.lsOn { background: #8d9bff; color: #111; }
@@ -665,7 +678,9 @@
 		let html = '<div class="lsLine"><span class="lsLabel">Goal</span>' + goalsFor(loom).concat([{ key: 'custom', name: 'Custom' }]).map(function (g) {
 			return '<span role="button" tabindex="0" class="lsPick noselect' + (g.key === key ? ' lsOn' : '') + '" data-goal="' + g.key + '">' + g.name + '</span>';
 		}).join('') + '</div>';
-		if (key === 'custom') {
+		if (key !== 'custom') {
+			html += '<div class="lsWhy lsSmall">' + goalsFor(loom).filter(function (g) { return g.key === key; })[0].text + '</div>';
+		} else {
 			const w = weightsFor(loom, key);
 			const boxes = Object.keys(WEIGHTS).filter(function (k) { return hasMod(loom, WEIGHTS[k].mods); }).map(function (k) {
 				return '<span class="lsBox" data-tip="' + k + '">' + WEIGHTS[k].name + '<input type="number" min="0" step="any" data-weight="' + k + '" value="' + w[k] + '" aria-label="' + WEIGHTS[k].name + '"></span>';
