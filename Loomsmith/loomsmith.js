@@ -1,4 +1,4 @@
-// Trimps – Loomsmith 1.0.0 (Steam mod)
+// Trimps – Loomsmith 1.1.0 (Steam mod)
 //
 // Adds an Optimize button to the Heirlooms window, next to Unequip, Equip, Carry and so on. It works
 // out the best upgrades the selected heirloom can still take and shows them on the heirloom itself
@@ -20,7 +20,8 @@
 //   Changes: a new window and new goals; steps, caps and prices are read from the game; and where the
 //   calculators and Trimps 5.10.1 disagree, this follows the game: base crit damage, Crit Chance from
 //   Nurture, mutations and the Spire, the 900% crit cap, Inequality (value / 1000), Parity Power
-//   (1 + value / 1000), Suprism, and level 8 Frost Trap damage. Rushing the next crit tier is only
+//   (1 + value / 1000), Suprism, level 8 Frost Trap damage, and Void Map Drop Chance, which counts by the
+//   Void Maps it really adds (see voidRate) with our own weights. Rushing the next crit tier is only
 //   chosen when it is better for the whole goal, not just for damage.
 //
 // The game files are never changed. Four game functions are wrapped (the wrapper calls the game's
@@ -35,7 +36,7 @@
 (function () {
 	'use strict';
 
-	const VERSION = '1.0.0';
+	const VERSION = '1.1.0';
 	const IGNORE_VERSION_CHECK = false;
 	const FINGERPRINTS = {
 		selectHeirloom: 'd2dd1d56',
@@ -60,13 +61,15 @@
 		getPlayerCritDamageMult: '69e20d6a',
 		getMegaCritDamageMult: '4ecb583f',
 		getEnergyShieldMult: 'fb874178',
+		checkVoidMap: 'b5a9f088',
+		getVoidMaxLevel: '176dc1b9',
 	};
 
 	/* ------------------------------------------------------------------ Goals */
-	// What each mod counts for, and the custom weight boxes. A weight multiplies the value of a mod: at 12,
-	// a Void Map upgrade worth 0.5% counts like 6% damage. The defaults are omsi's.
+	// What each mod counts for, and the custom weight boxes. A weight multiplies the value of a mod: at 11.25,
+	// a Pet Exp upgrade worth 1% counts like 11.25% damage. The defaults are omsi's, except for Void Maps.
 	const WEIGHTS = {
-		vm: { name: 'Void Maps', mods: ['voidMaps'], text: 'How much Void Map Drop Chance counts against damage. The usual value is 12.' },
+		vm: { name: 'Void Maps', mods: ['voidMaps'], text: 'How much Void Map Drop Chance counts against damage. Balanced uses 2, the Void Maps goal uses 12.' },
 		hp: { name: 'Health', mods: ['trimpHealth', 'breedSpeed', 'prismatic'], text: 'How much Trimp Health counts against damage. Also used for Breed Speed in Universe 1 and Prismatic Shield in Universe 2. At 1 it counts the same as damage.' },
 		equality: { name: 'Equality', mods: ['inequality'], text: 'The number of Equality levels active in the hardest zones of your run. More levels make Inequality worth more.' },
 		xp: { name: 'Pet Exp', mods: ['FluffyExp'], text: 'How much Pet Exp counts against gathering. The usual value is 11.25.' },
@@ -85,10 +88,10 @@
 	// needs: only offered when the heirloom has one of these mods (and any other weighed mod to choose from).
 	const GOALS = {
 		Shield: [
-			{ key: 'balanced', name: 'Balanced', w: { vm: 12 } },
+			{ key: 'balanced', name: 'Balanced', w: { vm: 2 } },
 			{ key: 'damage', name: 'Damage', w: {} },
-			{ key: 'voids', name: 'Void Maps', w: { vm: 60 }, needs: ['voidMaps'] },
-			{ key: 'health', name: 'Damage + Health', w: { vm: 12, hp: 1 }, needs: ['trimpHealth', 'breedSpeed', 'prismatic'] },
+			{ key: 'voids', name: 'Void Maps', w: { vm: 12 }, needs: ['voidMaps'] },
+			{ key: 'health', name: 'Damage + Health', w: { vm: 2, hp: 1 }, needs: ['trimpHealth', 'breedSpeed', 'prismatic'] },
 		],
 		Staff: [
 			{ key: 'balanced', name: 'Balanced', w: { xp: 11.25, metal: 1, parity: 1, seeds: 2 } },
@@ -350,6 +353,29 @@
 		return Math.log(ratio * (1 - small) + small) / Math.log(1.2) / levels;
 	}
 
+	// Void Maps per cell with this much drop chance (percent), from the game's checkVoidMap. The stat only
+	// shortens the wait before a drop is possible; after that the chance climbs the same way for everyone.
+	// omsi's formula counts 7% -> 8% as 14% more Void Maps, but it is about 0.2%, so it put nearly everything
+	// into this mod. Leaves out Golden Voids, which start over each run.
+	let afterWait = 0;
+	function voidRate(loom, pct) {
+		if (!afterWait) {
+			// Average cells from the end of the wait to the drop (about 890).
+			let left = 1;
+			for (let n = 0; left > 1e-9; n++) { afterWait += left; left *= 1 - Math.floor(n / 10) / 50000; }
+		}
+		const zone = Math.min(200, getVoidMaxLevel()), nurture = game.challenges.Nurture;
+		let wait = (zone > 80 ? 1000 + (zone - 80) * 13 : 1000) * (1 - pct / 100);
+		if (nurture.boostsActive() && nurture.getLevel() >= 4) wait *= 0.8;
+		// Hazardous and better with this mod: one more every 1,000 cells.
+		return 1 / (wait + afterWait) + (loom.rarity >= 10 ? 0.001 : 0);
+	}
+	// Keeps a void weight meaning about the same on every tier. From Hazardous up each step adds far fewer Void
+	// Maps, so one scale either ignores the mod there or fills older Shields with it. Tuned on fresh Shields
+	// with every damage mod and a fair amount of Nullifium:
+	// at 2 (Balanced) the mod gets a quarter to half of the Nullifium, at 12 (Void Maps) most of it.
+	function voidScale(loom) { return loom.rarity >= 10 ? 20 : 2.5; }
+
 	const WEIGHT_OF = {};
 	Object.keys(WEIGHTS).forEach(function (k) { if (k !== 'levels') WEIGHTS[k].mods.forEach(function (m) { WEIGHT_OF[m] = k; }); });
 	const DAMAGE_MODS = ['trimpAttack', 'critChance', 'critDamage', 'doubleCrit', 'inequality'];
@@ -375,7 +401,7 @@
 			case 'trimpHealth': return step * w.hp / (value + 100);
 			case 'breedSpeed': return u2 || !(value > 0) ? 0 : Math.pow((value + step * w.hp) / value, 0.492524625) - 1; // log(1.01) / log(1 / 0.98)
 			case 'prismatic': return u2 ? step * w.hp / (value + ctx.shield + 100) : 0;
-			case 'voidMaps': return value > 0 ? step * w.vm / (u2 ? 10 : 1) / value : 0;
+			case 'voidMaps': return (voidRate(loom, value + step) / voidRate(loom, value) - 1) * voidScale(loom) * w.vm;
 			case 'FluffyExp': return step * w.xp / (value + 100);
 			case 'SeedDrop': return u2 ? step * w.seeds / (value + 100) : 0;
 			case 'ParityPower': return gatherGain((1000 + mods[i][1] + ctx.info[i].step) / (1000 + mods[i][1]), w.levels) * w.parity;
@@ -389,7 +415,7 @@
 		mods.forEach(function (m) {
 			const v = scaled(loom, m[0], m[1]), u2 = game.global.universe === 2;
 			if (m[0] === 'plaguebringer' || m[0] === 'gammaBurst') sum += Math.log(v + 100);
-			if (m[0] === 'voidMaps' && v > 0) sum += ctx.w.vm / (u2 ? 10 : 1) * Math.log(v);
+			if (m[0] === 'voidMaps') sum += ctx.w.vm * voidScale(loom) * Math.log(voidRate(loom, v));
 			if (m[0] === 'trimpHealth') sum += ctx.w.hp * Math.log(v + 100);
 			if (m[0] === 'prismatic' && u2) sum += ctx.w.hp * Math.log(v + ctx.shield + 100);
 			if (m[0] === 'breedSpeed' && !u2 && v > 0) sum += ctx.w.hp * 0.492524625 * Math.log(v);
@@ -482,7 +508,7 @@
 		return plan;
 	}
 
-	const RESULT_NAMES = { trimpHealth: 'Health', breedSpeed: 'Breed Speed', prismatic: 'Prismatic Shield', voidMaps: 'Void Map drops' };
+	const RESULT_NAMES = { trimpHealth: 'Health', breedSpeed: 'Breed Speed', prismatic: 'Prismatic Shield' };
 	function times(n) { return '×' + (n < 10 ? n.toFixed(2) : prettify(n)); }
 	function describe(loom, plan, ctx) {
 		const out = [];
@@ -498,7 +524,8 @@
 		loom.mods.forEach(function (m, i) {
 			if (!plan.counts[i] || loom.type === 'Core' || DAMAGE_MODS.indexOf(m[0]) >= 0) return;
 			const from = scaled(loom, m[0], m[1]), to = scaled(loom, m[0], plan.mods[i][1]), label = RESULT_NAMES[m[0]] || (WEIGHT_OF[m[0]] ? WEIGHTS[WEIGHT_OF[m[0]]].name : shortName(loom, m[0]));
-			if (['plaguebringer', 'voidMaps', 'prismatic'].indexOf(m[0]) >= 0) out.push(label + ' +' + number(to - from) + '%');
+			if (m[0] === 'voidMaps') out.push('Void Maps +' + ((voidRate(loom, to) / voidRate(loom, from) - 1) * 100).toFixed(1) + '%');
+			else if (['plaguebringer', 'prismatic'].indexOf(m[0]) >= 0) out.push(label + ' +' + number(to - from) + '%');
 			else if (m[0] === 'ParityPower') out.push(label + ' ' + times((1000 + plan.mods[i][1]) / (1000 + m[1])));
 			else out.push(label + ' ' + times((100 + to) / (100 + from)));
 		});
