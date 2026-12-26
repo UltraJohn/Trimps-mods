@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Bought upgrades list mockup</title>
+<!-- Needs the game's css/ and fonts/ folders (Steam install) beside this page. -->
+<link rel="stylesheet" href="css/bootstrap.css">
+<style>
+/* ===== page ===== */
+body { background: #000; color: #f3f5fb; font: 14px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 18px 28px 60px; margin: 0; --u: 11.5px; }
+body.ns { background: #1d2335; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 6px; border-bottom: 1px solid #58637f; padding-bottom: 4px; }
+h3 { font-size: 15px; margin: 0 0 8px; font-weight: bold; }
+p.lead { color: #b9c1d4; max-width: 1040px; font-size: 14px; }
+.note { color: #b9c1d4; font-size: 12.5px; max-width: 1040px; }
+.bar button, .submit button { background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 999px; padding: 2px 12px; margin-right: 6px; cursor: pointer; }
+.bar button.on, .submit button { background: #5a6cf2; border-color: #8d9bff; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(510px, 1fr)); grid-gap: 16px; margin-top: 12px; }
+.opt, .play { background: #1b1b1b; border: 1px solid #555; border-radius: 8px; padding: 12px 14px; }
+body.ns .opt, body.ns .play { background: #242c3b; border-color: #4a5568; }
+.tag { display: inline-block; background: #8d9bff; color: #1a1a1a; font-weight: bold; border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.rec { display: inline-block; background: #23955f; color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+.desc { color: #b9c1d4; font-size: 12.5px; margin: 8px 0 0; }
+.pro { color: #8ee6ad; } .con { color: #f0a868; }
+.play label { font-weight: normal; margin: 0 14px 8px 0; font-size: 12.5px; }
+.play select, .submit textarea { color: #111; }
+.submit textarea { width: 100%; max-width: 640px; height: 60px; display: block; margin: 6px 0 8px; }
+.submit { margin-top: 12px; }
+.stage { position: relative; }
+#demo { display: flex; align-items: flex-start; flex-wrap: wrap; }
+#demo > div { margin: 0 20px 12px 0; }
+
+/* ===== the game's buy column, measured in the Steam build. 1u = 1% of the window width ===== */
+.col { width: calc(40.8 * var(--u)); background: #3c3c3d; border: 2px solid #fff; color: #fff; }
+.tabs, .nums { display: flex; font-size: var(--u); text-align: center; }
+.tabs span { flex: 1; padding: 4px; border: 1px solid #ddd; border-radius: 8px 8px 0 0; }
+.tabs span.on { background: rgba(0, 0, 0, .5); border-color: transparent; }
+.nums span { flex: 1; padding: 4px 3px; } .nums span.on { background: #1e1e1e; }
+.area { padding: calc(1 * var(--u)) .5em .5em; min-height: calc(15 * var(--u)); }
+.ttl { display: flex; align-items: center; text-align: center; font-size: calc(.9 * var(--u)); padding: 0 0 calc(.7 * var(--u)); }
+.ttl > * { flex: 0 0 calc(25% - 5px); margin-right: 5px; line-height: 1.43; }
+.auto { border: 1px solid #fff; background: #5cb85c; } .auto.gold { background: #ff0; color: #000; }
+.grid { display: flex; flex-wrap: wrap; }
+.thing { width: calc(25% - 2px); margin: 0 1px; border: 1px solid #fff; background: #000; color: #fff; font-size: calc(.85 * var(--u)); line-height: 1.43; padding: calc(.15 * var(--u)); text-align: center; cursor: pointer; user-select: none; box-sizing: border-box; }
+.thing.no { background: #808080; }
+body.ns .col { background: rgba(52, 60, 82, .95); border: 1px solid #58637f; border-radius: 10px; color: #f3f5fb; }
+body.ns .tabs span { border: 0; border-radius: 6px 6px 0 0; color: #b9c1d4; } body.ns .tabs span.on { background: #48526f; color: #f3f5fb; }
+body.ns .nums { background: #3a4259; border-radius: 6px; padding: 3px; } body.ns .nums span { color: #b9c1d4; } body.ns .nums span.on { background: #4552a0; color: #fff; border-radius: 6px; }
+body.ns .auto { border: 0; border-radius: 6px; background: #23955f; } body.ns .auto.gold { background: #e8b53f; color: #2a1f00; }
+body.ns .thing { background: #4552a0; border-color: #8d9bff; border-radius: 6px; margin-bottom: 3px; box-shadow: inset 3px 0 0 #b6c0ff; }
+body.ns .thing.no { background: #2b3248; border-color: #56617f; color: #a7afc3; box-shadow: none; }
+
+/* tooltip box, also used by the popup */
+.tip { background: #d3d3d3; color: #333; border: 2px solid #00f; padding: 10px; font-size: calc(1.1 * var(--u)); line-height: 1.43; text-align: left; box-sizing: border-box; }
+.tip > .t { text-align: center; font-size: calc(1.32 * var(--u)); border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 10px; }
+body.ns .tip { background: #252c3e; color: #f3f5fb; border: 1px solid #7783a8; border-radius: 10px; box-shadow: 0 6px 16px rgba(0, 0, 0, .45); padding: 0; }
+body.ns .tip > .t { background: #48526f; border: 0; padding: 8px 14px; margin: 0; border-radius: 9px 9px 0 0; }
+body.ns .tip > .b { padding: 12px 14px; }
+#hover { position: fixed; z-index: 99; width: calc(32 * var(--u)); pointer-events: none; display: none; }
+
+/* ===== the mod (Chromium 69 safe: no flex gap, :is, aspect-ratio) ===== */
+.ulPill { display: inline-flex; align-items: center; padding: 0 .6em; border-radius: 999px; background: #5b4bc4; border: 1px solid #4535a8; color: #fff; cursor: pointer; white-space: nowrap; user-select: none; }
+.ulPill:hover { background: #4c3db3; } body.ns .ulPill { border-color: #b4a7f5; }
+.ulPill .glyphicon { color: #e4defd; margin-right: .35em; font-size: .9em; }
+.ulPill.on { box-shadow: 0 0 0 2px #e4defd; }
+.ttl .ulPill { margin-left: .45em; }
+.ulBar { margin: calc(.7 * var(--u)) 1px 0; padding: calc(.3 * var(--u)) calc(.8 * var(--u)); display: flex; align-items: center; justify-content: space-between; background: #5b4bc4; border: 1px solid #4535a8; color: #fff; font-size: calc(.95 * var(--u)); cursor: pointer; user-select: none; }
+body.ns .ulBar { border-color: #b4a7f5; border-radius: 6px; }
+.thing.ulTile, body.ns .thing.ulTile { background: #5b4bc4; border-color: #b4a7f5; color: #fff; box-shadow: none; }
+.ulStrip { display: flex; font-size: var(--u); margin-bottom: calc(.8 * var(--u)); } .ulStrip .ulPill { margin-right: .5em; }
+
+.ulPop { width: calc(50 * var(--u)); max-width: 100%; }
+.ulHead { display: flex; align-items: center; margin-bottom: calc(.5 * var(--u)); font-size: var(--u); }
+.ulHead > .c { flex: 1; opacity: .85; }
+.ulBack { cursor: pointer; padding: 0 .7em; border-radius: 999px; border: 1px solid currentColor; }
+.ulList { max-height: calc(27 * var(--u)); overflow-y: auto; padding-right: 6px; }
+.play .ulList { max-height: calc(34 * var(--u)); }
+[data-card^="text"] .ulList, [data-card^="total"] .ulList, [data-card^="prest"] .ulList, [data-card^="gold"] .ulList { max-height: calc(40 * var(--u)); }
+.ulList::-webkit-scrollbar { width: 8px; } .ulList::-webkit-scrollbar-track { background: transparent; } .ulList::-webkit-scrollbar-thumb { background: rgba(128, 138, 170, .7); border-radius: 8px; }
+.ulTab { font-size: calc(1.05 * var(--u)); line-height: 1.43; text-align: left; }
+.ulGroup { font-weight: bold; color: #3b2d99; border-bottom: 1px solid rgba(69, 53, 168, .5); margin-top: calc(.7 * var(--u)); padding-bottom: 2px; display: flex; justify-content: space-between; }
+.ulGroup:first-child { margin-top: 0; } .ulGroup.fold { cursor: pointer; } .ulGroup .n { font-weight: normal; opacity: .85; }
+.ulTab .ulGroup, body.ns .ulGroup { color: #cfc6ff; border-bottom-color: rgba(180, 167, 245, .45); }
+.ulRow { padding: calc(.4 * var(--u)) 2px; border-bottom: 1px solid rgba(0, 0, 0, .15); }
+.ulTab .ulRow, body.ns .ulRow { border-bottom-color: rgba(255, 255, 255, .13); }
+.ulRow .h { display: flex; align-items: baseline; } .ulRow .nm { font-weight: bold; }
+.ulRow.click { cursor: pointer; }
+.ulCnt { margin-left: .5em; opacity: .8; }
+.ulTot { margin-left: auto; padding-left: 1em; text-align: right; font-weight: bold; color: #22693f; } .ulTab .ulTot, body.ns .ulTot { color: #7fe0a4; }
+.ulZ { margin-left: .6em; padding: 0 .5em; border-radius: 999px; border: 1px solid rgba(91, 75, 196, .7); font-size: .85em; white-space: nowrap; }
+.ulTab .ulZ, body.ns .ulZ { border-color: rgba(180, 167, 245, .7); }
+.ulTxt { font-weight: normal; } .ulTxt i { display: block; font-style: italic; opacity: .72; font-size: .93em; }
+.ulArr { width: 1em; flex: none; opacity: .7; }
+.ulEmpty { opacity: .8; padding: calc(1 * var(--u)) 0; text-align: center; }
+.ulList .grid { margin: calc(.4 * var(--u)) 0; }
+.ulList .thing, body.ns .ulList .thing { background: #1f5a3d; border-color: #6fbf95; color: #fff; box-shadow: none; cursor: help; }
+.fresh { animation: fr 1.4s; } @keyframes fr { from { background: rgba(141, 155, 255, .6); } to { background: transparent; } }
+</style>
+</head>
+<body class="ns">
+<h1>Bought upgrades list <span style="color:#b9c1d4;font-size:14px;font-weight:normal">mockup for Toolbelt, using the 47 upgrades and 4 Golden Battles on your save (Zone 169)</span></h1>
+<p class="lead">An upgrade disappears once you buy it, and its description goes with it. This list brings both back. The counts are real, but the game doesn't save what you bought last, so the recent purchases and their Zones here are made up. In the mod they would start with your next purchase. The live version is in <a href="#try" style="color:#8d9bff">section 10</a>.</p>
+<div class="bar">Theme: <button data-theme="ns" class="on">Nightshade</button><button data-theme="def">Game default</button></div>
+<div id="sections"></div>
+
+<h2 id="try">10. Try them together</h2>
+<div class="play">
+	<div id="selects"></div>
+	<div class="bar" style="margin:4px 0 12px">
+		<button id="auto">Let AutoUpgrade buy 3</button><button id="reset">Start over</button>
+		<span class="note">Click upgrades to buy them, then open the list.</span>
+	</div>
+	<div id="demo"></div>
+	<div class="submit">
+		<label for="notes">Notes</label>
+		<textarea id="notes" placeholder="Anything to change?"></textarea>
+		<button id="copy">Copy my choices</button> <span id="copied" class="pro"></span>
+	</div>
+</div>
+<div id="hover" class="tip"></div>
+
+<script>
+/* ---------- data: descriptions from Trimps 5.10.1, counts from the save ---------- */
+function pw(b) { return function (n) { return '×' + num(Math.pow(b, n)); }; }
+function num(n) {
+	if (n < 1000) return n < 100 && n % 1 ? n.toFixed(n < 10 ? 2 : 1) : String(Math.round(n));
+	var s = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No'], i = 0;
+	while (n >= 999.5 && i < s.length - 1) { n /= 1000; i++; }
+	return n.toPrecision(3) + s[i];
+}
+function job(what) { return 'This book will teach your Trimps how to ' + what + ' faster!'; }
+// id: [kind, plain effect of one, game text, total]
+var U = {
+	Speedminer: ['prod', '+25% metal from Miners.', job('mine 25%'), pw(1.25)],
+	Speedlumber: ['prod', '+25% wood from Lumberjacks.', job('cut wood 25%'), pw(1.25)],
+	Speedfarming: ['prod', '+25% food from Farmers.', job('farm 25%'), pw(1.25)],
+	Speedscience: ['prod', '+25% science from Scientists.', job('science things 25%'), pw(1.25)],
+	Speedexplorer: ['prod', '+300% fragments from Explorers.', 'This book will teach your Trimps how to explore 300% more efficiently!', pw(4)],
+	Megaminer: ['prod', '+60% metal from Miners.', job('mine 60%'), pw(1.6)],
+	Megalumber: ['prod', '+60% wood from Lumberjacks.', job('chop wood 60%'), pw(1.6)],
+	Megafarming: ['prod', '+60% food from Farmers.', job('farm 60%'), pw(1.6)],
+	Megascience: ['prod', '+60% science from Scientists.', job('science things 60%'), pw(1.6)],
+	Efficiency: ['prod', 'Doubles what you gather yourself (not your workers).', 'This book will teach you how to be twice as productive in everything you do! Hurray! Note that this applies only to your productivity, not workers.', pw(2)],
+	Bounty: ['prod', 'Doubles what Farmers, Lumberjacks, Miners, Scientists and Explorers make.', 'This book will teach your Farmers, Lumberjacks, Miners, Scientists, and Explorers to all be twice as productive.'],
+	Coordination: ['army', '+25% attack and health. Each army needs 19.226% more Trimps.', 'This book will teach your soldiers how to utilize the buddy system. Fighting will now require 19.226% more Trimps (rounded up), but attack and health will grow for each new Trimp.', function (n) { var a = 1; while (n--) a = Math.ceil(a * 1.25); return '×' + num(a); }],
+	Potency: ['army', '+10% breeding speed.', 'This book will teach your trimps how to be 10% more efficient at making baby Trimps!', pw(1.1)],
+	TrainTacular: ['army', '+5% block from each Trainer.', 'This book will teach your Trainers to increase block by an additional 5%!', function (n) { return '+' + 5 * n + '%'; }],
+	Gymystic: ['army', 'Every Gym you own adds block to all Gyms: 5%, then 1% more per level.', 'This book will cause each gym you purchase to increase the block provided by all Gyms by 5%. Each consecutive level of this upgrade will increase the block provided by an additional 1%. The extra block provided compounds per Gym.', function (n) { return '+' + (4 + n) + '% per Gym'; }],
+	Blockmaster: ['army', '+50% block from each Gym.', 'This book will increase the block gained from each Gym by 50%.'],
+	Formations: ['army', 'Unlocks Heap Formation: 4x health, half attack and block.', 'The air may be filled with pollution, but your Trimps seem to be getting smarter and a battle technique from what could only be a past life has crept into your memory. [...] This can be toggled to increase your Trimps\' health by 4x, but reduce block and attack by half.'],
+	Dominance: ['army', 'Unlocks Dominance Formation: 4x attack, half health and block.', 'Another formation has crept back into your memory. Where are these coming from? Who are you? Who cares, this one will allow your Trimps to deal 4x damage at the cost of half health and block.'],
+	Barrier: ['army', 'Unlocks Barrier Formation: 4x block, 50% less pierce, half attack and health.', 'Woah, you just remembered that all Trimps lifting their shields in the same direction at the same time can produce a nice protecting wall. [...]'],
+	Gigastation: ['house', 'New Warpstations hold 20% more and cost 75% more. Your count starts over at 1.', 'Prestige your Warpstation, increasing the amount of Trimps it can house by 20% and the base cost by 75%. There\'s no turning back, [...]', pw(1.2)],
+	UberHut: ['house', 'Doubles the space in each Hut.', 'This book will increase the space gained from each Hut by 100%.'],
+	UberHouse: ['house', 'Doubles the space in each House.', 'This book will increase the space gained from each House by 100%.'],
+	UberMansion: ['house', 'Doubles the space in each Mansion.', 'This book will increase the space gained from each Mansion by 100%.'],
+	UberHotel: ['house', 'Doubles the space in each Hotel.', 'This book will increase the space gained from each Hotel by 100%.'],
+	UberResort: ['house', 'Doubles the space in each Resort.', 'This book will increase the space gained from each Resort by 100%.'],
+	Battle: ['unlock', 'Unlocks fighting and equipment.', 'Figure out how to teach these Trimps to kill some Bad Guys.'],
+	Bloodlust: ['unlock', 'Unlocks AutoFight.', 'This book will teach your Trimps to Battle on their own.'],
+	Trapstorm: ['unlock', 'Unlocks AutoTraps: a new Trap starts when the queue is empty.', 'This book details the fine art of teaching your foremen to actually do stuff instead of just sitting around. [...]'],
+	Miners: ['unlock', 'Unlocks Miners, who gather metal.', 'You really don\'t like reading books, but it seems better than mining yourself.'],
+	Scientists: ['unlock', 'Unlocks Scientists, who gather science.', 'You really don\'t believe it, but that book indicates that Trimps can be smart. Better read it and find out how.'],
+	Trainers: ['unlock', 'Unlocks Trainers, who raise block.', 'This book holds all of the secrets of upper management. Train your Trimps to train other Trimps.'],
+	Explorers: ['unlock', 'Unlocks Explorers, who find fragments.', 'This book will allow you to hire trimps who can create map fragments for you!'],
+	Egg: ['unlock', 'Gives you a Dragimp, who makes gems, and unlocks Tributes.', 'Your top scientists are pretty sure this is a Dragimp egg. They know Dragimps love shiny things, maybe it\'ll come out for some gems.'],
+	Anger: ['unlock', 'Makes the Dimension of Anger map.', 'Your scientists are pissed. Not because of anything you did, but this gem seems to be making them mad. It\'ll take some research, but you think you can create a map to the place the gem originated from.']
+};
+[['Supershield', 'shield', 'stats'], ['Dagadder', 'dagger', 'attack'], ['Bootboost', 'boots', 'health'], ['Megamace', 'mace', 'attack'], ['Hellishmet', 'helmet', 'health'], ['Polierarm', 'polearm', 'attack'], ['Pantastic', 'pants', 'health'], ['Axeidic', 'axe', 'attack'], ['Smoldershoulder', 'shoulderguards', 'health'], ['Greatersword', 'greatsword', 'attack'], ['Bestplate', 'breastplate', 'health'], ['Harmbalest', 'arbalest', 'attack'], ['GambesOP', 'gambeson', 'health']].forEach(function (p) {
+	U[p[0]] = ['prest', 'Prestiges your ' + p[1] + ': back to level 1, with far more ' + p[2] + ' per level.', 'Researching this will prestige your ' + p[1] + '. This will bring your ' + p[1] + ' to level 1 and vastly increase the cost of further upgrades, but will vastly increase the amount of ' + p[2] + ' given.', function (n) { return 'Prestige ' + (n + 1); }];
+});
+U['Golden Battle'] = ['gold', 'More Trimp attack and health. Each one is worth more than the last.', 'Increase Trimp attack and health by 15%.', function (n) { return '+' + 3 * n * (n + 1) / 2 + '%'; }];
+var KINDS = { prod: 'Gathering', army: 'Army and breeding', house: 'Housing', unlock: 'Unlocks', prest: 'Equipment prestiges', gold: 'Golden Upgrades' };
+
+function ones(s) { var o = {}; s.split(' ').forEach(function (x) { var p = x.split(':'); o[p[0]] = +(p[1] || 1); }); return o; }
+function ev(s) { return s.split(' ').map(function (x) { var p = x.split(':'); return { id: p[0], z: +p[1], auto: p[2] === 'a' }; }); }
+var STATES = {
+	yours: { name: 'Your save, Zone 169', z: 169, auto: true,
+		own: Object.assign(ones('Speedminer:59 Speedlumber:59 Speedfarming:59 Speedscience:29 Speedexplorer:15 Megaminer:110 Megalumber:110 Megafarming:110 Megascience:55 Efficiency:84 Bounty Coordination:135 Potency:33 TrainTacular:33 Gymystic:11 Blockmaster Formations Dominance Barrier Gigastation:33 UberHut UberHouse UberMansion UberHotel UberResort Battle Bloodlust Trapstorm Miners Scientists Trainers Explorers Egg Anger Supershield:32 Dagadder:32 Bootboost:32 Megamace:32 Hellishmet:32 Polierarm:32 Pantastic:32 Axeidic:32 Smoldershoulder:32 Greatersword:32 Bestplate:32 Harmbalest:31 GambesOP:31'), { 'Golden Battle': 4 }),
+		log: ev('Megafarming:169:a Megalumber:169:a Megaminer:169:a Greatersword:168:a Bestplate:168:a Coordination:167 Megascience:168:a Gigastation:165 Potency:165:a TrainTacular:165:a Dagadder:162 Potency:160 Barrier:60'),
+		buy: ones('Coordination:33 Supershield Dagadder Bootboost Megamace Hellishmet Polierarm Pantastic Axeidic Smoldershoulder Greatersword Bestplate Harmbalest:2 GambesOP:2') },
+	early: { name: 'Early run, Zone 20', z: 20, auto: false,
+		own: ones('Battle Bloodlust Miners Scientists Trainers Blockmaster Trapstorm Coordination:14 Speedminer:19 Speedlumber:19 Speedfarming:19 Speedscience:9 Efficiency:9 Potency:3 TrainTacular:3 Supershield:3 Dagadder:3 Bootboost:2 Megamace:2 UberHut'),
+		log: ev('Trainers:19 Speedminer:19 Speedfarming:19 Dagadder:18 UberHut:18 Coordination:17'),
+		buy: ones('Coordination:5 Bounty Egg Anger Explorers UberHouse Bootboost Megamace:2 Speedlumber') },
+	fresh: { name: 'New run, nothing bought', z: 1, auto: false, own: {}, log: [], buy: ones('Battle') }
+};
+
+/* ---------- options ---------- */
+var O = {
+	btn: { t: 'The button that opens it', s: 'The title row is already full once AutoGold, AutoPrestige and AutoUpgrade are unlocked. In every option it stays hidden until you have bought something this run.', o: [
+		['Next to the Upgrades title', '<span class="pro">Always in the same place, takes no extra room.</span> <span class="con">Small.</span>', 1],
+		['A bar under the upgrades', '<span class="pro">Easy to spot and says what it is.</span> <span class="con">Moves up and down as upgrades come and go.</span>'],
+		['A tile at the end', '<span class="pro">Looks like part of the game.</span> <span class="con">Moves around, and easy to mistake for something to buy.</span>'],
+		['Next to Story, under the grid', '<span class="pro">Sits with Toolbelt\'s other list, and works from any tab.</span> <span class="con">Far from where you just clicked.</span>']] },
+	open: { t: 'Where the list opens', o: [
+		['A popup, like Story so far', '<span class="pro">Room for full descriptions.</span> <span class="con">Covers the game until you close it.</span>', 1],
+		['Inside the Upgrades tab', '<span class="pro">Covers nothing else.</span> <span class="con">Narrow, and hides the upgrades you can buy until you go back.</span>']] },
+	rows: { t: 'What each upgrade looks like', o: [
+		['Name with its description', '<span class="pro">Read everything without clicking.</span> <span class="con">Longest list.</span>', 1],
+		['One line, click for the description', '<span class="pro">Short and easy to scan.</span> <span class="con">An extra click for each one.</span>'],
+		['Tiles like the game, hover for the description', '<span class="pro">Everything fits at once.</span> <span class="con">You have to know the name you are looking for.</span>']] },
+	text: { t: 'The description', s: 'Some of the game\'s descriptions are only a joke. Miners says "You really don\'t like reading books, but it seems better than mining yourself."', o: [
+		['The game\'s own text', '<span class="pro">Nothing to keep up to date when Trimps changes.</span> <span class="con">Doesn\'t always say what the upgrade did.</span>'],
+		['What it does, in plain words', '<span class="pro">Always answers the question.</span> <span class="con">Written by us, so new upgrades fall back to the game\'s text.</span>'],
+		['Both: what it does, then the game\'s text', '<span class="pro">Clear, and keeps the flavour.</span> <span class="con">About twice as long.</span>', 1]] },
+	total: { t: 'What you have so far', o: [
+		['Only how many', '<span class="pro">Simple, straight from the save.</span>'],
+		['How many, and what they add up to', '<span class="pro">Shows what 59 Speedminers are worth.</span> <span class="con">Calculated by us. The Mega books can be a little off, as they go from 50% to 60% partway through a run.</span>', 1]] },
+	order: { t: 'Order', o: [
+		['Last 5 bought on top, then by kind', '<span class="pro">An accidental click is right there, and the rest is easy to browse.</span> <span class="con">Those 5 are listed twice.</span>', 1],
+		['By kind only', '<span class="pro">Always in the same order.</span> <span class="con">You have to find what you clicked.</span>'],
+		['Newest first', '<span class="pro">Simplest to follow.</span> <span class="con">Anything bought before the mod was installed has no Zone and goes at the bottom.</span>']] },
+	recent: { t: 'What counts as recently bought', s: 'Only matters with recent purchases shown. AutoUpgrade is on in your save and buys several upgrades every Zone.', o: [
+		['Only what you clicked', '<span class="pro">AutoUpgrade can\'t push out your own click.</span>', 1],
+		['Everything, AutoUpgrade too', '<span class="pro">A full record.</span> <span class="con">Your own click is gone from the top within a Zone.</span>']] },
+	prest: { t: 'Equipment prestiges', o: [
+		['Folded into one line', '<span class="pro">There if you want it, click to open.</span>', 1],
+		['Listed like the rest', '<span class="con">13 rows that all say nearly the same.</span>'],
+		['Left out', '<span class="pro">Shortest list.</span> <span class="con">The Equipment tab shows the prestige, but not the description.</span>']] },
+	gold: { t: 'Golden Upgrades', o: [
+		['Included', '<span class="pro">Everything bought in the tab is in one list, with your total bonus.</span>', 1],
+		['Left out', '<span class="pro">Only regular upgrades.</span>']] }
+};
+var KEYS = Object.keys(O), REC = {};
+KEYS.forEach(function (k) { O[k].o.forEach(function (o, i) { if (o[2]) REC[k] = i; }); });
+function $(id) { return document.getElementById(id); }
+function cfg(k, i) { var c = Object.assign({}, REC); if (k) c[k] = i; return c; }
+
+/* ---------- drawing ---------- */
+function shown(s, c) { return Object.keys(s.own).filter(function (id) { return !(U[id][0] === 'gold' && c.gold === 1) && !(U[id][0] === 'prest' && c.prest === 2); }); }
+function total(s, c) { return shown(s, c).length; }
+function txt(id, c) {
+	var u = U[id];
+	return c.text === 0 ? u[2] : c.text === 1 ? u[1] : u[1] + '<i>' + u[2] + '</i>';
+}
+function row(s, id, c, z, open) {
+	var u = U[id], n = s.own[id], one = c.rows === 1;
+	return '<div class="ulRow' + (one ? ' click' : '') + (s.fresh === id && z !== undefined ? ' fresh' : '') + '"' + (one ? ' data-row="1"' : '') + '><div class="h">' + (one ? '<span class="ulArr">' + (open ? '▾' : '▸') + '</span>' : '')
+		+ '<span class="nm">' + id + '</span>' + (n > 1 ? '<span class="ulCnt">' + n + '</span>' : '') + (z ? '<span class="ulZ">Zone ' + z + '</span>' : '')
+		+ (c.total === 1 && u[3] ? '<span class="ulTot">' + u[3](n) + '</span>' : '') + '</div>'
+		+ '<div class="ulTxt"' + (one && !open ? ' style="display:none"' : '') + '>' + txt(id, c) + '</div></div>';
+}
+function tile(s, id, c) { return '<div class="thing" data-hover="' + id + '">' + id + '<br>' + s.own[id] + '</div>'; }
+function many(s, ids, c, zs) {
+	if (c.rows === 2) return '<div class="grid">' + ids.map(function (id) { return tile(s, id, c); }).join('') + '</div>';
+	return ids.map(function (id, i) { return row(s, id, c, zs ? zs[i] : undefined, zs && i === 0 && c.rows === 1 && zs[0]); }).join('');
+}
+function recents(s, c) {
+	var seen = {}, out = [], ok = shown(s, c);
+	s.log.forEach(function (e) { if (seen[e.id] || (c.recent === 0 && e.auto) || ok.indexOf(e.id) < 0) return; seen[e.id] = 1; out.push(e); });
+	return out;
+}
+function fold(s, ids, c, open) {
+	var ns = ids.map(function (i) { return s.own[i]; }), lo = Math.min.apply(0, ns), hi = Math.max.apply(0, ns);
+	return '<div class="ulGroup fold" data-fold="1"><span>' + (open ? '▾ ' : '▸ ') + KINDS.prest + '</span><span class="n">' + ids.length + ' items, ' + (lo === hi ? lo : lo + ' to ' + hi) + ' each</span></div><div' + (open ? '' : ' style="display:none"') + '>' + many(s, ids, c) + '</div>';
+}
+function list(s, c) {
+	var ids = shown(s, c), h = '', r = recents(s, c);
+	if (!ids.length) return '<div class="ulEmpty">Nothing bought yet this run.</div>';
+	if (c.order === 2) {
+		var known = r.map(function (e) { return e.id; }), rest = ids.filter(function (i) { return known.indexOf(i) < 0; });
+		var pr = c.prest === 0 ? rest.filter(function (i) { return U[i][0] === 'prest'; }) : [];
+		rest = rest.filter(function (i) { return pr.indexOf(i) < 0; });
+		return many(s, known, c, r.map(function (e) { return e.z; })) + (rest.length ? '<div class="ulGroup"><span>Earlier</span></div>' + many(s, rest, c) : '') + (pr.length ? fold(s, pr, c) : '');
+	}
+	if (c.order === 0 && r.length) {
+		r = r.slice(0, 5);
+		h += '<div class="ulGroup"><span>Last bought</span></div>' + many(s, r.map(function (e) { return e.id; }), c, r.map(function (e) { return e.z; }));
+	}
+	Object.keys(KINDS).forEach(function (k) {
+		var g = ids.filter(function (i) { return U[i][0] === k; });
+		if (!g.length) return;
+		h += k === 'prest' && c.prest === 0 ? fold(s, g, c) : '<div class="ulGroup"><span>' + KINDS[k] + '</span></div>' + many(s, g, c);
+	});
+	return h;
+}
+function popup(s, c, live) {
+	return '<div class="ulPop tip"><div class="t">Bought Upgrades</div><div class="b"><div class="ulHead"><span class="c">' + total(s, c) + ' upgrades bought this run</span>' + (live ? '<span class="ulBack" data-open="1">Close</span>' : '') + '</div><div class="ulList">' + list(s, c) + '</div></div></div>';
+}
+function strip(s, c, on) {
+	return c.btn === 3 ? '<div class="ulStrip"><span class="ulPill"><span class="glyphicon glyphicon-book"></span>Story</span>' + (total(s, c) ? '<span class="ulPill' + (on ? ' on' : '') + '" data-open="1"><span class="glyphicon glyphicon-list"></span>Upgrades</span>' : '') + '</div>' : '';
+}
+function column(s, c, open) {
+	var n = total(s, c), inTab = open && c.open === 1;
+	var h = '<div class="col"><div class="tabs"><span>All</span><span>Buildings</span><span>Jobs</span><span class="on">Upgrades</span><span>Equipment</span></div><div class="nums"><span class="on">+1</span><span>+10</span><span>+25</span><span>+100</span><span>+1000</span><span>Custom</span><span>Max</span></div><div class="area"><div class="ttl"><span>Upgrades'
+		+ (c.btn === 0 && n ? '<span class="ulPill' + (open ? ' on' : '') + '" data-open="1"><span class="glyphicon glyphicon-list"></span>' + n + '</span>' : '') + '</span>'
+		+ (s.auto ? '<span class="auto gold">AutoGold Battle</span><span class="auto">AutoPrestige All</span><span class="auto">AutoUpgrade On</span>' : '') + '</div>';
+	if (inTab) return h + '<div class="ulTab"><div class="ulHead"><span class="c">Bought this run: ' + n + '</span><span class="ulBack" data-open="1">Back to upgrades</span></div><div class="ulList">' + list(s, c) + '</div></div></div></div>';
+	h += '<div class="grid">' + Object.keys(s.buy).map(function (id) {
+		var more = s.buy[id] - 1;
+		return '<div class="thing' + (s.live ? '' : ' no') + '" data-buy="' + id + '">' + id + '<br>' + (s.own[id] || 0) + (more > 0 ? '(+' + more + ')' : '') + '</div>';
+	}).join('') + (c.btn === 2 && n ? '<div class="thing ulTile" data-open="1">Bought<br>' + n + '</div>' : '') + '</div>';
+	if (c.btn === 1 && n) h += '<div class="ulBar" data-open="1"><span><span class="glyphicon glyphicon-list"></span> Bought this run</span><span>' + n + ' ▸</span></div>';
+	return h + '</div></div>';
+}
+function tipFor(id, c) { return '<div class="t">' + id + '</div><div class="b"><div class="ulTxt">' + txt(id, c) + '</div></div>'; }
+
+/* ---------- sections ---------- */
+// Short lists that show the difference each choice makes.
+function pick(names) { var o = {}; names.split(' ').forEach(function (n) { o[n] = STATES.yours.own[n]; }); return Object.assign({}, STATES.yours, { own: o }); }
+function listCard(s, c) { return '<div class="ulPop tip"><div class="b"><div class="ulList">' + list(s, c) + '</div></div></div>'; }
+function card(k, i) {
+	var c = cfg(k, i), Y = STATES.yours;
+	if (k === 'btn') return strip(Y, c) + column(Y, c, false);
+	if (k === 'open') return i === 0 ? popup(Y, c) : column(Y, c, true);
+	if (k === 'rows') return listCard(Y, c) + (i === 2 ? '<div class="tip" style="width:calc(32 * var(--u));margin-top:8px">' + tipFor('Speedminer', c) + '</div>' : '');
+	if (k === 'text') { c.order = 1; return listCard(pick('Speedminer Miners Trapstorm Egg'), c); }
+	if (k === 'total') { c.order = 1; return listCard(pick('Speedminer Efficiency Coordination TrainTacular Gigastation'), c); }
+	if (k === 'prest') { c.order = 1; return listCard(pick('Anger Supershield Dagadder Bootboost Megamace Hellishmet Polierarm Pantastic Axeidic Smoldershoulder Greatersword Bestplate Harmbalest GambesOP'), c); }
+	if (k === 'gold') { c.order = 1; var g = pick('Egg Anger'); g.own['Golden Battle'] = 4; return listCard(g, c); }
+	if (k === 'recent') { c.text = 1; }
+	return listCard(Y, c);
+}
+$('sections').innerHTML = KEYS.map(function (k, n) {
+	return '<h2>' + (n + 1) + '. ' + O[k].t + '</h2>' + (O[k].s ? '<p class="note">' + O[k].s + '</p>' : '') + '<div class="opts">' + O[k].o.map(function (o, i) {
+		return '<div class="opt"><h3><span class="tag">' + 'ABCD'[i] + '</span>' + o[0] + (o[2] ? '<span class="rec">my pick</span>' : '') + '</h3><div class="stage" data-card="' + k + i + '">' + card(k, i) + '</div><p class="desc">' + o[1] + '</p></div>';
+	}).join('') + '</div>';
+}).join('');
+
+/* ---------- demo ---------- */
+var S, OPEN = false;
+$('selects').innerHTML = '<label>Situation <select id="x_state">' + Object.keys(STATES).map(function (k) { return '<option value="' + k + '">' + STATES[k].name + '</option>'; }).join('') + '</select></label>'
+	+ KEYS.map(function (k) { return '<label>' + O[k].t + ' <select id="x_' + k + '">' + O[k].o.map(function (o, i) { return '<option value="' + i + '"' + (REC[k] === i ? ' selected' : '') + '>' + 'ABCD'[i] + ' – ' + o[0] + '</option>'; }).join('') + '</select></label>'; }).join('');
+function now() { var c = {}; KEYS.forEach(function (k) { c[k] = +$('x_' + k).value; }); return c; }
+function start() { S = JSON.parse(JSON.stringify(STATES[$('x_state').value])); S.live = true; OPEN = false; draw(); }
+function draw() {
+	var c = now();
+	$('demo').innerHTML = '<div>' + strip(S, c, OPEN) + column(S, c, OPEN) + '</div>' + (OPEN && c.open === 0 ? '<div>' + popup(S, c, true) + '</div>' : '');
+	S.fresh = null;
+	$('auto').disabled = !S.auto; $('auto').style.opacity = S.auto ? 1 : .4;
+}
+function buy(id, auto) {
+	S.own[id] = (S.own[id] || 0) + 1;
+	S.log.unshift({ id: id, z: S.z, auto: !!auto });
+	if (S.buy[id] && --S.buy[id] <= 0) delete S.buy[id];
+	S.fresh = id;
+}
+$('x_state').onchange = start; $('reset').onclick = start;
+KEYS.forEach(function (k) { $('x_' + k).onchange = draw; });
+$('auto').onclick = function () { S.z++; ['Megafarming', 'Megalumber', 'Megaminer'].forEach(function (i) { buy(i, true); }); draw(); };
+document.addEventListener('click', function (e) {
+	var t = e.target.closest('[data-buy],[data-open],[data-row],[data-fold]');
+	if (!t) return;
+	var live = $('demo').contains(t);
+	if (t.dataset.row || t.dataset.fold) {
+		var body = t.dataset.row ? t.querySelector('.ulTxt') : t.nextElementSibling, a = t.dataset.row ? t.querySelector('.ulArr') : t.firstElementChild, off = body.style.display === 'none';
+		body.style.display = off ? '' : 'none';
+		a.textContent = a.textContent.replace(/[▸▾]/, off ? '▾' : '▸');
+	} else if (live && t.dataset.buy) { buy(t.dataset.buy); draw(); hide(); }
+	else if (live) { OPEN = !OPEN; draw(); }
+});
+var H = $('hover');
+function hide() { H.style.display = 'none'; }
+document.addEventListener('mouseover', function (e) {
+	var t = e.target.closest('[data-hover],[data-buy]');
+	if (!t) return hide();
+	var c = $('demo').contains(t) ? now() : cfg();
+	if (t.dataset.buy) c.text = 0; // the shop keeps the game's own tooltip
+	H.innerHTML = tipFor(t.dataset.hover || t.dataset.buy, c);
+	H.style.display = 'block';
+	var r = t.getBoundingClientRect(), y = r.bottom + 8;
+	if (y + H.offsetHeight > innerHeight) y = r.top - H.offsetHeight - 8;
+	H.style.left = Math.max(4, Math.min(innerWidth - H.offsetWidth - 8, r.left)) + 'px'; H.style.top = Math.max(4, y) + 'px';
+});
+document.querySelectorAll('[data-theme]').forEach(function (b) { b.onclick = function () {
+	document.body.classList.toggle('ns', b.dataset.theme === 'ns');
+	document.querySelectorAll('[data-theme]').forEach(function (o) { o.classList.toggle('on', o === b); });
+}; });
+$('copy').onclick = function () {
+	var t = 'Bought upgrades list choices:\n' + KEYS.map(function (k, i) { return (i + 1) + '. ' + O[k].t + ': ' + $('x_' + k).options[$('x_' + k).selectedIndex].text; }).join('\n') + ($('notes').value.trim() ? '\nNotes: ' + $('notes').value.trim() : '');
+	var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+	var ok = document.execCommand('copy'); a.remove();
+	$('copied').textContent = ok ? 'Copied, paste it into the chat.' : 'Could not copy: ' + t;
+};
+start();
+</script>
+</body>
+</html>

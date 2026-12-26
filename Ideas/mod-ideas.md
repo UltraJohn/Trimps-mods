@@ -12,7 +12,7 @@ Nothing here is built yet.
   before a new run. Would fit in Perkalator.
   https://steamcommunity.com/app/1877960/discussions/0/6296618058087875914/
 - **List of bought upgrades.** Upgrades bought this run with their descriptions, for when one is clicked before
-  it was read.
+  it was read. Parked 2026-12-26: mockup and notes in [upgrades-list.md](upgrades-list.md).
   https://steamcommunity.com/app/1877960/discussions/0/603037248743555581/
 
 ## Undecided
