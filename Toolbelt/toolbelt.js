@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.14.1 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.15.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -64,6 +64,10 @@
 //      - orange fill: you can't buy back past it yet
 //    A corner number shows the levels the next tier needs to pass the current item, and the
 //    upgrade's tooltip gets a line with the total cost. Upgrades stronger even at level 1 are unchanged.
+//  * New upgrades (Settings > Mods, Wait by default): in a Zone you have never cleared, AutoUpgrade leaves an
+//    upgrade alone until you have bought it once this run, so new ones are not bought before you see them.
+//    A yellow outline and a line in the tooltip show what is waiting. Prestiges are AutoPrestige's, so they
+//    don't wait. Nothing is recorded: your highest Zone is always one behind while you are in new Zones.
 //  * Housing highlight (Settings > Mods, on by default): the housing building with the lowest cost
 //    per Trimp gets the same highlight as the game's Highlight Equipment. Compared by gems per Trimp
 //    once gem housing is unlocked, by food per Trimp before that. It can be set to hide while
@@ -86,10 +90,10 @@
 //
 // Works with any theme (matches Nightshade when it's on).
 //
-// The game files are never changed. At runtime six game functions are wrapped (the wrapper
+// The game files are never changed. At runtime seven game functions are wrapped (the wrapper
 // calls the game's original, then adds one step): drawGrid (put the grid icons back after each
 // redraw), mapsSwitch (hide the strip while the map chooser is open, and recheck the double book marks), updateButtonColor (mark
-// prestige upgrades and the best housing after the game colours them) tooltip (the extra prestige line), displaySelectedHeirloom and closeHeirPopup (the heirloom drops list). Before wrapping, each
+// prestige upgrades and the best housing after the game colours them) tooltip (the extra prestige line and the new upgrade line), autoBuyUpgrade (skip an upgrade that waits for you), displaySelectedHeirloom and closeHeirPopup (the heirloom drops list). Before wrapping, each
 // is compared with a fingerprint of the version this mod was made for. If a Trimps update
 // changed one, that part stays off and a warning names the function and its new fingerprint;
 // set IGNORE_VERSION_CHECK = true below to wrap it anyway. (Without the mapsSwitch wrapper the
@@ -118,6 +122,7 @@
 		mapsSwitch: 'd1e6c1bd',
 		updateButtonColor: '76eac7c6',
 		tooltip: '6a625f44',
+		autoBuyUpgrade: 'c8254604',
 		displaySelectedHeirloom: '32cf1692',
 		closeHeirPopup: '627615da',
 	};
@@ -380,6 +385,12 @@ body.nfPrePortal #nfChallenge, body.nfPrePortal #nfStoryBtn, body.nfPrePortal #n
 body.nfNoNature.nfNoHeirSwap.nfNoStory.nfNoChallBar.nfNoPresimpt #nfStrip { display: none !important; }
 
 /* Prestige warnings. --nt-shadow-sm only exists in Nightshade; elsewhere the fallback is no shadow. */
+/* A border and inner shadow, not an outline: Steam's Chromium draws outlines with square corners. */
+.thing.upgradeThing.nfWaits, .thing.upgradeThing.nfWaits:hover {
+	border-color: #f6c445 !important;
+	box-shadow: inset 0 0 0 1px #f6c445, var(--nt-shadow-sm, 0 0 0 transparent);
+}
+.nfWaitTip { margin-top: 0.7em; font-weight: bold; }
 .upgradeThing.nfPrestigeFill, .upgradeThing.nfPrestigeLine { position: relative; }
 .nfPrestigeFill.thingColorCanAfford {
 	background: #8a4210 !important; border-color: #f6a25a !important; color: #fff !important;
@@ -721,6 +732,16 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			onToggle: function () { refreshPrestigeWarnings(); },
 		},
 		{
+			key: 'nfNewUpgrades',
+			group: 'Upgrades & Popups',
+			titles: ['New Upgrades: Auto', 'New Upgrades: Wait'],
+			fallback: 1,
+			description: 'Wait: in Zones you have never cleared, AutoUpgrade leaves an upgrade for you to buy the first time, so you get to see what is new. '
+				+ 'Waiting upgrades get a yellow outline, and once you buy one AutoUpgrade buys the rest of them. '
+				+ 'In Zones you have cleared before it buys everything as usual. Auto: always buy everything.',
+			onToggle: function () { refreshWaiting(); },
+		},
+		{
 			key: 'nfHousing',
 			group: 'Upgrades & Popups',
 			titles: ['Best Housing: Off', 'Best Housing: On', 'Best Housing: No Auto'],
@@ -871,6 +892,38 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			if (u.prestiges && !u.locked) markPrestige(name);
 		});
 	}
+
+	/* ------------------------------------------------------------------ New upgrades */
+	// The game raises your highest Zone when you clear a Zone and moves you on in the same step, so the
+	// current Zone is above it exactly while you are somewhere you have never cleared.
+	function waitsForYou(what) {
+		const u = game.upgrades[what];
+		return !!u && !u.prestiges && !u.isRelic && !u.done && optionValue('nfNewUpgrades') === 1
+			&& game.global.world > getHighestLevelCleared();
+	}
+	// Only upgrades AutoUpgrade would buy now: it never buys these two, and Auto No Coords skips Coordination.
+	function showsWaiting(what) {
+		const auto = game.global.autoUpgradesAvailable ? game.global.autoUpgrades : 0;
+		return !!auto && what !== 'Gigastation' && what !== 'Shieldblock' && !(auto === 2 && what === 'Coordination') && waitsForYou(what);
+	}
+	function markWaiting(what) {
+		const elem = document.getElementById(what);
+		if (!elem) return;
+		const want = waitWrapped && showsWaiting(what);
+		if (elem.classList.contains('nfWaits') !== want) elem.classList.toggle('nfWaits', want);
+	}
+	function refreshWaiting() {
+		Object.keys(game.upgrades).forEach(function (name) { if (!game.upgrades[name].locked) markWaiting(name); });
+	}
+	function waitingTipLine(what) {
+		const text = document.getElementById('tipText');
+		if (!text || !waitWrapped || game.global.lockTooltip || text.querySelector('.nfWaitTip') || !showsWaiting(what)) return;
+		const line = document.createElement('div');
+		line.className = 'nfWaitTip';
+		line.textContent = 'New: AutoUpgrade is waiting for you to buy this once.';
+		text.appendChild(line);
+	}
+	let waitWrapped = false;
 
 	/* ------------------------------------------------------------------ Housing highlight */
 	// Like the game's Highlight Equipment: the housing building with the lowest cost per Trimp gets the
@@ -1093,7 +1146,8 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		return (h >>> 0).toString(16).padStart(8, '0');
 	}
 
-	// Wraps window[name] so after(result, args) runs once the game's original has. Returns false when
+	// Wraps window[name] so after(result, args) runs once the game's original has. With skip(args), the
+	// original is not called and the result is false when skip returns true. Returns false when
 	// the function changed since this mod was made (unless IGNORE_VERSION_CHECK) or is missing.
 	const changedFns = [];
 	const EFFECT_WHEN_OFF = {
@@ -1105,6 +1159,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		closeHeirPopup: 'the heirloom drops list clears up to a second after the popup closes',
 		checkVoidMap: 'the Void Map drop row is off',
 		fight: 'the Double Books marks are off',
+		autoBuyUpgrade: 'AutoUpgrade does not wait on new upgrades',
 	};
 	// For a game function whose formula is copied rather than wrapped: false when it changed.
 	function formulaUnchanged(name) {
@@ -1114,7 +1169,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		console.warn('[Toolbelt] Game function ' + name + ' changed, fingerprint now ' + now);
 		return IGNORE_VERSION_CHECK && now !== 'missing';
 	}
-	function wrap(name, after) {
+	function wrap(name, after, skip) {
 		const original = window[name];
 		const now = fingerprint(original);
 		if (now !== FINGERPRINTS[name]) {
@@ -1123,8 +1178,9 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			if (!IGNORE_VERSION_CHECK || now === 'missing') return false;
 		}
 		const wrapper = function () {
+			try { if (skip && skip(arguments)) return false; } catch (e) { console.error('[Toolbelt]', e); }
 			const result = original.apply(this, arguments);
-			try { after.call(this, result, arguments); } catch (e) { console.error('[Toolbelt]', e); }
+			try { if (after) after.call(this, result, arguments); } catch (e) { console.error('[Toolbelt]', e); }
 			return result;
 		};
 		wrapper.__original = original;
@@ -2504,12 +2560,15 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			if (usingRealTimeOffline) return;
 			const u = game.upgrades[args[0]];
 			if (u && u.prestiges) markPrestige(args[0]);
+			else if (u) markWaiting(args[0]);
 			else if (game.buildings[args[0]]) updateHousing(args[0]);
 		});
 		wrap('tooltip', function (result, args) {
 			const u = args[1] === 'upgrades' && game.upgrades[args[0]];
 			if (u && u.prestiges) prestigeTipLine(args[0]);
+			else if (u) waitingTipLine(args[0]);
 		});
+		waitWrapped = wrap('autoBuyUpgrade', null, function (args) { return waitsForYou(args[0]); });
 		registerOptions();
 		applyBodyClasses();
 		warnChanged();
