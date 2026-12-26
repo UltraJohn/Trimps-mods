@@ -12,9 +12,7 @@
 //    cells left in the drop cooldown, then the chance per cell once drops can happen. Its tooltip has the cooldown, the
 //    chance on the next cell, the cells to expect, what a better shield, no shield or Golden Void would
 //    change, the next Bone Void Maps duplicate and the Void Maps found this run.
-//    It is the same as the standalone VoidsInfo mod (a box in the Science panel), for those who use
-//    Toolbelt; with both installed, turn one of them off in Settings > Mods. It copies the game's drop
-//    formula from checkVoidMap, so it turns off with a warning if a Trimps update changes that function.
+//    It replaces the old standalone VoidsInfo mod. It copies the game's drop formula from checkVoidMap, so it turns off with a warning if a Trimps update changes that function.
 //    The idea comes from the VoidsInfo browser add-on (Void Map Clarifier) by stellar-demesne; none of
 //    its code is used.
 //    Left click a Magnimp, Venimp or Whipimp row to switch it between the bonus, the kill count and
@@ -1177,7 +1175,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		return Fluffy.isRewardActive('radortle2') ? game.global.highestRadonLevelCleared + 1 : game.global.lastRadonPortal;
 	}
 
-	// --- Void Map drops (the same sums as the standalone VoidsInfo mod, voids-info.js)
+	// --- Void Map drops (from the old standalone VoidsInfo mod)
 	// How the game drops Void Maps (checkVoidMap): after your first portal, every cell you clear counts
 	// up a cell counter. Nothing can drop until it passes a cooldown of 1000 cells (+13 per Zone of your
 	// recent best above Z80, counted up to Z200), lowered by the shield's Void Map Drop Chance and by
