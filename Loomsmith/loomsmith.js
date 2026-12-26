@@ -1,4 +1,4 @@
-// Trimps – Loomsmith 1.1.0 (Steam mod)
+// Trimps – Loomsmith 1.1.1 (Steam mod)
 //
 // Adds an Optimize button to the Heirlooms window, next to Unequip, Equip, Carry and so on. It works
 // out the best upgrades the selected heirloom can still take and shows them on the heirloom itself
@@ -36,7 +36,7 @@
 (function () {
 	'use strict';
 
-	const VERSION = '1.1.0';
+	const VERSION = '1.1.1';
 	const IGNORE_VERSION_CHECK = false;
 	const FINGERPRINTS = {
 		selectHeirloom: 'd2dd1d56',
@@ -743,7 +743,7 @@
 			showMessage('Optimize is off', 'A Trimps update changed ' + changed.join(', ') + ', so Optimize stays off until Loomsmith is updated. To use it anyway, set IGNORE_VERSION_CHECK = true in mods/loomsmith.js.');
 			return;
 		}
-		open = !open;
+		open = !document.getElementById('lsMenu');
 		redraw();
 	}
 	function menuClick(e) {
@@ -897,7 +897,8 @@
 		addButtons();
 		if (!changed.length) {
 			wrap('hideHeirloomSelectButtons', removeMenu, null);
-			wrap('selectHeirloom', null, function (number, location, noScreenUpdate) { if (open && heirloomsShown && enabled() && !noScreenUpdate) draw(); });
+			// The heirloom icons pass their own element as noScreenUpdate, so only a real true means no drawing.
+			wrap('selectHeirloom', null, function (number, location, noScreenUpdate) { if (open && heirloomsShown && enabled() && noScreenUpdate !== true) draw(); });
 			wrap('selectMod', function () { if (open) { open = false; } removeMenu(); }, null);
 			wrap('toggleHeirlooms', function () { open = false; removeMenu(); }, null);
 		}
