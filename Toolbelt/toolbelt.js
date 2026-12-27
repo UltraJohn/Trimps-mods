@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.15.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.15.1 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -68,6 +68,7 @@
 //    upgrade alone until you have bought it once this run, so new ones are not bought before you see them.
 //    A yellow outline and a line in the tooltip show what is waiting. Prestiges are AutoPrestige's, so they
 //    don't wait. Nothing is recorded: your highest Zone is always one behind while you are in new Zones.
+//    Unique map upgrades (Bounty) don't wait if your last portal was at or past the map's level.
 //  * Housing highlight (Settings > Mods, on by default): the housing building with the lowest cost
 //    per Trimp gets the same highlight as the game's Highlight Equipment. Compared by gems per Trimp
 //    once gem housing is unlocked, by food per Trimp before that. It can be set to hide while
@@ -896,10 +897,20 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	/* ------------------------------------------------------------------ New upgrades */
 	// The game raises your highest Zone when you clear a Zone and moves you on in the same step, so the
 	// current Zone is above it exactly while you are somewhere you have never cleared.
+	// Unique maps (The Wall gives Bounty) can be run at any time, so an old upgrade may turn up late. If your last
+	// portal was at or past the map's level, its upgrade is not new.
+	function fromOldUniqueMap(what) {
+		const drop = game.mapUnlocks[what];
+		if (!drop || !drop.filterUpgrade) return false;
+		return game.global.mapsOwnedArray.some(function (map) {
+			const place = map.noRecycle && game.mapConfig.locations[map.location];
+			return !!place && [].concat(place.upgrade).indexOf(what) !== -1 && map.level <= getLastPortal();
+		});
+	}
 	function waitsForYou(what) {
 		const u = game.upgrades[what];
 		return !!u && !u.prestiges && !u.isRelic && !u.done && optionValue('nfNewUpgrades') === 1
-			&& game.global.world > getHighestLevelCleared();
+			&& game.global.world > getHighestLevelCleared() && !fromOldUniqueMap(what);
 	}
 	// Only upgrades AutoUpgrade would buy now: it never buys these two, and Auto No Coords skips Coordination.
 	function showsWaiting(what) {
