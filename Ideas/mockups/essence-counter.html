@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Essence counter mockup</title>
+<!-- Needs the game's css/ and fonts/ folders (Steam install) beside this page. -->
+<link rel="stylesheet" href="css/bootstrap.css">
+<link rel="stylesheet" href="fonts/icomoon/style.css">
+<style>
+/* ===== page ===== */
+body { background: #000; color: #f3f5fb; font: 14px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 18px 28px 60px; margin: 0; }
+body.ns { background: #1d2335; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 6px; border-bottom: 1px solid #58637f; padding-bottom: 4px; }
+h3 { font-size: 15px; margin: 0 0 10px; font-weight: bold; }
+p.lead, .note { color: #b9c1d4; max-width: 1040px; font-size: 14px; }
+.bar button, .submit button { background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 999px; padding: 2px 12px; margin-right: 6px; cursor: pointer; }
+.bar button.on, .submit button { background: #5a6cf2; border-color: #8d9bff; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); grid-gap: 16px; margin-top: 12px; }
+.opt, .play { background: #1b1b1b; border: 1px solid #555; border-radius: 8px; padding: 12px 14px; }
+body.ns .opt, body.ns .play { background: #242c3b; border-color: #4a5568; }
+.tag { display: inline-block; background: #8d9bff; color: #1a1a1a; font-weight: bold; border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.rec { display: inline-block; background: #23955f; color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+.desc { color: #b9c1d4; font-size: 13px; margin: 12px 0 0; }
+.states { display: flex; flex-wrap: wrap; }
+.state { margin: 0 18px 10px 0; } .cap { color: #b9c1d4; font-size: 12px; margin-bottom: 8px; }
+.play label { font-weight: normal; margin: 0 14px 8px 0; font-size: 13px; }
+.play select, .submit textarea { color: #111; }
+.submit { margin-top: 14px; } .submit textarea { width: 100%; max-width: 640px; height: 64px; display: block; margin-bottom: 8px; }
+
+/* ===== the game, measured in the Steam build at 1600 px wide ===== */
+.fight { width: 470px; background: #3c3c3d; border: 2px solid #fff; padding: 6px; font-size: 16px; color: #fff; }
+.head { display: flex; align-items: center; justify-content: space-between; height: 27px; }
+.forms { display: flex; }
+.f { width: 22.5px; height: 24.8px; box-sizing: border-box; background: grey; border: 1px solid #000; border-radius: 4px; color: #fff; text-align: center; line-height: 22.8px; cursor: pointer; position: relative; user-select: none; }
+.f.on { background: #5cb85c; }
+.wind .f { width: 18.8px; }
+.hp { height: 21px; border: 1px solid #fff; background: #fff; color: #000; text-align: center; font-weight: bold; line-height: 19px; margin: 6px 0; box-shadow: inset 8px 0 0 #00b0f0; }
+.side { width: 150px; margin-top: 6px; }
+.b { height: 31px; line-height: 31px; text-align: center; margin: 0 2px 4px; background: #337ab7; color: #fff; }
+.b.z { background: #333; } .b.p { background: #5bc0de; color: #000; }
+.panel { margin: 5px 2px 0; padding: 2px 6px 4px; line-height: 1.2; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .15); border-radius: 4px; color: #fff; font-size: 16px; width: 149px; box-sizing: border-box; }
+.r { display: flex; align-items: center; padding: 1px 0; white-space: nowrap; cursor: default; }
+.r + .r { border-top: 1px solid rgba(255, 255, 255, .1); }
+.r > * + * { margin-left: 5.6px; }
+.r .i { width: 1.3em; text-align: center; flex: none; color: #8d9bff; } .r .i.g { color: #68d391; }
+.r .v { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .r .l { flex: none; color: #68d391; font-size: .85em; }
+.r.sw { cursor: pointer; } .r.sw:hover { background: rgba(255, 255, 255, .06); }
+body.ns .fight { background: rgba(52, 60, 82, .95); border: 1px solid #58637f; border-radius: 10px; color: #f3f5fb; }
+body.ns .f { background: #3a4259; color: #b9c1d4; border-color: #58637f; } body.ns .f.on { background: #5a6cf2; color: #fff; border-color: #8d9bff; }
+body.ns .panel { background: #3a4259; border-color: #58637f; border-radius: 6px; color: #f3f5fb; } body.ns .r + .r { border-top-color: #58637f; }
+body.ns .b { border-radius: 6px; } body.ns .b.z { background: #3a4259; }
+.tip { background: #d3d3d3; color: #333; border: 2px solid #00f; padding: 10px; font-size: 15px; width: 380px; }
+.tip b.t { display: block; text-align: center; font-weight: normal; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 6px; margin-bottom: 8px; }
+body.ns .tip { background: #252c3e; color: #f3f5fb; border: 1px solid #7783a8; border-radius: 10px; }
+#hover { position: fixed; z-index: 99; pointer-events: none; display: none; }
+
+/* ===== the mod (Chromium 69 safe) ===== */
+.eB { position: absolute; top: -7px; right: -7px; min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box; border-radius: 8px; background: #6b46c1; border: 1px solid #d6c8ff; color: #fff; font-size: 11px; font-weight: bold; line-height: 13px; text-align: center; pointer-events: none; }
+.eB { z-index: 2; }
+.eB.top { right: auto; left: 50%; top: -10px; transform: translateX(-50%); }
+.eB.bot { right: auto; left: 50%; top: auto; bottom: -10px; transform: translateX(-50%); }
+.eB.zero { background: #4a4a4a; border-color: #8a8a8a; color: #ccc; }
+.eB.warn { background: #f6c445; border-color: #7a5b00; color: #2a1f00; }
+.eDot { position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: #b794f4; border: 1px solid #2a1650; pointer-events: none; }
+.eDot { z-index: 2; }
+.eDot.top { right: auto; left: 50%; top: -5px; transform: translateX(-50%); }
+.eDot.bot { right: auto; left: 50%; top: auto; bottom: -5px; transform: translateX(-50%); }
+.eDot.warn { background: #f6c445; } .eDot.zero { display: none; }
+.eP { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; margin-right: 6px; border-radius: 10px; background: #6b46c1; border: 1px solid #b4a7f5; color: #fff; font-size: 13px; }
+.eP > :first-child { margin-right: 4px; font-size: 12px; }
+.eP.zero { background: rgba(0, 0, 0, .35); border-color: #888; color: #bbb; } .eP.warn { background: #f6c445; border-color: #7a5b00; color: #2a1f00; }
+.f.wide, .wind .f.wide { width: 34px; } .f .n { font-weight: bold; color: #d6c8ff; margin-left: 2px; font-size: 13px; } .f .n.warn { color: #f6c445; } .f .n.zero { color: #aaa; }
+.r.warn .v, .r.warn .i { color: #f6c445; } .r.zero { opacity: .6; }
+</style>
+</head>
+<body class="ns">
+<h1>Essence counter <span style="color:#b9c1d4;font-size:14px;font-weight:normal">mockup for Toolbelt, shown at Zone 181</span></h1>
+<p class="lead">How many enemies left in the Zone hold Dark Essence, on the Scryer button and in the bonus panel. It uses the game's own count, the same one the Scryer tooltip shows, so it only gives a number and never says which enemies. It would appear once you have Scryer and are past Zone 180. Point at the S button or the essence row to see the tooltips.</p>
+<div class="bar">Theme: <button data-theme="ns" class="on">Nightshade</button><button data-theme="def">Game default</button> &nbsp; Wind stance: <button data-wind="1" class="on">Unlocked</button><button data-wind="0">Not yet</button></div>
+<div id="sections"></div>
+
+<h2>6. Try them together</h2>
+<div class="play">
+	<div id="selects"></div>
+	<div class="bar" style="margin:4px 0 12px"><button id="kill">Kill 10 enemies</button><button id="next">Next Zone</button> <span class="cap" id="info"></span></div>
+	<div id="demo"></div>
+	<p class="desc">Click the buttons to change formation. You only pick up essence in S or W.</p>
+	<div class="submit"><textarea id="notes" placeholder="Notes (optional)"></textarea><button id="copy">Copy my choices</button> <span id="copied" style="color:#8ee6ad"></span></div>
+</div>
+<div id="hover"></div>
+
+<script>
+var $ = function (i) { return document.getElementById(i); };
+var O = {
+	btn: { t: 'Scryer button', d: 'The buttons are about 22 px wide in your window, and about 19 px once Wind stance is unlocked, because the game fits six in the same space.', o: [
+		['Small badge', 'A small number on the edge of S (see section 2 for where). Nothing moves, and it sits right where you act on it.'],
+		['Number inside', 'S gets wider to fit the number, which pushes the row of buttons a little to the left.'],
+		['Pill beside the buttons', 'The easiest to read, and has the essence icon. Takes space next to your Trimp count.'],
+		['Dot only', 'The quietest: a dot while any essence is left. You need the panel or tooltip for the number.'],
+		['Nothing', 'Only the bonus panel shows it.']] },
+	pos: { t: 'Badge or dot position', d: 'For the small badge and the dot. Each card shows the badge first, then the dot.', o: [
+		['Right corner', 'The usual spot for a badge, but it covers the corner of W once you have Wind stance.'],
+		['Centered on top', 'Stays within the width of S, so it touches neither B nor W.'],
+		['Centered below', 'Also clear of B and W, but it hangs over the health bar.']] },
+	row: { t: 'Bonus panel row', d: 'Uses the cloud icon the game uses for Dark Essence. In Universe 2 that icon is Radortle\'s, but the two never show together.', o: [
+		['Count', 'Just how many are left. The tooltip has what each is worth and what you own.'],
+['Essence, then drops', 'The essence left in the Zone, with the number of drops in green, like the +X on the imp rows. Each drop is worth 1 until about Zone 188, so the two match at first.'],
+		['Count and per drop', 'Green is what one drop is worth. It says "each", so it is not mistaken for a second count.'],
+		['Click to switch', 'Starts as the count. A click shows the total worth, then the essence you own, like the Void Map row.'],
+		['Nothing', 'Only the Scryer button shows it.']] },
+	warn: { t: 'When you are not in Scryer', d: 'Essence is only picked up in Scryer, so a reminder could help.', o: [
+		['Same look', 'The counter never changes color.'],
+		['Turns yellow', 'Yellow while essence is left and you are in another formation. Yellow often if you mostly push in D.']] },
+	zero: { t: 'When none is left', d: '', o: [
+		['Badge goes, row stays', 'The button is clean again and the panel says None left, so the panel does not change height.'],
+		['Both stay, faded', 'You always see a number, 0 included.'],
+		['Both go', 'The least clutter, but the panel grows and shrinks from Zone to Zone.']] }
+};
+var KEYS = Object.keys(O), REC = { btn: 0, pos: 1, row: 1, warn: 0, zero: 0 };
+var WIND = 1, WORTH = 1, own = 0, view = 0;
+
+// Wind Formation also picks up essence.
+function scry(f) { return f === 'S' || f === 'W'; }
+function forms(s, c) {
+	var z = !s.n, cls = z ? ' zero' : (c.warn === 1 && !scry(s.f) ? ' warn' : ''), show = !z || c.zero === 1, inside = '', wide = '', pill = '';
+	if (show) {
+		if (c.btn === 0) inside = '<span class="eB' + ['', ' top', ' bot'][c.pos] + cls + '">' + s.n + '</span>';
+		if (c.btn === 1) { inside = '<span class="n' + cls + '">' + s.n + '</span>'; wide = ' wide'; }
+		if (c.btn === 2) pill = '<span class="eP' + cls + '" data-tip="s"><span class="icomoon icon-cloud3"></span>' + s.n + '</span>';
+		if (c.btn === 3) inside = '<span class="eDot' + ['', ' top', ' bot'][c.pos] + cls + '"></span>';
+	}
+	return '<div class="forms' + (WIND ? ' wind' : '') + '">' + pill + (WIND ? 'XHDBSW' : 'XHDBS').split('').map(function (k) {
+		return '<div class="f' + (s.f === k ? ' on' : '') + (k === 'S' ? wide : '') + '" data-f="' + k + '"' + (k === 'S' ? ' data-tip="s" data-n="' + s.n + '"' : '') + '>' + k + (k === 'S' ? inside : '') + '</div>';
+	}).join('') + '</div>';
+}
+function panel(s, c, v) {
+	var r = function (g, i, a, l) { return '<div class="r"><span class="i ' + (g ? 'g ' : '') + i + '"></span><span class="v">' + a + '</span>' + (l ? '<span class="l">' + l + '</span>' : '') + '</div>'; };
+	var h = r(1, 'glyphicon glyphicon-magnet', '+570%', '+1') + r(1, 'glyphicon glyphicon-baby-formula', '+544%', '+2') + r(1, 'icomoon icon-area-graph', '+450%', '+3') + r(0, 'glyphicon glyphicon-hourglass', '410 to go') + r(0, 'glyphicon glyphicon-globe', '1');
+	if (c.row !== 4 && (s.n || c.zero !== 2)) {
+		var w = s.w || WORTH, txt = s.n ? s.n + ' left' : c.zero === 1 ? '0 left' : 'None left', right = '';
+		if (c.row === 1 && s.n) { txt = s.n * w + ' left'; right = '+' + s.n; }
+		if (c.row === 2 && s.n) right = w + ' each';
+		if (c.row === 3 && v === 1) txt = '+' + s.n * w + ' to get';
+		if (c.row === 3 && v === 2) txt = (s.own || 0) + ' owned';
+		h += '<div class="r' + (c.row === 3 ? ' sw' : '') + (s.n ? (c.warn === 1 && !scry(s.f) ? ' warn' : '') : c.zero === 1 ? ' zero' : '') + '" data-tip="p" data-n="' + s.n + '" data-own="' + (s.own || 0) + '"' + (c.row === 3 ? ' data-sw="1"' : '') + '><span class="i icomoon icon-cloud3"></span><span class="v">' + txt + '</span>' + (right ? '<span class="l">' + right + '</span>' : '') + '</div>';
+	}
+	return '<div class="panel">' + h + '</div>';
+}
+function cfg(k, i) { var c = {}; KEYS.forEach(function (x) { c[x] = REC[x]; }); if (k) c[k] = i; return c; }
+function st(cap, html) { return '<div class="state"><div class="cap">' + cap + '</div>' + html + '</div>'; }
+var FULL = { n: 3, f: 'S' }, OUT = { n: 3, f: 'D' }, NONE = { n: 0, f: 'S' };
+function card(k, i) {
+	var c = cfg(k, i), h = '';
+	if (k === 'pos') { var dot = cfg(k, i); dot.btn = 3; h = st('Badge, in Scryer', forms(FULL, c)) + st('Badge, in Dominance', forms(OUT, c)) + '<div style="width:100%"></div>' + st('Dot, in Scryer', forms(FULL, dot)) + st('Dot, in Dominance', forms(OUT, dot)); }
+	if (k === 'btn') h = st('3 left, in Scryer', forms(FULL, c)) + st('3 left, in Dominance', forms(OUT, c)) + (WIND ? st('3 left, in Wind', forms({ n: 3, f: 'W' }, c)) : '') + (k === 'btn' ? st('None left', forms(NONE, c)) : '');
+	if (k === 'row') h = c.row === 3 ? st('First', panel(FULL, c, 0)) + st('After a click', panel(FULL, c, 1)) + st('Second click', panel({ n: 3, f: 'S', own: 12 }, c, 2)) : st('3 left, Zone 181', panel(FULL, c, 0)) + (c.row === 1 || c.row === 2 ? st('3 left, Zone 200', panel({ n: 3, f: 'S', w: 7 }, c, 0)) : '') + (c.row === 4 ? '' : st('None left', panel(NONE, c, 0)));
+	if (k === 'warn') h = st('In Scryer', forms(FULL, c) + '<br>' + panel(FULL, c, 0)) + st('In Dominance', forms(OUT, c) + '<br>' + panel(OUT, c, 0));
+	if (k === 'zero') h = st('None left', forms(NONE, c) + '<br>' + panel(NONE, c, 0));
+	return '<div class="opt"><h3><span class="tag">' + 'ABCDE'[i] + '</span>' + O[k].o[i][0] + (REC[k] === i ? '<span class="rec">my pick</span>' : '') + '</h3><div class="states">' + h + '</div><p class="desc">' + O[k].o[i][1] + '</p></div>';
+}
+function sections() { $('sections').innerHTML = KEYS.map(function (k, n) {
+	return '<h2>' + (n + 1) + '. ' + O[k].t + '</h2>' + (O[k].d ? '<p class="note">' + O[k].d + '</p>' : '') + '<div class="opts">' + O[k].o.map(function (o, i) { return card(k, i); }).join('') + '</div>';
+}).join(''); }
+sections();
+
+/* demo */
+$('selects').innerHTML = KEYS.map(function (k) { return '<label>' + O[k].t + ' <select id="x_' + k + '">' + O[k].o.map(function (o, i) { return '<option value="' + i + '"' + (REC[k] === i ? ' selected' : '') + '>' + 'ABCDE'[i] + ' – ' + o[0] + '</option>'; }).join('') + '</select></label>'; }).join('');
+var zone = 181, cell = 0, f = 'S', cells = [23, 58, 86];
+function draw() {
+	var c = {}; KEYS.forEach(function (k) { c[k] = +$('x_' + k).value; });
+	var s = { n: cells.filter(function (x) { return x >= cell; }).length, f: f, own: own };
+	$('demo').innerHTML = '<div class="fight"><div class="head"><span>Trimps (100B)</span>' + forms(s, c) + '</div><div class="hp">1.64Od/1.64Od</div><div class="side"><div class="b z">Zone ' + zone + '</div><div class="b">Fight</div><div class="b p">Portal</div>' + panel(s, c, view) + '</div></div>';
+	$('info').textContent = cell + ' of 100 enemies killed, ' + own + ' essence collected';
+}
+function nextZone() { zone++; cell = 0; cells = []; for (var x = 0; x < 100; x++) if (Math.random() < .03) cells.push(x); }
+$('kill').onclick = function () { cells.forEach(function (x) { if (x >= cell && x < cell + 10 && scry(f)) own += WORTH; }); cell += 10; if (cell >= 100) nextZone(); draw(); };
+$('next').onclick = function () { nextZone(); draw(); };
+KEYS.forEach(function (k) { $('x_' + k).onchange = function () { view = 0; draw(); }; });
+$('demo').onclick = function (e) {
+	var t = e.target.closest('[data-f],[data-sw]'); if (!t) return;
+	if (t.dataset.f) f = t.dataset.f; else view = (view + 1) % 3;
+	draw();
+};
+document.addEventListener('mouseover', function (e) {
+	var t = e.target.closest('[data-tip]'), H = $('hover');
+	if (!t) { H.style.display = 'none'; return; }
+	var n = +(t.dataset.n || (t.parentNode.querySelector('[data-n]') || { dataset: { n: 0 } }).dataset.n), left = n + ' remaining ' + (n === 1 ? 'enemy' : 'enemies') + ' in this Zone ' + (n === 1 ? 'is' : 'are') + ' holding Dark Essence';
+	H.innerHTML = t.dataset.tip === 's' ? '<div class="tip"><b class="t">Scryer Formation</b>The game\'s own tooltip, unchanged. It already says:<br><br><b>' + left + '.</b></div>'
+		: '<div class="tip"><b class="t">Dark Essence</b>' + left + (n ? ', worth about ' + WORTH + ' each.' : '.') + '<br>You have ' + t.dataset.own + ' to spend on Masteries.<br>Only picked up in Scryer or Wind Formation.</div>';
+	H.style.display = 'block';
+	var r = t.getBoundingClientRect(), y = r.bottom + 8; if (y + H.offsetHeight > innerHeight) y = r.top - H.offsetHeight - 8;
+	H.style.left = Math.max(4, Math.min(innerWidth - H.offsetWidth - 8, r.left)) + 'px'; H.style.top = Math.max(4, y) + 'px';
+});
+document.querySelectorAll('[data-theme]').forEach(function (b) { b.onclick = function () {
+	document.body.classList.toggle('ns', b.dataset.theme === 'ns');
+	document.querySelectorAll('[data-theme]').forEach(function (o) { o.classList.toggle('on', o === b); });
+}; });
+document.querySelectorAll('[data-wind]').forEach(function (b) { b.onclick = function () {
+	WIND = +b.dataset.wind; if (!WIND && f === 'W') f = 'S';
+	document.querySelectorAll('[data-wind]').forEach(function (o) { o.classList.toggle('on', o === b); });
+	sections(); draw();
+}; });
+$('copy').onclick = function () {
+	var t = 'Essence counter choices:\n' + KEYS.map(function (k, i) { return (i + 1) + '. ' + O[k].t + ': ' + $('x_' + k).options[$('x_' + k).selectedIndex].text; }).join('\n') + ($('notes').value.trim() ? '\nNotes: ' + $('notes').value.trim() : '');
+	var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+	var ok = document.execCommand('copy'); a.remove();
+	$('copied').textContent = ok ? 'Copied, paste it into the chat.' : 'Could not copy: ' + t;
+};
+draw();
+</script>
+</body>
+</html>

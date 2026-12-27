@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.15.1 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.16.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -19,6 +19,10 @@
 //    both (Shift + click switches all three); the tooltip shows what the row hides. A green +N after
 //    an imp row is how many of that imp are still ahead in the current Zone, and the value glows
 //    when you kill one.
+//    From Zone 181 (once you have cleared 180, which unlocks Masteries) a Dark Essence row shows the essence
+//    left in the Zone and, in green, how many enemies hold it: the game's own count from the Scryer tooltip,
+//    never which enemies. Settings > Mods can also put the number of drops on the Scryer button, or turn it
+//    off. It fades at 0 and goes away once you need no more essence for Masteries.
 //  * A strip under the grid with:
 //      - the coming Nature empowerments (Universe 1 from Z236), with "More" for the next 100 Zones
 //      - your carried Shields and Staffs: click one to equip it, hover for its mods. Both on one line
@@ -203,6 +207,16 @@ body.nfIcons0 .nfX2, .cellColorCurrent .nfX2, .cellColorBeaten .nfX2 { color: in
 .nfRow.nfSwap:hover { background: rgba(255, 255, 255, 0.06); }
 .nfImpLeft { flex: none; color: #68d391; font-size: 0.85em; }
 .nfImpLeft:empty { display: none; }
+.nfRow.nfFaded { opacity: 0.6; }
+/* Essence drops left, centered on top of the Scryer button so it stays clear of the buttons beside it. */
+#formation4 { position: relative; }
+.nfEssBadge {
+	position: absolute; z-index: 2; left: 50%; top: -0.9em; transform: translateX(-50%);
+	box-sizing: border-box; min-width: 1.36em; height: 1.36em; padding: 0 0.27em;
+	border-radius: 0.7em; background: #6b46c1; border: 1px solid #d6c8ff; color: #fff;
+	font-size: 0.69em; font-weight: bold; line-height: 1.18em; text-align: center; pointer-events: none;
+}
+.nfEssBadge.nfFaded { background: #4a4a4a; border-color: #8a8a8a; color: #ccc; }
 /* Kill glow: starts green and fades back to the normal text (no end keyframe, so it returns to
    whatever color the theme gives the panel). Flip: a short slide-in when a click swaps the row. */
 @keyframes nfPulse { 0%, 25% { color: #68d391; text-shadow: 0 0 4px #68d391, 0 0 8px rgba(104, 211, 145, 0.7); } }
@@ -599,7 +613,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			group: 'Bonus Panel',
 			titles: ['Bonus Panel: Off', 'Bonus Panel: On'],
 			fallback: 1,
-			description: 'The panel under the battle buttons with your exotic imp bonuses, Blacksmithery Zone, Radortle, Void Map drops and Void Maps. '
+			description: 'The panel under the battle buttons with your exotic imp bonuses, Blacksmithery Zone, Radortle, Void Map drops, Void Maps and Dark Essence. '
 				+ 'Left click a Magnimp, Venimp or Whipimp row to switch between the bonus, the kill count and both. '
 				+ 'A green +N after a row is how many of that imp are still ahead in the current Zone.',
 			onToggle: function () { applyBodyClasses(); },
@@ -634,6 +648,17 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			description: 'A bonus panel row with the cells cleared since your last Void Map, over the average cells between drops with your current shield and Golden Void. '
 				+ 'Left click it to switch to a countdown of the cells left in the drop cooldown, then the chance per cell once drops can happen. '
 				+ 'Hover it for the drop cooldown, the chance on the next cell, how many more cells to expect and what a better shield would change.',
+			onToggle: function () { updatePanel(); },
+		},
+		{
+			key: 'nfEssence',
+			group: 'Bonus Panel',
+			titles: ['Essence Left: Off', 'Essence Left: Panel', 'Essence Left: Panel + S'],
+			fallback: 1,
+			description: 'The Dark Essence left in your current Zone, from Zone 181 until you need no more for Masteries. '
+				+ 'Panel: a bonus panel row with the essence left, and a green +N for how many enemies hold it. '
+				+ 'Panel + S: also shows the number of enemies on the Scryer button. '
+				+ 'It is the same count as in the Scryer tooltip, so it does not tell you which enemies.',
 			onToggle: function () { updatePanel(); },
 		},
 		{ key: 'nfImpModeMagnimp', hidden: true, titles: ['bonus', 'count', 'both'], fallback: 0 },
@@ -1481,6 +1506,37 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		const s = game.stats.totalVoidMaps;
 		return game.global.totalVoidMaps > 0 || (!!s && (s.value > 0 || s.valueTotal > 0));
 	}
+	// Dark Essence: Universe 1 only, from Zone 181, once clearing Zone 180 has unlocked Masteries. Done when every
+	// Mastery is bought, or when you hold enough for the rest (the game throws away anything above that).
+	function essenceShown() {
+		const g = game.global;
+		return optionValue('nfEssence') !== 0 && g.universe === 1 && g.highestLevelCleared >= 180 && g.world > 180
+			&& countPurchasedTalents() < Object.keys(game.talents).length
+			&& g.spentEssence + g.essence < getTotalTalentCost();
+	}
+	// What a drop is worth on a normal enemy. The game's figure is for the current enemy, and a Mastery adds 50%
+	// on Corrupted and Healthy ones, so that Mastery is left out while asking (the game does not say who holds essence).
+	function essencePerDrop() {
+		const scry = game.talents.scry, had = scry.purchased;
+		scry.purchased = false;
+		try { return calculateScryingReward(); } finally { scry.purchased = had; }
+	}
+	function updateEssenceBadge() {
+		const button = document.getElementById('formation4');
+		if (!button) return;
+		let badge = button.querySelector('.nfEssBadge');
+		const want = optionValue('nfEssence') === 2 && essenceShown();
+		if (!want) { if (badge) badge.remove(); return; }
+		if (!badge) {
+			badge = document.createElement('span');
+			badge.className = 'nfEssBadge';
+			badge.setAttribute('aria-hidden', 'true');
+			button.appendChild(badge);
+		}
+		const drops = countRemainingEssenceDrops(), text = String(drops);
+		if (badge.textContent !== text) badge.textContent = text;
+		if (badge.classList.contains('nfFaded') !== !drops) badge.classList.toggle('nfFaded', !drops);
+	}
 	const ROWS = [
 		impRow('Magnimp', 'glyphicon glyphicon-magnet', function () { return 'loot from maps and Zones (compounding, not ' + heliumOrRadon() + ')'; }, 'Loot'),
 		impRow('Venimp', 'glyphicon glyphicon-baby-formula', function () { return 'Trimp breed speed (compounding)'; }, 'Breed speed'),
@@ -1516,6 +1572,21 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 				return 'You have ' + prettify(game.global.totalVoidMaps) + ' Void Map' + (game.global.totalVoidMaps === 1 ? '' : 's') + (stacks ? ', in ' + stacks + ' stack' + (stacks === 1 ? '' : 's') : '') + '.';
 			},
 		},
+		{
+			id: 'Essence', icon: 'icomoon icon-cloud3', kind: 'nfOther', label: 'Dark Essence', count: true,
+			show: essenceShown,
+			value: function () { return prettify(countRemainingEssenceDrops() * essencePerDrop()) + ' left'; },
+			grid: function () { const drops = countRemainingEssenceDrops(); return drops ? '+' + drops : ''; },
+			faded: function () { return !countRemainingEssenceDrops(); },
+			tip: function () {
+				const drops = countRemainingEssenceDrops();
+				return (drops ? drops + (drops === 1 ? ' enemy' : ' enemies') + ' left in this Zone hold' + (drops === 1 ? 's' : '') + ' Dark Essence, worth ' + prettify(essencePerDrop()) + ' each.'
+						+ (game.talents.scry.purchased ? '<br>Corrupted and Healthy enemies give 50% more, which is not counted here.' : '')
+					: 'No enemies left in this Zone hold Dark Essence.')
+					+ '<br>You have ' + prettify(game.global.essence) + ' to spend on Masteries.'
+					+ '<br>You only pick it up in Scryer Formation' + (game.global.uberNature === 'Wind' ? ' or Wind Formation' : '') + '.';
+			},
+		},
 	];
 
 	function showTip(event, title, text) {
@@ -1532,7 +1603,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			el.className = 'nfRow';
 			el.id = 'nfRow' + row.id;
 			el.innerHTML = '<span class="nfIcon ' + row.kind + ' ' + row.icon + '" aria-hidden="true"></span>' +
-				'<span class="nfValue"></span>' + (row.imp ? '<span class="nfImpLeft"></span>' : '');
+				'<span class="nfValue"></span>' + (row.imp || row.count ? '<span class="nfImpLeft"></span>' : '');
 			el.addEventListener('mouseover', function (e) { try { showTip(e, row.label, row.tip()); } catch (err) { /* game not ready */ } });
 			el.addEventListener('mouseout', function () { tooltip('hide'); });
 			if (row.imp) {
@@ -1589,6 +1660,11 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			any = true;
 			const v = el.querySelector('.nfValue');
 			if (v.textContent !== value) v.textContent = value;
+			if (row.count) {
+				const n = el.querySelector('.nfImpLeft'), faded = row.faded();
+				if (n.textContent !== grid) n.textContent = grid;
+				if (el.classList.contains('nfFaded') !== faded) el.classList.toggle('nfFaded', faded);
+			}
 			if (!row.imp) {
 				if (flipped && flipped.indexOf(row.id) !== -1) replayAnimation(v, 'nfFlip');
 				return;
@@ -1602,6 +1678,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			else if (before !== undefined && kills > before) replayAnimation(v, 'nfPulse');
 		});
 		if (panel.hidden !== !any) panel.hidden = !any;
+		updateEssenceBadge();
 	}
 
 	/* ------------------------------------------------------------------ Strip under the grid */
