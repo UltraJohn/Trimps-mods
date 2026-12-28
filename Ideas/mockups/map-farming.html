@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Map farming mockup</title>
+<!-- Needs the game's css/ and fonts/ folders (Steam install) beside this page. -->
+<link rel="stylesheet" href="css/bootstrap.css">
+<link rel="stylesheet" href="fonts/icomoon/style.css">
+<style>
+/* ===== page ===== */
+body { background: #000; color: #f3f5fb; font: 14px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 18px 28px 60px; margin: 0; }
+body.ns { background: #1d2335; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 6px; border-bottom: 1px solid #58637f; padding-bottom: 4px; }
+h3 { font-size: 15px; margin: 0 0 10px; font-weight: bold; }
+p.lead, .note { color: #b9c1d4; max-width: 900px; font-size: 14px; }
+.bar button, .submit button { background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 999px; padding: 2px 12px; margin-right: 6px; cursor: pointer; }
+.bar button.on, .submit button { background: #5a6cf2; border-color: #8d9bff; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, 791px); grid-gap: 16px; margin-top: 12px; }
+.opt, .play { background: #1b1b1b; border: 1px solid #555; border-radius: 8px; padding: 12px 14px; width: 791px; box-sizing: border-box; }
+body.ns .opt, body.ns .play { background: #242c3b; border-color: #4a5568; }
+.tag { display: inline-block; background: #8d9bff; color: #1a1a1a; font-weight: bold; border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.rec { display: inline-block; background: #23955f; color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+.desc { color: #b9c1d4; font-size: 13px; margin: 12px 0 0; }
+.cap { color: #b9c1d4; font-size: 12px; margin: 10px 0 4px; }
+.play label { font-weight: normal; margin: 0 14px 8px 0; font-size: 13px; }
+.play > div select, .submit textarea { color: #111; }
+.submit { margin-top: 14px; } .submit textarea { width: 100%; max-width: 640px; height: 64px; display: block; margin-bottom: 8px; }
+
+/* ===== the game's map chamber, measured in the Steam build at 1600 px wide ===== */
+.ch { width: 755px; background: #3c3c3d; color: #fff; font-size: 16px; position: relative; }
+.ch * { box-sizing: border-box; }
+.ch select, .ch input[type=number] { color: #000; font-size: 13px; }
+.row1, .row2, .row3 { background: rgba(0, 0, 0, .5); display: flex; text-align: center; position: relative; }
+.row1 { height: 52px; padding-top: 18px; } .row1 > div { width: 252px; }
+.ctl { position: absolute; left: 2px; top: 0; width: auto !important; font-size: 15px; white-space: nowrap; }
+.ctl span { margin-right: 4px; cursor: pointer; } .ctl .on { color: #109409; font-weight: bold; text-decoration: underline; }
+.lvl input { width: 53px; margin: 0 4px; height: 24px; }
+.create { background: #337ab7; height: 34px; line-height: 32px; font-size: 18px; border: 1px solid #000; cursor: pointer; }
+.row2 { height: 76px; font-size: 14.4px; } .row2 > div { width: 189px; padding: 4px 8px 0; }
+.row2 input { width: 100%; margin: 8px 0 2px; }
+.row3 { height: 57px; font-size: 14.4px; } .row3 > div { width: 189px; } .row3 > .e { width: 94px; } .row3 > .e2 { width: 126px; }
+.row3 > .p { width: 126px; }
+.sel { display: flex; height: 75px; font-size: 17.6px; text-align: center; padding-top: 6px; }
+.sel > div { width: 33.3%; } .sel u { display: inline-block; padding-top: 8px; }
+.sb { display: inline-block; padding: 0 7px; line-height: 26px; border: 1px solid #000; background: #5bc0de; cursor: pointer; } .sb.r { background: #d9534f; }
+.list { display: flex; flex-wrap: wrap; height: 190px; overflow: hidden; align-content: flex-start; }
+.m { width: 180px; height: 60px; margin: 1px; background: #777; border: 1px solid #000; font-size: 13px; line-height: 1.35; text-align: center; padding-top: 3px; cursor: pointer; }
+.m.u { background: #d00; } .m.on { box-shadow: inset 0 0 0 3px #8b2020; }
+body.ns .ch { background: #343c52; color: #f3f5fb; }
+body.ns .row1, body.ns .row2, body.ns .row3 { background: #3a4259; } body.ns .t { color: #b9c1d4; }
+body.ns .ctl span { color: #b9c1d4; } body.ns .ctl .on { color: #fff; background: #4552a0; border-radius: 4px; padding: 0 4px; text-decoration: none; }
+body.ns .create { background: #5a6cf2; border: 0; border-radius: 6px; line-height: 34px; }
+body.ns .ch select, body.ns .ch input[type=number] { background: #30384e; color: #f3f5fb; border: 1px solid #58637f; border-radius: 6px; }
+body.ns .sb { background: #3182ce; border: 0; border-radius: 6px; } body.ns .sb.r { background: #9b2c2c; } body.ns .sel u { text-decoration: none; }
+body.ns .m { background: #48526f; border-color: #58637f; border-radius: 6px; } body.ns .m.u { background: #9b2c2c; } body.ns .m.on { background: #4552a0; box-shadow: inset 0 0 0 2px #8d9bff; }
+
+/* ===== the mod (Chromium 69 safe: no flex gap) ===== */
+.fl { display: flex; align-items: center; height: 34px; padding: 0 8px; font-size: 16px; background: rgba(0, 0, 0, .3); border-top: 1px solid rgba(255, 255, 255, .15); white-space: nowrap; }
+.fl > * + * { margin-left: 10px; }
+.fl .txt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fl b, .mini b { color: #7dff8a; } .dim { opacity: .75; }
+.fb { flex: none; height: 25px; line-height: 23px; padding: 0 10px; border: 1px solid #000; background: #337ab7; color: #fff; cursor: pointer; font-size: 15px; user-select: none; }
+.fb.g { background: #449d44; } .fb.n { background: #555; } .fb.off { opacity: .55; pointer-events: none; }
+.old .txt b, .old.mini b { color: inherit; } .old .val { opacity: .5; } .warn { color: #f6c445; }
+.mini { font-size: 13px; line-height: 1.3; } .mini .fb { display: inline-block; font-size: 13px; height: 22px; line-height: 20px; margin-bottom: 3px; padding: 0 8px; }
+.mini .val, .txt .val { cursor: default; } .lnk { cursor: pointer; text-decoration: underline; }
+body.ns .fl { background: #30384e; border-top-color: #58637f; } body.ns .fl b, body.ns .mini b { color: #68d391; }
+body.ns .old .txt b, body.ns .old.mini b { color: inherit; } body.ns .warn { color: #e8b53f; }
+body.ns .fb { background: #5a6cf2; border-color: #8d9bff; border-radius: 6px; } body.ns .fb.g { background: #23955f; border-color: #23955f; } body.ns .fb.n { background: #48526f; border-color: #58637f; }
+.dt { background: #222; border: 1px solid #888; padding: 6px 10px 8px; font-size: 14px; }
+.over { position: relative; height: 0; z-index: 5; } .over .dt { position: absolute; left: 0; right: 0; box-shadow: 0 8px 18px rgba(0, 0, 0, .5); }
+.win { position: absolute; z-index: 9; left: 80px; right: 80px; top: 60px; } .win .dt { background: #d3d3d3; color: #333; border: 2px solid #00f; }
+.dt table { width: 100%; } .dt th, .dt td { text-align: right; padding: 1px 8px; } .dt th { font-weight: normal; opacity: .75; }
+.dt tr.best { background: rgba(80, 220, 110, .18); } .dt td.top { color: #7dff8a; font-weight: bold; } .win .dt td.top { color: #137a2a; }
+.dt tbody tr { cursor: pointer; } .dt tbody tr:hover { background: rgba(140, 160, 255, .2); }
+.dt .ft { font-size: 12px; opacity: .75; margin-top: 5px; } .dt h4 { text-align: center; font-size: 17px; margin: 2px 0 6px; }
+body.ns .dt, body.ns .win .dt { background: #252c3e; color: #f3f5fb; border: 1px solid #7783a8; border-radius: 0 0 8px 8px; } body.ns .win .dt { border-radius: 10px; }
+body.ns .dt td.top { color: #68d391; }
+</style>
+</head>
+<body class="ns">
+<h1>Map farming <span style="color:#b9c1d4;font-size:14px;font-weight:normal">mockup, Universe 1 map chamber at Zone 800</span></h1>
+<p class="lead">Based on zFarm by Grimy. Press a button in the map chamber and it works out which map level and stance give the most loot with your current army and map settings. Nothing is calculated until you press it. <b>The numbers here are made-up samples</b>, not the real maths.</p>
+<div class="bar">Theme: <button data-theme="ns" class="on">Nightshade</button><button data-theme="def">Game default</button></div>
+<div id="sections"></div>
+
+<h2>6. Try them together</h2>
+<div class="play">
+	<div id="selects"></div>
+	<div style="margin-bottom:10px"><label>Your army <select id="army"><option value="2">Struggling here</option><option value="0.05" selected>Comfortable here</option><option value="0.0005">Far too strong</option></select></label><label>Fragments for <select id="cap"><option value="0">no Extra Zones</option><option value="5" selected>up to +5</option><option value="10">up to +10</option></select></label></div>
+	<div id="demo"></div>
+	<p class="desc">Everything responds: press Calculate, then change Difficulty, Biome, Special Modifier or your army to see what happens to an old result. Click a row in the details to use that level instead.</p>
+	<p class="desc" id="log" style="color:#8ee6ad;min-height:19px"></p>
+	<div class="submit"><textarea id="notes" placeholder="Notes (optional)"></textarea><button id="copy">Copy my choices</button> <span id="copied" style="color:#8ee6ad"></span></div>
+</div>
+
+<script>
+var $ = function (i) { return document.getElementById(i); };
+var Z = 800;
+var O = {
+	place: { t: 'Where it goes', d: 'All three fit the real chamber at 1600 px wide.', o: [
+		['Its own line', 'Always in the same spot, with room for everything. Takes 34 px from the map list, about half a row of maps.'],
+		['In the empty corner', 'Uses the blank space beside Extra Zones, so nothing moves. The result has to be short, and it is hidden when you collapse the map settings.'],
+		['Icon by the presets', 'Only a small calculator icon until you use it; the line appears with the result. Tidiest, but the list moves when it appears.']] },
+	text: { t: 'What the result says', d: 'In the empty corner (1B) only the level and stance fit, whichever you pick here.', o: [
+		['Level and stance', 'Just the answer.'],
+		['With the runner-up', 'Also how close second place is, so you know when a cheaper level is nearly as good.'],
+		['zFarm\'s sentence', 'Same information in zFarm\'s own words. Longer to read.']] },
+	detail: { t: 'The full table', d: 'Every sensible level with its loot, speed and total per stance. Click a row to use that level.', o: [
+		['Folds open over the map list', 'Opens under the line and covers the list for a moment, so nothing shifts.'],
+		['Opens in a window', 'Like the game\'s own pop-ups. Covers the map settings while it is open.'],
+		['No table', 'Only the answer. You could not see how the other levels compare.']] },
+	use: { t: 'Using the answer', d: 'None of these spend fragments. Create stays your click.', o: [
+		['Fill in the level', 'Use sets Level and Extra Zones for you. Your saved presets are not changed.'],
+		['Fill in, or select a map you own', 'Same, but if you already have a map of that level the button selects it, so you do not pay for another. It says which one it will do.'],
+		['No button', 'It only tells you; you set the level yourself.']] },
+	stale: { t: 'When something changes after calculating', d: 'It only runs when you press it, so an answer can get old: you change a map setting, or your attack goes up.', o: [
+		['Fade it and say so', 'The old answer stays readable, faded, with a reminder. You decide when to run it again.'],
+		['Clear it', 'Never shows an old answer, but it disappears after every small change.'],
+		['Leave it', 'No reminder. Quietest, but you could farm on an outdated answer.']] }
+};
+var KEYS = Object.keys(O), REC = { place: 0, text: 1, detail: 0, use: 1, stale: 0 };
+var OWNED = [['Weird Glacier', 805, 'P'], ['Fiery Gardens', 803, 'P, LMC'], ['Calm Tunnel', 801, 'P'], ['Weird Mineshaft', 800, 'P'], ['Bionic Wonderland', 800, 'P, FA', 1], ['The Wall', 15, '', 1], ['The Prison', 80, '', 1], ['Tricky Paradise', 6, '']];
+
+/* sample numbers only: a rough curve, not the game's formulas */
+function sample(s) {
+	var hit = { fa: .2 }[s.spec] || .3, bio = { Mountain: 1.15, Forest: 1.05, Sea: 1, Depths: 1.02, Gardens: 1, Random: 1.05 }[s.biome], rows = [];
+	for (var l = Z + s.cap; l > Z - 14; l--) {
+		var loot = l < Z ? Math.pow(.8, Z - 1 - l) : Math.pow(1.1, l - Z), h = s.army * bio * (1.6 - s.diff * .06) * Math.pow(1.99, l - Z);
+		var d = 1 / (.23 + hit * h), x = 1 / (.23 + hit * h * 8);
+		rows.push({ l: l, loot: loot * 100, D: d, Dt: d * loot * 100, S: x, St: x * loot * 200 });
+	}
+	var top = Math.max.apply(null, rows.map(function (r) { return Math.max(r.Dt, r.St); }));
+	rows = rows.filter(function (r) { return Math.max(r.Dt, r.St) > top * .8; });
+	var rank = rows.slice().sort(function (a, b) { return Math.max(b.Dt, b.St) - Math.max(a.Dt, a.St); });
+	var name = function (r) { return r && { l: r.l, st: r.St > r.Dt ? 'S' : 'D', v: Math.max(r.Dt, r.St) }; };
+	return { rows: rows, a: name(rank[0]), b: name(rank[1]) };
+}
+function lv(l) { return l + (l > Z ? ' (+' + (l - Z) + ')' : ''); }
+function answer(s, c) {
+	var r = s.res, a = r.a, b = r.b, p = b ? (a.v / b.v - 1) * 100 : 0, best = '<b>' + lv(a.l) + ' in ' + a.st + '</b>';
+	if (c.text === 0) return 'Best farm: ' + best;
+	if (c.text === 1) return 'Best farm: ' + best + (b ? ' <span class="dim">· ' + (p < .05 ? 'level with ' : p.toFixed(1) + '% better than ') + lv(b.l) + ' in ' + b.st + '</span>' : '');
+	var adv = ['', 'probably ', '', 'really ', 'definitely '][Math.min(Math.floor(p / 2), 4)];
+	return 'You should ' + adv + 'farm on ' + best + (b ? (p < 2 ? ' or ' + b.l + ' in ' + b.st + '.' : '. It’s ' + p.toFixed(1) + '% better than ' + b.l + '.') : '.');
+}
+function owned(l) { return OWNED.filter(function (m) { return m[1] === l && !m[3]; })[0]; }
+function useBtn(s, c) { return c.use === 2 ? '' : '<span class="fb g" data-do="use">' + (c.use === 1 && owned(s.res.a.l) ? 'Select map' : 'Use') + '</span>'; }
+function table(s, win) {
+	return '<div class="dt">' + (win ? '<h4>Map farming</h4>' : '') + '<table><thead><tr><th>Level</th><th>Base loot</th><th>D cells/s</th><th>D total</th><th>S cells/s</th><th>S total</th></tr></thead><tbody>' + s.res.rows.map(function (r) {
+		var a = s.res.a, t = function (k) { return '<td' + (r.l === a.l && k === a.st ? ' class="top"' : '') + '>' + r[k + 't'].toFixed(0) + '</td>'; };
+		return '<tr data-row="' + r.l + '"' + (r.l === a.l ? ' class="best"' : '') + '><td>' + lv(r.l) + '</td><td>' + r.loot.toFixed(0) + '%</td><td>' + r.D.toFixed(2) + '</td>' + t('D') + '<td>' + r.S.toFixed(2) + '</td>' + t('S') + '</tr>';
+	}).join('') + '</tbody></table><div class="ft">Loot perks, staffs and imps are left out: they raise every level alike.' + (win ? ' <span class="lnk" data-do="details">Close</span>' : '') + '</div></div>';
+}
+function line(s, c) {
+	var res = s.res, gone = res && s.old && c.stale === 1, old = res && s.old && c.stale === 0;
+	if (gone) res = null;
+	if (c.place === 2 && !res && !s.busy) return '';
+	var h = c.place === 2 && !old ? '' : '<span class="fb' + (s.busy ? ' off' : '') + (res && !old ? ' n' : '') + '" data-do="calc">' + (s.busy ? 'Calculating…' : res ? 'Recalculate' : 'Calculate') + '</span>';
+	var t = s.busy ? '<span class="dim">Trying each map level…</span>' : res ? '<span class="val">' + answer(s, c) + '</span>' + (old ? ' <span class="warn">· outdated</span>' : '') : '<span class="dim">Find the best level to farm</span>';
+	return '<div class="fl' + (old ? ' old' : '') + '">' + h + '<span class="txt">' + t + '</span>' + (res && !s.busy ? useBtn(s, c) + (c.detail === 2 ? '' : '<span class="fb n" data-do="details">Details ' + (s.open && c.detail === 0 ? '▴' : '▾') + '</span>') : '') + '</div>' + (res && s.open && c.detail === 0 && !s.busy ? '<div class="over">' + table(s) + '</div>' : '');
+}
+function mini(s, c) {
+	var res = s.res && !(s.old && c.stale === 1) ? s.res : null, old = res && s.old && c.stale === 0;
+	return '<div class="mini' + (old ? ' old' : '') + '"><span class="fb' + (s.busy ? ' off' : '') + '" data-do="calc">' + (s.busy ? 'Working…' : 'Best farm') + '</span><br>' + (res && !s.busy ? '<span class="val"><b' + (c.use === 2 ? '' : ' class="lnk" data-do="use"') + '>' + res.a.l + ' in ' + res.a.st + '</b></span>' + (old ? ' <span class="warn">old</span>' : c.detail === 2 ? '' : ' <span class="lnk" data-do="details">more</span>') : '&nbsp;') + '</div>';
+}
+function pick(id, list, v) { return '<select data-set="' + id + '">' + list.map(function (x) { return '<option value="' + x[0] + '"' + (String(x[0]) === String(v) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'; }
+function chamber(s, c, full) {
+	var ex = []; for (var i = 0; i <= 10; i++) ex.push([i, '+' + i + ' (Zone ' + (Z + i) + ')']);
+	var over = c.place === 1 && s.res && s.open && c.detail === 0 && !s.busy && !(s.old && c.stale === 1) ? '<div class="over">' + table(s) + '</div>' : '';
+	var h = '<div class="row1"><div class="ctl"><span class="on">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span class="icomoon icon-save"></span><span class="icomoon icon-refresh"></span><span class="icomoon icon-trash-o" style="color:#d9534f"></span>' + (c.place === 2 ? '<span class="icomoon icon-calculator" data-do="calc" title="Find the best level to farm" style="color:#8ee6ad;margin-left:6px"></span>' : '') + '</div><div class="lvl">Level <input type="number" data-set="level" value="' + s.level + '"></div><div>35.4e66 Fragments</div><div class="create" data-do="create">Create</div></div>'
+		+ '<div class="row2"><div><span class="t">Loot</span><input type="range" min="0" max="9" value="9"></div><div><span class="t">Size</span><input type="range" min="0" max="9" value="9"></div><div><span class="t">Difficulty</span><input type="range" min="0" max="9" value="' + s.diff + '" data-set="diff"></div><div><span class="t">Biome</span><br>' + pick('biome', ['Random', 'Mountain', 'Forest', 'Sea', 'Depths', 'Gardens'].map(function (x) { return [x, x]; }), s.biome) + '</div></div>'
+		+ '<div class="row3"><div class="e2"></div><div><span class="t">Special Modifier</span><br>' + pick('spec', [['0', 'None'], ['fa', 'Fast Attacks'], ['lmc', 'Large Metal Cache']], s.spec) + '</div><div class="p"><span class="t">Perfect Sliders</span><br><span class="icomoon icon-checkbox-unchecked"></span></div><div><span class="t">Extra Zones</span><br>' + pick('extra', ex, s.extra) + '</div><div class="e2">' + (c.place === 1 ? mini(s, c) : '') + '</div></div>'
+		+ (c.place === 1 ? over : line(s, c));
+	var m = OWNED[s.map];
+	if (full) h += '<div class="sel"><div><u>' + m[0] + '</u></div><div>Items 0 &nbsp; Resource Metal<br><span class="sb">Run Map</span> <span class="sb r">Recycle Map</span></div><div style="font-size:15px;line-height:1.35">Size 20<br>Difficulty 75%<br>Loot 160%</div></div><div class="list">' + OWNED.map(function (x, i) { return '<div class="m' + (x[3] ? ' u' : '') + (i === s.map ? ' on' : '') + '" data-map="' + i + '">' + x[0] + '<br>Level ' + x[1] + (x[2] ? ' (' + x[2] + ')' : '') + '<br>160% &nbsp;20 &nbsp;75%</div>'; }).join('') + '</div>';
+	if (s.res && s.open && c.detail === 1 && !(s.old && c.stale === 1)) h += '<div class="win">' + table(s, 1) + '</div>';
+	return '<div class="ch">' + h + '</div>';
+}
+
+/* option cards */
+function base(o) { var s = { level: Z, extra: 0, diff: 9, biome: 'Random', spec: 'lmc', army: .05, cap: 5, map: 3 }; for (var k in o) s[k] = o[k]; if (s.done) s.res = sample(s); return s; }
+function cfg(k, i) { var c = {}; KEYS.forEach(function (x) { c[x] = REC[x]; }); c[k] = i; return c; }
+function bare(s, c) { return '<div class="ch">' + line(s, c) + '</div>'; }
+function st(cap, h) { return '<div class="cap">' + cap + '</div>' + h; }
+function card(k, i) {
+	var c = cfg(k, i), h = '';
+	if (k === 'place') h = st('Before', chamber(base(), c, 0)) + st('After pressing it', chamber(base({ done: 1 }), c, 0));
+	if (k === 'text') h = st('Clear winner', bare(base({ done: 1, army: .05 }), c)) + st('Close call', bare(base({ done: 1, cap: 3, army: .004 }), c));
+	if (k === 'detail') h = chamber(base({ done: 1, open: 1 }), c, 1);
+	if (k === 'use') h = st('You have no map of that level', bare(base({ done: 1, cap: 4, army: .0005 }), c)) + st('You already own one', bare(base({ done: 1, cap: 3, army: .0005 }), c));
+	if (k === 'stale') h = st('Just calculated', bare(base({ done: 1 }), c)) + st('Then you change Difficulty', bare(base({ done: 1, old: 1 }), c));
+	return '<div class="opt"><h3><span class="tag">' + 'ABC'[i] + '</span>' + O[k].o[i][0] + (REC[k] === i ? '<span class="rec">my pick</span>' : '') + '</h3><div style="pointer-events:none">' + h + '</div><p class="desc">' + O[k].o[i][1] + '</p></div>';
+}
+$('sections').innerHTML = KEYS.map(function (k, n) { return '<h2>' + (n + 1) + '. ' + O[k].t + '</h2><p class="note">' + O[k].d + '</p><div class="opts">' + O[k].o.map(function (o, i) { return card(k, i); }).join('') + '</div>'; }).join('');
+
+/* demo */
+$('selects').innerHTML = KEYS.map(function (k) { return '<label>' + O[k].t + ' <select id="x_' + k + '">' + O[k].o.map(function (o, i) { return '<option value="' + i + '"' + (REC[k] === i ? ' selected' : '') + '>' + 'ABC'[i] + ' – ' + o[0] + '</option>'; }).join('') + '</select></label>'; }).join('');
+var S = base();
+function now() { var c = {}; KEYS.forEach(function (k) { c[k] = +$('x_' + k).value; }); return c; }
+function draw() { $('demo').innerHTML = chamber(S, now(), 1); }
+function log(t) { $('log').textContent = t; }
+function changed() { if (S.res) S.old = 1; if (S.busy) { clearTimeout(S.busy); S.busy = 0; } draw(); }
+function fill(l) {
+	var i = OWNED.indexOf(owned(l));
+	if (now().use === 1 && i >= 0) { S.map = i; log('Selected ' + OWNED[i][0] + ', the level ' + l + ' map you own.'); }
+	else { S.level = Math.min(l, Z); S.extra = Math.max(0, l - Z); log('Filled in level ' + lv(l) + '. No fragments spent; press Create when ready.'); }
+	S.open = 0; draw();
+}
+$('demo').onclick = function (e) {
+	var t = e.target.closest('[data-do],[data-row],[data-map]'); if (!t) return;
+	var d = t.dataset;
+	if (d.row) { if (now().use !== 2) fill(+d.row); return; }
+	if (d.map) { S.map = +d.map; draw(); return; }
+	if (d.do === 'calc' && !S.busy) { log(''); S.busy = setTimeout(function () { S.busy = 0; S.old = 0; S.res = sample(S); draw(); }, 400); draw(); }
+	if (d.do === 'details') { S.open = !S.open; draw(); }
+	if (d.do === 'use') fill(S.res.a.l);
+	if (d.do === 'create') log('Create is the game\'s own button; the mod never presses it.');
+};
+$('demo').onchange = function (e) {
+	var k = e.target.dataset.set; if (!k) return;
+	S[k] = k === 'biome' || k === 'spec' ? e.target.value : +e.target.value;
+	if (k === 'level' || k === 'extra') draw(); else changed();
+};
+$('army').onchange = function () { S.army = +this.value; changed(); };
+$('cap').onchange = function () { S.cap = +this.value; changed(); };
+KEYS.forEach(function (k) { $('x_' + k).onchange = draw; });
+document.querySelectorAll('[data-theme]').forEach(function (b) { b.onclick = function () {
+	document.body.classList.toggle('ns', b.dataset.theme === 'ns');
+	document.querySelectorAll('[data-theme]').forEach(function (o) { o.classList.toggle('on', o === b); });
+}; });
+$('copy').onclick = function () {
+	var t = 'Map farming choices:\n' + KEYS.map(function (k, i) { return (i + 1) + '. ' + O[k].t + ': ' + $('x_' + k).options[$('x_' + k).selectedIndex].text; }).join('\n') + ($('notes').value.trim() ? '\nNotes: ' + $('notes').value.trim() : '');
+	var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+	var ok = document.execCommand('copy'); a.remove();
+	$('copied').textContent = ok ? 'Copied, paste it into the chat.' : 'Could not copy: ' + t;
+};
+draw();
+</script>
+</body>
+</html>
