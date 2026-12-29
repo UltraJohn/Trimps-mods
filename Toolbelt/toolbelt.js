@@ -1,4 +1,4 @@
-// Trimps – Toolbelt 2.16.0 (Steam mod, formerly Nice Features)
+// Trimps – Toolbelt 2.17.0 (Steam mod, formerly Nice Features)
 //
 // Steam port of the old "Trimps Visual Overhaul" userscript:
 //  * Icons on the enemy grid showing where exotic imps (Magnimp, Goblimp, Chronoimp…) and
@@ -73,10 +73,10 @@
 //    A yellow outline and a line in the tooltip show what is waiting. Prestiges are AutoPrestige's, so they
 //    don't wait. Nothing is recorded: your highest Zone is always one behind while you are in new Zones.
 //    Unique map upgrades (Bounty) don't wait if your last portal was at or past the map's level.
-//  * Housing highlight (Settings > Mods, on by default): the housing building with the lowest cost
+//  * Housing highlight (Settings > Mods, No Auto by default): the housing building with the lowest cost
 //    per Trimp gets the same highlight as the game's Highlight Equipment. Compared by gems per Trimp
-//    once gem housing is unlocked, by food per Trimp before that. It can be set to hide while
-//    AutoStructure is on.
+//    once gem housing is unlocked, by food per Trimp before that. No Auto hides it while
+//    AutoStructure is on; On always shows it.
 //  * Heirloom drops list (Settings > Mods: Heirloom List, Compact by default): the game's "You Found an Heirloom!"
 //    popup shows only the newest drop. When more drop while it's open (Void Maps in a row), the
 //    earlier ones are listed under it, newest first; hover one for its full tooltip. Follows the
@@ -768,15 +768,18 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 			onToggle: function () { refreshWaiting(); },
 		},
 		{
-			key: 'nfHousing',
+			key: 'nfBestHousing',
 			group: 'Upgrades & Popups',
-			titles: ['Best Housing: Off', 'Best Housing: On', 'Best Housing: No Auto'],
+			// No Auto comes second because the game colours that value's button green.
+			titles: ['Best Housing: Off', 'Best Housing: No Auto', 'Best Housing: On'],
 			fallback: 1,
 			description: 'Highlights the housing building that gives the most Trimps for its cost, the same way Highlight Equipment does for equipment. '
 				+ 'Housing is compared by gems per Trimp once a building that costs gems is unlocked, and by food per Trimp before that. '
-				+ 'No Auto hides the highlight while AutoStructure is on, since it buys housing for you.',
+				+ 'No Auto hides the highlight while AutoStructure is on, since it buys housing for you. On always shows it.',
 			onToggle: function () { refreshHousing(); },
 		},
+		// Best Housing before 2.17.0, only kept to carry a saved choice over (see moveOldHousing).
+		{ key: 'nfHousing', hidden: true, titles: ['off', 'on', 'no auto', 'moved'], fallback: 3 },
 		{
 			key: 'nfRightClick',
 			group: 'Keys & Mouse',
@@ -968,13 +971,22 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 	// (Hut and House drop out then), or food before any gem housing is unlocked. Prices come from the
 	// game's getBuildingItemPrice; the Resourceful discount is the same for every building, so it is left out.
 	function housingOn() {
-		const mode = optionValue('nfHousing');
+		const mode = optionValue('nfBestHousing'); // 0 Off, 1 No Auto, 2 On
 		if (mode === 0) return false;
-		if (mode === 2) {
+		if (mode === 1) {
 			const auto = game.global.universe === 2 ? game.global.autoStructureSettingU2 : game.global.autoStructureSetting;
 			if (auto && auto.enabled) return false;
 		}
 		return true;
+	}
+	// A save from before 2.17.0 has its choice in nfHousing. Off stays off; the rest get No Auto, also On,
+	// since that was the default and a save does not tell if it was picked.
+	function moveOldHousing() {
+		const old = optionValue('nfHousing');
+		if (old === 3 || !window.TrimpsModLoader) return;
+		TrimpsModLoader.setValue('nfBestHousing', old === 0 ? 0 : 1);
+		TrimpsModLoader.setValue('nfHousing', 3);
+		refreshHousing();
 	}
 	function housingList() {
 		return Object.keys(game.buildings).filter(function (name) {
@@ -2658,6 +2670,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		});
 		waitWrapped = wrap('autoBuyUpgrade', null, function (args) { return waitsForYou(args[0]); });
 		registerOptions();
+		moveOldHousing();
 		applyBodyClasses();
 		warnChanged();
 		// Capture phase on window runs before the game's own key handler on document.
@@ -2667,7 +2680,7 @@ body.nfLightTip .nfStoryZone { background: rgba(91, 75, 196, 0.14); border-color
 		// Panel and strip values change in many places in the game, so refresh them once a
 		// second. Visibility too, for a save loaded straight into the map chooser.
 		setInterval(function () {
-			try { updatePanel(); updateStrip(); updateStripVisibility(); applyBodyClasses(); checkDropsClosed(); } catch (e) { console.error('[Toolbelt]', e); }
+			try { moveOldHousing(); updatePanel(); updateStrip(); updateStripVisibility(); applyBodyClasses(); checkDropsClosed(); } catch (e) { console.error('[Toolbelt]', e); }
 		}, 1000);
 		updatePanel();
 		updateStrip();
