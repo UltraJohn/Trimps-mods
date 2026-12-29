@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Spire look mockup</title>
+<!-- Needs the game's css/ and fonts/ folders (Steam install) beside this page. -->
+<link rel="stylesheet" href="css/bootstrap.css">
+<link rel="stylesheet" href="fonts/icomoon/style.css">
+<style>
+/* ===== page ===== */
+body { background: #26262e; color: #f3f5fb; font: 14px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 18px 28px 60px; margin: 0; }
+body.ns { background: #1d2335; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 6px; border-bottom: 1px solid #58637f; padding-bottom: 4px; }
+h3 { font-size: 15px; margin: 0 0 12px; font-weight: bold; }
+p.lead, .note { color: #c3cadb; max-width: 980px; }
+.note { font-size: 13px; }
+.bar button, .submit button { background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 999px; padding: 2px 12px; margin-right: 6px; cursor: pointer; }
+.bar button.on, .submit button { background: #5a6cf2; border-color: #8d9bff; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); grid-gap: 16px; margin-top: 12px; }
+.opt, .play { background: #4b4b53; border: 1px solid #777; border-radius: 8px; padding: 12px 14px; }
+body.ns .opt, body.ns .play { background: #343c52; border-color: #58637f; }
+.tag { display: inline-block; background: #8d9bff; color: #1a1a1a; border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.rec { display: inline-block; background: #1c7c4f; color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+.desc { color: #e0e4ee; font-size: 13px; margin: 10px 0 0; }
+.play label { font-weight: normal; margin: 0 14px 10px 0; font-size: 13px; }
+.play select, .submit textarea { color: #111; }
+.play input[type=range] { display: inline-block; width: 220px; vertical-align: middle; }
+.submit textarea { width: 100%; max-width: 640px; height: 60px; display: block; margin: 6px 0 8px; }
+.submit { margin-top: 16px; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ===== the game's battle panel, sizes from the Steam build at 1600x900 ===== */
+.bpanel { display: flex; align-items: flex-start; --h: 21px; --f: 10.5px; --s: 11.5px; }
+.bpanel .side { flex: 0 0 92px; margin-right: 8px; text-align: center; font-size: var(--s); line-height: 1.43; }
+.bpanel .main { flex: 1; min-width: 0; }
+#demo .bpanel { --h: 33.5px; --f: 15.4px; --s: 17.6px; width: 911px; max-width: 100%; }
+#demo .bpanel .side { flex-basis: 154px; margin-right: 15px; }
+.side > div { padding: 3px 2px; margin-bottom: 3px; color: #fff; border-radius: 2px; }
+.side .t { background: rgba(0, 0, 0, .3); padding: 6px 2px; }
+body.ns .side > div { border-radius: 6px; } body.ns .side .t { background: #30384e; }
+.g { position: relative; background: rgba(255, 255, 255, .25); font-size: var(--f); color: #000; }
+.r { display: flex; }
+.c { flex: 0 0 10%; height: var(--h); border: 1px solid #000; display: flex; align-items: center; justify-content: center; background-color: #928DAD; line-height: 1; }
+.c.k { background: #2E0854; color: #ddf; }
+.c.snow { color: #0082bc; background: linear-gradient(45deg, rgba(255,255,255,.8), rgba(189,255,255,.8)); }
+.c.k.snow { color: #6082bc; background: linear-gradient(45deg, rgba(255,255,255,.8), rgba(221,175,255,.8)); }
+body.ns .c { border-color: #283044; background-color: #718096; } body.ns .c.k { background: #3a2a6e; color: #e9d8fd; }
+.c .m { color: #f2b600; } .c .b { color: #b4a7f5; } .c .x { color: #ff4fd8; } .c:not(.k):not(.snow) .m { color: #ffe08a; }
+.c:not(.k):not(.snow) .b { color: #35208c; } .c:not(.k):not(.snow) .x { color: #7a0060; }
+.c.done, body.ns .c.done { color: #000; } .c.done i { color: inherit !important; }
+.c.cur, body.ns .c.cur { color: #000; } .c.cur i { color: inherit !important; }
+
+/* ===== the mod (Chromium 69 safe: no flex gap, :is, aspect-ratio) ===== */
+.sf { position: relative; }
+.sf > .w { position: absolute; background-repeat: round; pointer-events: none; }
+.thin { padding: 4px; background: var(--base); box-shadow: 0 0 9px 1px var(--glow); border-radius: 3px; }
+.wall { padding: 12px; } .tower { padding: 24px 12px 14px; } .turret { padding: 42px 14px 14px; }
+.arc { padding: 10px; background: #17131f; border: 1px solid #d9a93a; box-shadow: inset 0 0 0 3px #17131f, inset 0 0 0 4px #d9a93a, 0 0 10px var(--glow); }
+.arc > .q { position: absolute; width: 15px; height: 15px; background: #d9a93a; border: 3px solid #17131f; box-shadow: 0 0 0 1px #d9a93a; transform: rotate(45deg); }
+.num { padding-left: 24px !important; }
+.lamp { position: absolute; width: 12px; height: 18px; margin-top: -9px; background-size: 100% 100%; }
+.lamp.lit { filter: drop-shadow(0 0 4px var(--flame)); }
+.lamp.now { animation: flick 1.3s infinite; }
+@keyframes flick { 0%, 100% { opacity: 1; } 45% { opacity: .55; } 70% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .lamp.now { animation: none; } }
+.dot { position: absolute; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #222; border: 1px solid #000; }
+.dot.lit { background: var(--flame); box-shadow: 0 0 6px 1px var(--flame); }
+.rise { position: absolute; background: linear-gradient(to top, transparent, var(--flame)); opacity: .75; }
+.rise.b { border-top: 2px solid #fff3c4; box-shadow: 0 -2px 8px var(--flame); }
+.fl { position: absolute; left: 0; width: 24px; text-align: center; font: bold 11px/16px Georgia, serif; margin-top: -8px; color: #fff; opacity: .75; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+.fl.lit { color: #ffd76a; opacity: 1; }
+.plaque { position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; padding: 0 18px; white-space: nowrap; font: bold 13px/20px Georgia, "Times New Roman", serif; letter-spacing: 2px; color: #ffe9b0; background: #2a2338; border: 1px solid #d9a93a; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.side .st { background: var(--dark); border: 1px solid var(--light); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); font-family: Georgia, serif; padding: 5px 2px; }
+.st small { display: block; font: .8em/1.35 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #f3f0ff; }
+.pips { display: flex; justify-content: center; padding: 3px 0 1px; } .pips u { width: 5px; height: 8px; margin: 0 1px; background: #7fe0a4; border-radius: 1px; } .pips u.x { background: #000; opacity: .55; }
+.c.brick { box-shadow: inset 1px 1px 0 rgba(255,255,255,.4), inset -2px -2px 0 rgba(0,0,0,.25); }
+.c.ring { position: relative; z-index: 1; box-shadow: inset 0 0 0 2px #ffcf4a; }
+.c.boss { position: relative; z-index: 1; background: #6b0f1a !important; box-shadow: inset 0 0 0 2px #ffcf4a, 0 0 9px 2px #ff5a3c; color: #ffe9b0; } .c.boss i { color: #ffe9b0 !important; }
+.flag { position: absolute; right: 7%; z-index: 2; width: 18px; height: 24px; background-size: 100% 100%; }
+</style>
+</head>
+<body>
+<h1>Spire look</h1>
+<p class="lead">Every picture uses the cells from your save (Spire I, Zone 200), shown with 43 cells cleared. The game's own Spire tint is a grey-violet on uncleared cells, and Trimpmas snow is covering it right now. The live version is in <a href="#try" style="color:#b6c0ff">section 7</a>.</p>
+<div class="bar">Theme: <button data-theme="def" class="on">Game default</button><button data-theme="ns">Nightshade</button></div>
+<div id="sections"></div>
+<h2 id="try">7. Try them together</h2>
+<div class="play">
+	<div id="selects"></div>
+	<div id="situ" style="margin-bottom:10px">
+		<label>Cells cleared <input type="range" id="cells" min="0" max="99" value="43"> <span id="cellsN">43</span></label>
+		<label>Trimp groups lost <select id="lost"><option>0</option><option selected>3</option><option>8</option></select></label>
+		<label>Spire <select id="spire"><option value="1">I</option><option value="2">II</option><option value="3">III</option><option value="4">IV</option><option value="5">V</option></select></label>
+		<label><input type="checkbox" id="snow" checked> Trimpmas snow</label>
+	</div>
+	<div id="demo"></div>
+	<div class="submit">
+		<label for="notes">Notes</label>
+		<textarea id="notes" placeholder="Anything to change?"></textarea>
+		<button id="copy">Copy my choices</button> <span id="copied"></span>
+	</div>
+</div>
+<script>
+/* cells of the save: icon code + c when Corrupted (small Toolbelt corner icons left out) */
+var CELLS = '0 1c 2 3 4c 0c 3c 0 1c 6c 6 7c 8 3 0 3 8 9c ac bc c d e f 3 c 3 0 8 6 e 3 0 c f 3 0 3 f g h h h e c 3 f e c 3 3 f 0 3 0 e 0 c f g 3 3 3 0 h e c h f g f 3 0 c h e f 3 3 g 0 c h f e 3 3 f c 0 3 e 3 f f 3 h c 0 6'.split(' ');
+var G = 'glyphicon glyphicon-', I = { 1: G + 'tree-deciduous', 2: G + 'apple', 3: 'icomoon icon-safe m', 4: 'icomoon icon-cubes', 6: G + 'book b', 7: G + 'apple', 8: 'icomoon icon-cubes', 9: G + 'th', a: G + 'gift', b: 'icomoon icon-make-group x', c: G + 'tree-deciduous', d: G + 'th', e: G + 'apple', f: 'icomoon icon-cubes', g: G + 'book x', h: G + 'th' };
+var ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
+// base, light, dark, mortar, glow, flame
+var PAL = {
+	violet: ['#7d76a0', '#a9a3c9', '#4d4668', '#2b263c', '#a99cff', '#ffa126'],
+	grey: ['#85857f', '#b0b0a8', '#55554f', '#2c2c29', '#e6e2cf', '#ffa126'],
+	obsidian: ['#2f2940', '#5b4f7d', '#1c1728', '#0b0811', '#9b5cff', '#b77bff'],
+	s2: ['#4f8a8c', '#83bcbc', '#2b5557', '#163133', '#6fe8e4', '#5ff0e0'],
+	s3: ['#96555c', '#c78a8c', '#5f2b33', '#33151a', '#ff7a7a', '#ff6a3c'],
+	s4: ['#a1824a', '#d1b57c', '#64491f', '#35260e', '#ffd873', '#ffc93c'],
+	s5: ['#7d9cba', '#bcd6ec', '#436080', '#21344a', '#b5e2ff', '#8fd6ff']
+};
+var D = [
+	{ id: 'frame', name: 'Border around the grid', intro: 'Drawn only around the outside, as you described. It disappears in maps and when you leave the Spire.', o: [
+		['none', 'None', 'The game as it is, for comparison.'],
+		['thin', 'Glowing edge', 'A 4px line with a soft glow. Takes almost no room, but reads as a highlight more than as a place.'],
+		['wall', 'Stone wall', 'Masonry on all four sides, 12px thick.'],
+		['tower', 'Tower', 'Stone walls, battlements along the top and a wider foundation. You climb the grid from bottom to top, so it matches how a Spire plays. Moves the grid down 24px.', 1],
+		['turret', 'Castle turrets', 'The tower with a roofed turret on each corner. The most flavour, and the most room: 42px on top.'],
+		['arc', 'Arcane frame', 'Dark metal with gold lines and corner studs. More magical than a building.']] },
+	{ id: 'stone', name: 'Colour', intro: 'Used for the border and the title box.', o: [
+		['violet', 'Violet stone', 'Built from the game\'s own Spire cell colour, so it fits what is there.'],
+		['grey', 'Grey stone', 'Plain castle stone. Blends into the game\'s grey panels a little.'],
+		['obsidian', 'Obsidian', 'Near-black stone with violet flames. The strongest contrast with the cells.'],
+		['per', 'Changes per Spire', 'I violet, II teal, III crimson, IV gold, V ice. Shown here as Spire III; change the Spire in section 7.', 1]] },
+	{ id: 'prog', name: 'Progress on the walls', intro: 'Each finished row of 10 counts as a Spire Row, which gives +2% loot and helium (+3% with the Still Rowing mastery), so rows are worth showing.', o: [
+		['none', 'None', 'The border is only decoration.'],
+		['torch', 'Torches', 'A pair of torches per row. They light when the row is finished, and the row you are on flickers.', 1],
+		['rise', 'Rising light', 'The walls glow up to the row you are on.'],
+		['num', 'Row numbers', '1 to 10 carved in the left wall, turning gold when finished. Clearest, but the wall gets 12px wider.']] },
+	{ id: 'title', name: 'Title', intro: 'The game only swaps the word Zone for Spire. It ends your attempt after 10 lost groups of Trimps, but shows that count only when you hover.', o: [
+		['game', 'As in the game', 'The word Spire in the usual box.'],
+		['stone', 'Stone title', 'Spire number and the row you are on.'],
+		['lives', 'Stone title with groups left', 'Also a pip for each of your 10 groups, going dark as they die.', 1],
+		['plaque', 'Plaque on the wall', 'A name plate over the grid. The box on the left stays as it is.']] },
+	{ id: 'cells', name: 'Cells', intro: 'Cleared, current and Corrupted cells keep their colours in all of these.', o: [
+		['game', 'As in the game', 'Snow hides the Spire tint during Trimpmas.'],
+		['nosnow', 'No snow in the Spire', 'It is indoors, after all. The Spire tint shows all year.', 1],
+		['climb', 'Darker towards the top', 'No snow, and each row is a little darker than the one below.'],
+		['brick', 'Stone blocks', 'No snow, and a bevel on every cell. Busier behind the loot icons.']] },
+	{ id: 'boss', name: 'The top cell', intro: 'Cell 100 holds Druopitee, but it looks like any other cell.', o: [
+		['none', 'As in the game', 'Nothing marks the boss.'],
+		['ring', 'Gold ring', 'A quiet outline.', 1],
+		['boss', 'Red and gold', 'A glowing red cell. Hard to miss, though it could pass for Magma.'],
+		['flag', 'Flag on the wall', 'A gold ring, plus a banner above the cell.']] }
+];
+var BASE = { frame: 'tower', stone: 'violet', prog: 'torch', title: 'lives', cells: 'nosnow', boss: 'ring' };
+var pick = { frame: 'tower', stone: 'per', prog: 'torch', title: 'lives', cells: 'nosnow', boss: 'ring' };
+
+function uri(w, h, body) { return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + body + '</svg>') + '")'; }
+function rect(x, y, w, h, f) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '"/>'; }
+function block(x, y, w, h, p) { return rect(x, y, w, h, p[0]) + rect(x, y, w, 1, p[1]) + rect(x, y, 1, h, p[1]) + rect(x, y + h - 1, w, 1, p[2]); }
+function sideTile(w, p) { var a = Math.round(w * .42); return uri(w, 24, rect(0, 0, w, 24, p[3]) + block(1, 1, w - 2, 11, p) + block(1, 13, a - 1, 10, p) + block(a + 1, 13, w - a - 2, 10, p)); }
+function topTile(h, p) { var k = Math.floor(h / 2); return uri(28, h, rect(0, 0, 28, h, p[3]) + block(0, 1, 27, k - 1, p) + block(0, k + 1, 13, h - k - 2, p) + block(14, k + 1, 13, h - k - 2, p)); }
+function crenTile(p) { return uri(26, 12, rect(5, 0, 16, 12, p[3]) + block(6, 1, 14, 11, p)); }
+function turretImg(p) { return uri(30, 54, rect(14, 0, 1.5, 10, p[3]) + '<path d="M15.5 1l9 3-9 3z" fill="' + p[5] + '"/><path d="M15 8L29 28H1z" fill="' + p[2] + '" stroke="' + p[3] + '"/><path d="M15 9L8 27H2z" fill="' + p[0] + '" opacity=".6"/>' + rect(4, 28, 22, 26, p[3]) + block(5, 29, 20, 8, p) + block(5, 38, 9, 8, p) + block(15, 38, 10, 8, p) + block(5, 47, 20, 7, p) + '<path d="M13 45v-6a2 2 0 0 1 4 0v6z" fill="' + p[5] + '"/>'); }
+function torchImg(p, lit) { return uri(12, 18, (lit ? '<path d="M6 0c1 3 4 4 4 7.500a4 4 0 0 1-8 0C2 5 5 4 6 0z" fill="' + p[5] + '"/><path d="M6 4.500c.5 1.500 2 2 2 4a2 2 0 0 1-4 0c0-1.500 1.500-2 2-4z" fill="#fff6c8"/>' : rect(4, 9, 4, 2, '#111')) + rect(3, 11, 6, 2, '#15100c') + rect(4.500, 13, 3, 5, '#4a2d17')); }
+function flagImg(p) { return uri(18, 24, rect(1, 0, 2, 24, '#2b1d10') + '<path d="M3 1h14l-4 5 4 5H3z" fill="#c62839" stroke="#ffcf4a"/>'); }
+function w(css, img) { return '<div class="w" style="' + css + ';background-image:' + img.replace(/"/g, "'").replace(/'/g, '&quot;') + '"></div>'; }
+function bg(img) { return 'background-image:' + img.replace(/"/g, '&quot;'); }
+function mix(a, b, t) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')'; }
+
+function panel(o, s) {
+	var ns = document.body.classList.contains('ns'), done = s.cells, rows = Math.floor(done / 10), p = PAL[o.stone === 'per' ? (s.spire === 1 ? 'violet' : 's' + s.spire) : o.stone], html = '', r, x;
+	for (r = 9; r >= 0; r--) {
+		html += '<div class="r">';
+		for (x = 0; x < 10; x++) {
+			var n = r * 10 + x, code = CELLS[n], k = code.length > 1, icon = I[code[0]], cl = 'c', st = '';
+			if (k) cl += ' k';
+			if (n < done) { cl += ' done'; st = 'background:' + (ns ? '#38a169' : 'green'); }
+			else if (n === done) { cl += ' cur'; st = 'background:' + (ns ? '#e8b53f' : 'yellow'); }
+			else {
+				if (o.cells === 'game' && s.snow) cl += ' snow';
+				else if (o.cells === 'climb' && !k) st = 'background:' + (ns ? mix([138, 152, 175], [84, 97, 122], r / 9) : mix([176, 171, 203], [112, 105, 146], r / 9));
+				if (o.cells === 'brick') cl += ' brick';
+			}
+			if (n === 99 && o.boss !== 'none') cl += o.boss === 'boss' && n !== done ? ' boss' : ' ring';
+			html += '<div class="' + cl + '" style="' + st + '">' + (icon ? '<i class="' + icon + '" style="font-style:normal"></i>' : '') + '</div>';
+		}
+		html += '</div>';
+	}
+	var f = o.frame, pad = { none: [0, 0, 0], thin: [4, 4, 4], wall: [12, 12, 12], tower: [24, 14, 12], turret: [42, 14, 14], arc: [11, 11, 11] }[f], T = pad[0], B = pad[1], W = pad[2], L = W, out = '', cls = { none: '', thin: 'thin', wall: 'wall', tower: 'tower', turret: 'turret', arc: 'arc' }[f];
+	if (o.prog === 'num' && f !== 'none') { L = 24; cls += ' num'; }
+	if (f === 'wall') out += w('top:0;left:0;right:0;height:12px', topTile(12, p)) + w('bottom:0;left:0;right:0;height:12px', topTile(12, p));
+	if (f === 'tower' || f === 'turret') out += w('top:' + (T - 24) + 'px;left:0;right:0;height:12px;background-repeat:round no-repeat', crenTile(p)) + w('top:' + (T - 12) + 'px;left:0;right:0;height:12px', topTile(12, p)) + w('bottom:0;left:-4px;right:-4px;height:14px;box-shadow:0 2px 4px rgba(0,0,0,.45)', topTile(14, p));
+	if (f === 'wall' || f === 'tower' || f === 'turret') out += w('top:' + T + 'px;bottom:' + B + 'px;left:0;width:' + L + 'px', sideTile(L, p)) + w('top:' + T + 'px;bottom:' + B + 'px;right:0;width:' + W + 'px', sideTile(W, p));
+	if (f === 'turret') out += w('top:-12px;left:-6px;width:30px;height:54px;background-repeat:no-repeat', turretImg(p)) + w('top:-12px;right:-6px;width:30px;height:54px;background-repeat:no-repeat', turretImg(p));
+	if (f === 'arc') out += ['top:-5px;left:-5px', 'top:-5px;right:-5px', 'bottom:-5px;left:-5px', 'bottom:-5px;right:-5px'].map(function (c) { return '<div class="q" style="' + c + '"></div>'; }).join('');
+	if (f !== 'none' && o.prog !== 'none') {
+		var inner = '<div style="position:absolute;top:' + T + 'px;bottom:' + B + 'px;left:0;right:0">';
+		for (r = 0; r < 10; r++) {
+			var y = 'top:' + (95 - r * 10) + '%;', lit = r < rows, now = r === rows, big = W >= 11;
+			if (o.prog === 'torch') ['left', 'right'].forEach(function (e) {
+				inner += big ? '<div class="lamp' + (lit || now ? ' lit' : '') + (now ? ' now' : '') + '" style="' + y + e + ':' + (W - 12) / 2 + 'px;' + bg(torchImg(p, lit || now)) + '"></div>' : '<div class="dot' + (lit || now ? ' lit' : '') + (now ? ' lamp now' : '') + '" style="' + y + e + ':-2px;width:8px;height:8px"></div>';
+			});
+			if (o.prog === 'num') inner += '<div class="fl' + (lit ? ' lit' : '') + '" style="' + y + '">' + (r + 1) + '</div>';
+		}
+		if (o.prog === 'rise') ['left', 'right'].forEach(function (e) { inner += '<div class="rise b" style="' + e + ':0;bottom:0;width:' + W + 'px;height:' + (rows + 1) * 10 + '%"></div>'; });
+		out += inner + '</div>';
+	}
+	if (o.boss === 'flag') out += '<div class="flag" style="top:' + (T - 24 - (f === 'tower' ? 8 : 0)) + 'px;' + (f === 'turret' ? 'right:9%;' : '') + bg(flagImg(p)) + '"></div>';
+	var name = 'Spire ' + ROM[s.spire], plaque = o.title === 'plaque' ? '<div class="plaque" style="top:' + (T / 2 - 11 + (f === 'tower' || f === 'turret' ? T / 2 - 12 : 0)) + 'px">' + name.toUpperCase() + '</div>' : '', title;
+	if (o.title === 'stone' || o.title === 'lives') {
+		title = '<div class="st">' + name + '<small>Row ' + Math.min(rows + 1, 10) + ' / 10</small>';
+		if (o.title === 'lives') { title += '<div class="pips" title="' + (10 - s.lost) + ' of 10 groups left">'; for (x = 0; x < 10; x++) title += '<u class="' + (x < 10 - s.lost ? '' : 'x') + '"></u>'; title += '</div><small>' + (10 - s.lost) + ' groups left</small>'; }
+		title += '</div>';
+	} else title = '<div class="t">' + (s.spire === 1 ? 'Spire' : name) + '</div>';
+	var btn = [['Fight', '#337ab7', '#3182ce'], ['AutoFight On', '#449d44', '#2f8a58'], ['Maps', '#a86d1c', '#b85a18'], ['Exit Spire', '#c9403b', '#d43f4f']].map(function (b) { return '<div style="background:' + (ns ? b[2] : b[1]) + '">' + b[0] + '</div>'; }).join('');
+	return '<div class="bpanel" style="--base:' + p[0] + ';--light:' + p[1] + ';--dark:' + p[2] + ';--glow:' + p[4] + ';--flame:' + p[5] + '"><div class="side">' + title + btn + '</div><div class="main"><div class="sf ' + cls + '">' + out + plaque + '<div class="g">' + html + '</div></div></div></div>';
+}
+function cards() {
+	document.getElementById('sections').innerHTML = D.map(function (d, i) {
+		return '<h2>' + (i + 1) + '. ' + d.name + '</h2><p class="note">' + d.intro + '</p><div class="opts">' + d.o.map(function (c, j) {
+			var o = Object.assign({}, BASE); o[d.id] = c[0];
+			if (d.id === 'frame') { o.prog = 'none'; o.title = 'game'; o.boss = 'none'; if (c[0] === 'none') o.cells = 'game'; }
+			return '<div class="opt"><h3><span class="tag">' + 'ABCDEF'[j] + '</span>' + c[1] + (c[3] ? '<span class="rec">Recommended</span>' : '') + '</h3>' + panel(o, { cells: 43, lost: 3, spire: c[0] === 'per' ? 3 : 1, snow: true }) + '<p class="desc">' + c[2] + '</p></div>';
+		}).join('') + '</div>';
+	}).join('');
+}
+function $(id) { return document.getElementById(id); }
+function demo() {
+	$('cellsN').textContent = $('cells').value;
+	$('demo').innerHTML = panel(pick, { cells: +$('cells').value, lost: +$('lost').value, spire: +$('spire').value, snow: $('snow').checked });
+}
+$('selects').innerHTML = D.map(function (d, i) { return '<label>' + (i + 1) + '. ' + d.name + ' <select data-id="' + d.id + '">' + d.o.map(function (c, j) { return '<option value="' + c[0] + '"' + (pick[d.id] === c[0] ? ' selected' : '') + '>' + 'ABCDEF'[j] + ' ' + c[1] + '</option>'; }).join('') + '</select></label>'; }).join('');
+$('selects').onchange = function (e) { pick[e.target.dataset.id] = e.target.value; demo(); };
+$('situ').oninput = $('situ').onchange = demo;
+document.querySelectorAll('[data-theme]').forEach(function (b) { b.onclick = function () {
+	document.body.className = b.dataset.theme === 'ns' ? 'ns' : '';
+	document.querySelectorAll('[data-theme]').forEach(function (q) { q.classList.toggle('on', q === b); }); cards(); demo();
+}; });
+$('copy').onclick = function () {
+	var t = 'Spire look choices:\n' + D.map(function (d, i) { var j = d.o.findIndex(function (c) { return c[0] === pick[d.id]; }); return (i + 1) + '. ' + d.name + ': ' + 'ABCDEF'[j] + ' ' + d.o[j][1]; }).join('\n') + ($('notes').value.trim() ? '\nNotes: ' + $('notes').value.trim() : '');
+	var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); var ok = document.execCommand('copy'); a.remove();
+	$('copied').textContent = ok ? 'Copied. Paste it into the chat.' : 'Copying was blocked by the browser.';
+};
+cards(); demo();
+</script>
+</body>
+</html>
