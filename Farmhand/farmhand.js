@@ -1,4 +1,4 @@
-// Trimps – Farmhand 1.0.0 (Steam mod)
+// Trimps – Farmhand 1.0.1 (Steam mod)
 //
 // Finds the map level that gives the most loot. A calculator icon next to the map presets opens a
 // line under the map settings. Press Calculate there and it tries each map level with your army and
@@ -11,6 +11,9 @@
 //  * Details shows every level worth farming. Click a row to use that level instead: the line and its
 //    button then follow that level, until you pick another one or calculate again.
 //  * If your army, Zone or map settings change after that, the answer fades and says outdated.
+//
+// Like zFarm, every level up to your Zone counts, whatever the map costs. Extra Zones only count if you
+// can afford them with the settings you have picked, or already own a good map of that level.
 //
 // Universe 1 only: the icon and line are hidden in Universe 2.
 //
@@ -29,7 +32,7 @@
 (function () {
 	'use strict';
 
-	const VERSION = '1.0.0';
+	const VERSION = '1.0.1';
 	const IGNORE_VERSION_CHECK = false;
 	const FINGERPRINTS = {
 		calculateDamage: '248ce93d',
@@ -478,10 +481,10 @@
 	}
 
 	/* ------------------------------------------------------------------ Calculating, in short pieces */
-	// Levels you can afford to make with these settings, or already own a good map of.
+	// Every level up to your Zone, and the Extra Zones you can afford with these settings or own a good map of.
 	function reachable(set) {
 		const world = game.global.world, extra = getHighestLevelCleared() >= getUnlockZone('extra') ? 10 : 0, owned = game.resources.fragments.owned, list = [];
-		for (let l = world + extra; l >= 6; l--) if (mapCost(l, set) <= owned || ownedMap(l, set)) list.push(l);
+		for (let l = world + extra; l >= 6; l--) if (l <= world || mapCost(l, set) <= owned || ownedMap(l, set)) list.push(l);
 		return list;
 	}
 	function rowFor(p, level, ticks) {
@@ -535,7 +538,7 @@
 			levels = reachable(p.set);
 			const bad = badInput(p);
 			if (bad) { problem = 'Could not read your army (' + bad + ').'; console.warn('[Farmhand] bad input ' + bad, p); }
-			else if (!levels.length) problem = 'You can not afford any map with these settings.';
+			else if (!levels.length) problem = 'Maps start at level 6.';
 			else if (p.breed === Infinity) problem = 'You do not have enough Trimps to send an army.';
 		} catch (e) { console.error('[Farmhand]', e); problem = 'Something went wrong, see the console (F12).'; }
 		if (problem) { draw(); return; }
@@ -696,7 +699,8 @@ body.fhShown #fhIcon { color: #7dff8a; }
 			const level = current().level, map = ownedMap(level, mapSettings()), s = current().stance;
 			tooltip(map ? 'Select map' : 'Use', 'customText', e, (map
 				? 'You already own a good map of this level: <b>' + map.name + '</b> (level ' + map.level + ', ' + Math.floor(map.loot * 100) + '% loot, size ' + Math.floor(map.size) + ', ' + Math.floor(map.difficulty * 100) + '% difficulty). This selects it, so you do not pay for another.'
-				: 'Fills in Level ' + Math.min(level, game.global.world) + (level > game.global.world ? ' and Extra Zones +' + (level - game.global.world) : '') + '. No Fragments are spent until you press Create.')
+				: (mapCost(level, mapSettings()) > game.resources.fragments.owned ? '<b>You can not afford this map yet</b> with these settings: it costs ' + prettify(mapCost(level, mapSettings())) + ' Fragments and you have ' + prettify(game.resources.fragments.owned) + '.<br><br>' : '')
+				+ 'Fills in Level ' + Math.min(level, game.global.world) + (level > game.global.world ? ' and Extra Zones +' + (level - game.global.world) : '') + '. No Fragments are spent until you press Create.')
 				+ (s !== 'X' ? '<br><br>Remember to fight in ' + s + '.' : ''));
 		} else if (act === 'calc' && !busy) tooltip('Map farming', 'customText', e, 'Tries each map level with your army and the map settings above, and finds the one with the most loot.');
 	}
