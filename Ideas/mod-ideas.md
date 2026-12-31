@@ -15,6 +15,9 @@ Nothing here is built yet.
   it was read. Parked 2026-12-26: mockup and notes in [upgrades-list.md](upgrades-list.md).
   https://steamcommunity.com/app/1877960/discussions/0/603037248743555581/
 
+- **Farmhand: "Can afford".** Find the best map level and settings for the fragments you have. Parked 2026-12-31:
+  trial results and notes in [farmhand-can-afford.md](farmhand-can-afford.md).
+
 ## Undecided
 
 - **Prestige count on every map button.** The game already shows "Items: N" for the selected map and in the
