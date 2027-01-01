@@ -4,8 +4,6 @@ Mods for the Steam version of [Trimps](https://store.steampowered.com/app/187796
 
 ### [Trimps Mod Loader](Trimps%20Mod%20Loader/mods.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/mods.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Trimps Mod Loader"></a>
 
-**[Click here to download the mod loader](https://github.com/UltraJohn/Trimps-mods/releases/latest/download/mods.js)**. The mods are on the [release page](https://github.com/UltraJohn/Trimps-mods/releases/latest).
-
 Required to load mods. Put `mods.js` in the `mods` folder of your Trimps install, add the `.js` file of each mod you want next to it, and restart the game.
 
 - Adds a Mods tab to the game's Settings, with a box for each mod's options
