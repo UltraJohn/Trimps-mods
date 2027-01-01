@@ -23,7 +23,7 @@ Finds the map level that gives the most loot for your current army. Universe 1 o
 Settings:
 - **Map Farming:** adds a calculator icon next to the map presets, which opens the farming line. Turn it off to hide both
 
-*Credits: based on the idea and method of [zFarm](https://grimy.github.io/zfarm) by Grimy. The code is new.*
+*Credits: based on the idea and method of [zFarm](https://grimy.github.io/zfarm) by Grimy. Rebuilt from scratch.*
 
 ### [Graphs](Graphs%20Only) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/graphs-only.zip"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Graphs"></a>
 
@@ -59,7 +59,7 @@ Adds Import and Export buttons to the Map at Zone window.
 Settings:
 - **MaZ Import/Export:** shows or hides the two buttons
 
-*Credits: a new version of the [MazIO](https://github.com/stellar-demesne/Trimps-QWUI) browser add-on by Quia and stellar-demesne. The code is new.*
+*Credits: a new version of the [MazIO](https://github.com/stellar-demesne/Trimps-QWUI) browser add-on by Quia and stellar-demesne. Rebuilt from scratch.*
 
 ### [Nightshade](Nightshade/nightshade.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/nightshade.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Nightshade"></a>
 
@@ -96,7 +96,7 @@ Features:
 Settings:
 - **Runetrinket Info:** shows or hides the box
 
-*Credits: a new version of the [Runetrinket Counter](https://github.com/stellar-demesne/Trimps-RunetrinketCounter) browser add-on by stellar-demesne. The code is new.*
+*Credits: a new version of the [Runetrinket Counter](https://github.com/stellar-demesne/Trimps-RunetrinketCounter) browser add-on by stellar-demesne. Rebuilt from scratch.*
 
 ### [SeedsInfo](SeedsInfo/seeds-info.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/seeds-info.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download SeedsInfo"></a>
 
@@ -109,7 +109,7 @@ Features:
 Settings:
 - **Mutated Seed Info:** shows or hides the box
 
-*Credits: a new version of the [Mutation Counter](https://github.com/stellar-demesne/Trimps-MutationCounter) browser add-on by stellar-demesne. The code is new.*
+*Credits: a new version of the [Mutation Counter](https://github.com/stellar-demesne/Trimps-MutationCounter) browser add-on by stellar-demesne. Rebuilt from scratch.*
 
 ### [Spirelight](Spirelight/spirelight.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/spirelight.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Spirelight"></a>
 
@@ -169,7 +169,7 @@ Settings:
 - **Shift for Max:** hold Shift to buy Max
 - **Alt for Custom:** hold left Alt to buy your Custom amount
 
-*Credits: the idea for Void Drops comes from the [Void Map Clarifier](https://github.com/stellar-demesne/Trimps-VoidMapClarifier) browser add-on by stellar-demesne. The code is new.*
+*Credits: the idea for Void Drops comes from the [Void Map Clarifier](https://github.com/stellar-demesne/Trimps-VoidMapClarifier) browser add-on by stellar-demesne. Rebuilt from scratch.*
 
 ## Gameplay changes
 
