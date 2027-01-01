@@ -23,6 +23,8 @@ Finds the map level that gives the most loot for your current army. Universe 1 o
 Settings:
 - **Map Farming:** adds a calculator icon next to the map presets, which opens the farming line. Turn it off to hide both
 
+*Credits: based on the idea and method of [zFarm](https://grimy.github.io/zfarm) by Grimy. The code is new.*
+
 ### [Graphs](Graphs%20Only) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/graphs-only.zip"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Graphs"></a>
 
 Adds a Graphs button with charts of your progress. This is the graphs script from AutoTrimps, without the automation. Download `graphs-only.zip` and unpack it into your `mods` folder, so that `graphs-only.js` and the `graphs-only` folder are both in there.
@@ -35,6 +37,8 @@ Features:
 Settings:
 - **Graphs Button:** shows or hides the button. Your progress is still recorded while it is hidden
 
+*Credits: the graphs script from [Quia's AutoTrimps](https://github.com/Quiaaaa/AutoTrimps), a fork of [Zorn192's AutoTrimps](https://github.com/Zorn192/AutoTrimps).*
+
 ### [Loomsmith](Loomsmith/loomsmith.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/loomsmith.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Loomsmith"></a>
 
 Adds an Optimize button to the Heirlooms window that finds the best upgrades for the selected Heirloom.
@@ -46,12 +50,16 @@ Features:
 Settings:
 - **Heirloom Optimizer:** shows or hides the Optimize button
 
+*Credits: based on [Heirlooms](https://omsi6.github.io/heirlooms/) by omsi, built on nsheetz's spreadsheet with work by GhostFrog, surströmming, swaq and bhad. The maths is adapted from [SadAugust's AutoTrimps](https://github.com/SadAugust/AutoTrimps).*
+
 ### [MazIO](MazIO/mazio.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/mazio.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download MazIO"></a>
 
 Adds Import and Export buttons to the Map at Zone window.
 
 Settings:
 - **MaZ Import/Export:** shows or hides the two buttons
+
+*Credits: a new version of the [MazIO](https://github.com/stellar-demesne/Trimps-QWUI) browser add-on by Quia and stellar-demesne. The code is new.*
 
 ### [Nightshade](Nightshade/nightshade.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/nightshade.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Nightshade"></a>
 
@@ -74,6 +82,8 @@ Settings:
 - **Perk Optimizer:** shows or hides the preset list and the Optimize button
 - **Perk Change Colors:** shows perk levels going up in green and going down in red while you change perks
 
+*Credits: [Perky](https://github.com/Grimy/Grimy.github.io) by Grimy and Surky by surströmming, both as adapted in [SadAugust's AutoTrimps](https://github.com/SadAugust/AutoTrimps).*
+
 ### [RunetrinketInfo](RunetrinketInfo/runetrinket-info.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/runetrinket-info.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download RunetrinketInfo"></a>
 
 Shows your Runetrinkets in a small box on the Wood panel. Universe 2 only, once you have the Observation perk.
@@ -86,6 +96,8 @@ Features:
 Settings:
 - **Runetrinket Info:** shows or hides the box
 
+*Credits: a new version of the [Runetrinket Counter](https://github.com/stellar-demesne/Trimps-RunetrinketCounter) browser add-on by stellar-demesne. The code is new.*
+
 ### [SeedsInfo](SeedsInfo/seeds-info.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/seeds-info.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download SeedsInfo"></a>
 
 Shows the Mutated Seeds left in the current Zone, in a small box on the Metal panel. Universe 2 only, from Zone 201.
@@ -96,6 +108,8 @@ Features:
 
 Settings:
 - **Mutated Seed Info:** shows or hides the box
+
+*Credits: a new version of the [Mutation Counter](https://github.com/stellar-demesne/Trimps-MutationCounter) browser add-on by stellar-demesne. The code is new.*
 
 ### [Spirelight](Spirelight/spirelight.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/spirelight.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Spirelight"></a>
 
@@ -154,6 +168,8 @@ Settings:
 - **Right-Click:** right-click a job to fire workers, or a perk to remove levels
 - **Shift for Max:** hold Shift to buy Max
 - **Alt for Custom:** hold left Alt to buy your Custom amount
+
+*Credits: the idea for Void Drops comes from the [Void Map Clarifier](https://github.com/stellar-demesne/Trimps-VoidMapClarifier) browser add-on by stellar-demesne. The code is new.*
 
 ## Gameplay changes
 
