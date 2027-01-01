@@ -1,6 +1,8 @@
 # GitHub releases for the mods
 
-Status: not started (2026-11-25). Notes from talking it through, for when the mods are ready to release.
+Status: first release 2027-01-01, as **one release with every mod as its own download** (the user's choice, instead of
+one release per mod as planned below). Tags are dates (`2027-01-01`). Every release must include all the files, since the
+README's download link takes `mods.js` from the latest release. The notes below are the older per-mod plan.
 
 ## Decisions so far
 

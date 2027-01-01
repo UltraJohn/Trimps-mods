@@ -4,6 +4,8 @@ Mods for the Steam version of [Trimps](https://store.steampowered.com/app/187796
 
 ### [Trimps Mod Loader](Trimps%20Mod%20Loader/mods.js)
 
+**[Click here to download the mod loader](https://github.com/UltraJohn/Trimps-mods/releases/latest/download/mods.js)**. The mods are on the [release page](https://github.com/UltraJohn/Trimps-mods/releases/latest).
+
 Required to load mods. Put `mods.js` in the `mods` folder of your Trimps install, add the `.js` file of each mod you want next to it, and restart the game.
 
 - Adds a Mods tab to the game's Settings, with a box for each mod's options
@@ -25,7 +27,7 @@ Settings:
 
 ### [Graphs](Graphs%20Only)
 
-Adds a Graphs button with charts of your progress. This is the graphs script from AutoTrimps, without the automation. Copy the `graphs-only` folder to your `mods` folder along with `graphs-only.js`.
+Adds a Graphs button with charts of your progress. This is the graphs script from AutoTrimps, without the automation. Download `graphs-only.zip` and unpack it into your `mods` folder, so that `graphs-only.js` and the `graphs-only` folder are both in there.
 
 Features:
 - Graphs per Zone and per Portal, for both universes
