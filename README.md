@@ -2,7 +2,7 @@
 
 Mods for the Steam version of [Trimps](https://store.steampowered.com/app/1877960/).
 
-### [Trimps Mod Loader](Trimps%20Mod%20Loader/mods.js)
+### [Trimps Mod Loader](Trimps%20Mod%20Loader/mods.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/mods.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Trimps Mod Loader"></a>
 
 **[Click here to download the mod loader](https://github.com/UltraJohn/Trimps-mods/releases/latest/download/mods.js)**. The mods are on the [release page](https://github.com/UltraJohn/Trimps-mods/releases/latest).
 
@@ -18,14 +18,14 @@ Settings: none of its own. The other mods' settings are in Settings > Mods, wher
 
 Extra info, tools and looks.
 
-### [Farmhand](Farmhand/farmhand.js)
+### [Farmhand](Farmhand/farmhand.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/farmhand.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Farmhand"></a>
 
 Finds the map level that gives the most loot for your current army. Universe 1 only.
 
 Settings:
 - **Map Farming:** adds a calculator icon next to the map presets, which opens the farming line. Turn it off to hide both
 
-### [Graphs](Graphs%20Only)
+### [Graphs](Graphs%20Only) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/graphs-only.zip"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Graphs"></a>
 
 Adds a Graphs button with charts of your progress. This is the graphs script from AutoTrimps, without the automation. Download `graphs-only.zip` and unpack it into your `mods` folder, so that `graphs-only.js` and the `graphs-only` folder are both in there.
 
@@ -37,7 +37,7 @@ Features:
 Settings:
 - **Graphs Button:** shows or hides the button. Your progress is still recorded while it is hidden
 
-### [Loomsmith](Loomsmith/loomsmith.js)
+### [Loomsmith](Loomsmith/loomsmith.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/loomsmith.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Loomsmith"></a>
 
 Adds an Optimize button to the Heirlooms window that finds the best upgrades for the selected Heirloom.
 
@@ -48,14 +48,14 @@ Features:
 Settings:
 - **Heirloom Optimizer:** shows or hides the Optimize button
 
-### [MazIO](MazIO/mazio.js)
+### [MazIO](MazIO/mazio.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/mazio.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download MazIO"></a>
 
 Adds Import and Export buttons to the Map at Zone window.
 
 Settings:
 - **MaZ Import/Export:** shows or hides the two buttons
 
-### [Nightshade](Nightshade/nightshade.js)
+### [Nightshade](Nightshade/nightshade.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/nightshade.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Nightshade"></a>
 
 A dark theme for the whole game.
 
@@ -64,7 +64,7 @@ A dark theme for the whole game.
 Settings:
 - **Theme:** the game's own button in Settings > General. Click it until it shows Nightshade
 
-### [Perkalator](Perkalator/perkalator.js)
+### [Perkalator](Perkalator/perkalator.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/perkalator.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Perkalator"></a>
 
 Adds an Optimize button to the Portal and View Perks windows that works out the best perks for you.
 
@@ -76,7 +76,7 @@ Settings:
 - **Perk Optimizer:** shows or hides the preset list and the Optimize button
 - **Perk Change Colors:** shows perk levels going up in green and going down in red while you change perks
 
-### [RunetrinketInfo](RunetrinketInfo/runetrinket-info.js)
+### [RunetrinketInfo](RunetrinketInfo/runetrinket-info.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/runetrinket-info.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download RunetrinketInfo"></a>
 
 Shows your Runetrinkets in a small box on the Wood panel. Universe 2 only, once you have the Observation perk.
 
@@ -88,7 +88,7 @@ Features:
 Settings:
 - **Runetrinket Info:** shows or hides the box
 
-### [SeedsInfo](SeedsInfo/seeds-info.js)
+### [SeedsInfo](SeedsInfo/seeds-info.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/seeds-info.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download SeedsInfo"></a>
 
 Shows the Mutated Seeds left in the current Zone, in a small box on the Metal panel. Universe 2 only, from Zone 201.
 
@@ -99,7 +99,7 @@ Features:
 Settings:
 - **Mutated Seed Info:** shows or hides the box
 
-### [Spirelight](Spirelight/spirelight.js)
+### [Spirelight](Spirelight/spirelight.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/spirelight.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Spirelight"></a>
 
 Makes a Spire look like one. It only changes the look, and each part has its own setting.
 
@@ -113,7 +113,7 @@ Settings:
 - **Holiday Colours:** show or hide holiday event colours on the Spire cells
 - **Mark Boss:** makes the last cell red and gold
 
-### [Toolbelt](Toolbelt/toolbelt.js)
+### [Toolbelt](Toolbelt/toolbelt.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/toolbelt.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Toolbelt"></a>
 
 A collection of interface extras. Each one can be turned off in Settings > Mods.
 
@@ -161,7 +161,7 @@ Settings:
 
 These change how the game itself plays.
 
-### [Bone Ledger](Bone%20Ledger/bone-ledger.js)
+### [Bone Ledger](Bone%20Ledger/bone-ledger.js) <a href="https://github.com/UltraJohn/Trimps-mods/releases/latest/download/bone-ledger.js"><img src="images/download.svg" height="26" align="absmiddle" alt="Download Bone Ledger"></a>
 
 Helps new saves catch up on early bones, and stops Skeletimp time going to waste.
 
