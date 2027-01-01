@@ -17,6 +17,8 @@ Nothing here is built yet.
 
 - **Farmhand: "Can afford".** Find the best map level and settings for the fragments you have. Parked 2026-12-31:
   trial results and notes in [farmhand-can-afford.md](farmhand-can-afford.md).
+- **Spirelight: row rewards.** Show that the last cell of each Spire row gives a bigger reward. Parked 2027-01-01:
+  mockup and notes in [spire-row-rewards.md](spire-row-rewards.md).
 
 ## Undecided
 

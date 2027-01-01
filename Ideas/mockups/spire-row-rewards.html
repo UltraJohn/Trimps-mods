@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Spire row rewards mockup</title>
+<!-- Needs the game's css/ and fonts/ folders (Steam install) beside this page. -->
+<link rel="stylesheet" href="css/bootstrap.css">
+<link rel="stylesheet" href="fonts/icomoon/style.css">
+<style>
+/* ===== page ===== */
+body { background: #26262e; color: #f3f5fb; font: 14px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif; padding: 18px 28px 60px; margin: 0; }
+body.ns { background: #1d2335; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 34px 0 6px; border-bottom: 1px solid #58637f; padding-bottom: 4px; }
+h3 { font-size: 15px; margin: 0 0 12px; font-weight: bold; }
+p.lead, .note { color: #c3cadb; max-width: 980px; }
+.note { font-size: 13px; }
+.bar button, .submit button { background: #3a4259; color: #f3f5fb; border: 1px solid #58637f; border-radius: 999px; padding: 2px 12px; margin-right: 6px; cursor: pointer; }
+.bar button.on, .submit button { background: #5a6cf2; border-color: #8d9bff; }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); grid-gap: 16px; margin-top: 12px; }
+.opt, .play { background: #4b4b53; border: 1px solid #777; border-radius: 8px; padding: 12px 14px; }
+body.ns .opt, body.ns .play { background: #343c52; border-color: #58637f; }
+.tag { display: inline-block; background: #8d9bff; color: #1a1a1a; border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.rec { display: inline-block; background: #1c7c4f; color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+.desc { color: #e0e4ee; font-size: 13px; margin: 10px 0 0; }
+.play label { font-weight: normal; margin: 0 14px 10px 0; font-size: 13px; }
+.play select, .submit textarea { color: #111; }
+.play input[type=range] { display: inline-block; width: 220px; vertical-align: middle; }
+.submit textarea { width: 100%; max-width: 640px; height: 60px; display: block; margin: 6px 0 8px; }
+.submit { margin-top: 16px; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ===== the game's battle panel, sizes from the Steam build at 1600x900 ===== */
+.bpanel { display: flex; align-items: flex-start; --h: 21px; --f: 10.5px; --s: 11.5px; }
+.bpanel .side { flex: 0 0 92px; margin-right: 8px; text-align: center; font-size: var(--s); line-height: 1.43; }
+.bpanel .main { flex: 1; min-width: 0; }
+#demo .bpanel { --h: 33.5px; --f: 15.4px; --s: 17.6px; width: 911px; max-width: 100%; }
+#demo .bpanel .side { flex-basis: 154px; margin-right: 15px; }
+.side > div { padding: 3px 2px; margin-bottom: 3px; color: #fff; border-radius: 2px; }
+.side .t { background: rgba(0, 0, 0, .3); padding: 6px 2px; }
+body.ns .side > div { border-radius: 6px; } body.ns .side .t { background: #30384e; }
+.g { position: relative; background: rgba(255, 255, 255, .25); font-size: var(--f); color: #000; }
+.r { display: flex; }
+.c { flex: 0 0 10%; height: var(--h); border: 1px solid #000; display: flex; align-items: center; justify-content: center; background-color: #928DAD; line-height: 1; }
+.c.k { background: #2E0854; color: #ddf; }
+.c.snow { color: #0082bc; background: linear-gradient(45deg, rgba(255,255,255,.8), rgba(189,255,255,.8)); }
+.c.k.snow { color: #6082bc; background: linear-gradient(45deg, rgba(255,255,255,.8), rgba(221,175,255,.8)); }
+body.ns .c { border-color: #283044; background-color: #718096; } body.ns .c.k { background: #3a2a6e; color: #e9d8fd; }
+.c .m { color: #f2b600; } .c .b { color: #b4a7f5; } .c .x { color: #ff4fd8; } .c:not(.k):not(.snow) .m { color: #ffe08a; }
+.c:not(.k):not(.snow) .b { color: #35208c; } .c:not(.k):not(.snow) .x { color: #7a0060; }
+.c.done, body.ns .c.done { color: #000; } .c.done i { color: inherit !important; }
+.c.cur, body.ns .c.cur { color: #000; } .c.cur i { color: inherit !important; }
+
+/* ===== the mod (Chromium 69 safe: no flex gap, :is, aspect-ratio) ===== */
+.sf { position: relative; }
+.sf > .w { position: absolute; background-repeat: round; pointer-events: none; }
+.thin { padding: 4px; background: var(--base); box-shadow: 0 0 9px 1px var(--glow); border-radius: 3px; }
+.wall { padding: 12px; } .tower { padding: 24px 12px 14px; } .turret { padding: 42px 14px 14px; }
+.arc { padding: 10px; background: #17131f; border: 1px solid #d9a93a; box-shadow: inset 0 0 0 3px #17131f, inset 0 0 0 4px #d9a93a, 0 0 10px var(--glow); }
+.arc > .q { position: absolute; width: 15px; height: 15px; background: #d9a93a; border: 3px solid #17131f; box-shadow: 0 0 0 1px #d9a93a; transform: rotate(45deg); }
+.num { padding-left: 24px !important; }
+.lamp { position: absolute; width: 12px; height: 18px; margin-top: -9px; background-size: 100% 100%; }
+.lamp.lit { filter: drop-shadow(0 0 4px var(--flame)); }
+.lamp.now { animation: flick 1.3s infinite; }
+@keyframes flick { 0%, 100% { opacity: 1; } 45% { opacity: .55; } 70% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .lamp.now { animation: none; } }
+.dot { position: absolute; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #222; border: 1px solid #000; }
+.dot.lit { background: var(--flame); box-shadow: 0 0 6px 1px var(--flame); }
+.rise { position: absolute; background: linear-gradient(to top, transparent, var(--flame)); opacity: .75; }
+.rise.b { border-top: 2px solid #fff3c4; box-shadow: 0 -2px 8px var(--flame); }
+.fl { position: absolute; left: 0; width: 24px; text-align: center; font: bold 11px/16px Georgia, serif; margin-top: -8px; color: #fff; opacity: .75; text-shadow: 0 1px 2px #000, 0 0 2px #000; }
+.fl.lit { color: #ffd76a; opacity: 1; }
+.plaque { position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; padding: 0 18px; white-space: nowrap; font: bold 13px/20px Georgia, "Times New Roman", serif; letter-spacing: 2px; color: #ffe9b0; background: #2a2338; border: 1px solid #d9a93a; border-radius: 3px; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+.side .st { background: var(--dark); border: 1px solid var(--light); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); font-family: Georgia, serif; padding: 5px 2px; }
+.st small { display: block; font: .8em/1.35 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #f3f0ff; }
+.pips { display: flex; justify-content: center; padding: 3px 0 1px; } .pips u { width: 5px; height: 8px; margin: 0 1px; background: #7fe0a4; border-radius: 1px; } .pips u.x { background: #000; opacity: .55; }
+.c.brick { box-shadow: inset 1px 1px 0 rgba(255,255,255,.4), inset -2px -2px 0 rgba(0,0,0,.25); }
+.c.ring { position: relative; z-index: 1; box-shadow: inset 0 0 0 2px #ffcf4a; }
+.c.boss { position: relative; z-index: 1; background: #6b0f1a !important; box-shadow: inset 0 0 0 2px #ffcf4a, 0 0 9px 2px #ff5a3c; color: #ffe9b0; } .c.boss i { color: #ffe9b0 !important; }
+.flag { position: absolute; right: 7%; z-index: 2; width: 18px; height: 24px; background-size: 100% 100%; }
+/* ===== row rewards ===== */
+.c.rwboss { position: relative; z-index: 1; background: #6b0f1a !important; box-shadow: inset 0 0 0 2px #ffcf4a, 0 0 9px 2px #ff5a3c; }
+.c.rwring { box-shadow: inset 0 0 0 2px #ffcf4a; }
+.c.rwstone { background: var(--dark) !important; box-shadow: inset 0 0 0 1px #ffcf4a; }
+.c.rwboss i, .c.rwstone i { color: #ffe9b0 !important; }
+.gem { position: absolute; right: 1px; width: 9px; height: 9px; margin-top: -5px; background: #ffcf4a; border: 1px solid #3a2600; transform: rotate(45deg); box-shadow: 0 0 5px #ffcf4a; }
+.gem.got { background: #3b3550; box-shadow: none; }
+.tip { background: #d3d3d3; color: #222; border: 2px solid #00f; padding: 8px 10px; font-size: 13px; line-height: 1.4; width: 290px; box-sizing: border-box; }
+.tip b.t { display: block; text-align: center; font-size: 15px; border-bottom: 1px solid #aaa; margin-bottom: 6px; padding-bottom: 4px; }
+body.ns .tip { background: #252c3e; color: #f3f5fb; border: 1px solid #7783a8; border-radius: 10px; }
+.tip table { width: 100%; } .tip td { padding: 1px 4px; } .tip tr.got td { opacity: .6; }
+.tip.fix { margin: 12px 0 0 100px; }
+#hover { position: fixed; display: none; z-index: 99; pointer-events: none; }
+[data-tip] { cursor: help; }
+</style>
+</head>
+<body>
+<h1>Spire row rewards</h1>
+<p class="lead">The last cell of every row gives a bigger reward, but nothing on the grid says so. These are ways to show it, drawn on your save with Spirelight's default look and 43 cells cleared. Rewards past row 2 are not named here, so this page does not spoil your climb. The live version is in <a href="#try" style="color:#b6c0ff">section 4</a>.</p>
+<div class="bar">Theme: <button data-theme="def" class="on">Game default</button><button data-theme="ns">Nightshade</button></div>
+<div id="sections"></div>
+<h2 id="try">4. Try them together</h2>
+<div class="play">
+	<div id="selects"></div>
+	<div id="situ" style="margin-bottom:10px">
+		<label>Cells cleared <input type="range" id="cells" min="0" max="99" value="43"> <span id="cellsN">43</span></label>
+		<label><input type="checkbox" id="before"> Cleared this Spire in an earlier run</label>
+		<span class="note">Hover the last cell of a row, or the title.</span>
+	</div>
+	<div id="demo"></div>
+	<div id="hover" class="tip"></div>
+	<div class="submit">
+		<label for="notes">Notes</label>
+		<textarea id="notes" placeholder="Anything to change?"></textarea>
+		<button id="copy">Copy my choices</button> <span id="copied"></span>
+	</div>
+</div>
+<script>
+/* cells of the save: icon code + c when Corrupted (small Toolbelt corner icons left out) */
+var CELLS = '0 1c 2 3 4c 0c 3c 0 1c 6c 6 7c 8 3 0 3 8 9c ac bc c d e f 3 c 3 0 8 6 e 3 0 c f 3 0 3 f g h h h e c 3 f e c 3 3 f 0 3 0 e 0 c f g 3 3 3 0 h e c h f g f 3 0 c h e f 3 3 g 0 c h f e 3 3 f c 0 3 e 3 f f 3 h c 0 6'.split(' ');
+var G = 'glyphicon glyphicon-', I = { 1: G + 'tree-deciduous', 2: G + 'apple', 3: 'icomoon icon-safe m', 4: 'icomoon icon-cubes', 6: G + 'book b', 7: G + 'apple', 8: 'icomoon icon-cubes', 9: G + 'th', a: G + 'gift', b: 'icomoon icon-make-group x', c: G + 'tree-deciduous', d: G + 'th', e: G + 'apple', f: 'icomoon icon-cubes', g: G + 'book x', h: G + 'th' };
+var ROM = ['', 'I', 'II', 'III', 'IV', 'V'];
+// base, light, dark, mortar, glow, flame
+var PAL = {
+	violet: ['#7d76a0', '#a9a3c9', '#4d4668', '#2b263c', '#a99cff', '#ffa126'],
+	grey: ['#85857f', '#b0b0a8', '#55554f', '#2c2c29', '#e6e2cf', '#ffa126'],
+	obsidian: ['#2f2940', '#5b4f7d', '#1c1728', '#0b0811', '#9b5cff', '#b77bff'],
+	s2: ['#4f8a8c', '#83bcbc', '#2b5557', '#163133', '#6fe8e4', '#5ff0e0'],
+	s3: ['#96555c', '#c78a8c', '#5f2b33', '#33151a', '#ff7a7a', '#ff6a3c'],
+	s4: ['#a1824a', '#d1b57c', '#64491f', '#35260e', '#ffd873', '#ffc93c'],
+	s5: ['#7d9cba', '#bcd6ec', '#436080', '#21344a', '#b5e2ff', '#8fd6ff']
+};
+var D = [
+	{ id: 'mark', name: 'Marking the cells', intro: 'Only rows you have not finished are marked. Cleared cells go green as usual, and nothing extra is saved.', o: [
+		['none', 'No marker', 'As it is now. The reward text below can still work without one.'],
+		['boss', 'Same as the last cell', 'Your idea: red and gold all the way up. Very clear, but the boss no longer stands out.'],
+		['ring', 'Gold ring', 'The cell keeps its colour and only gets the gold edge, so the boss stays the one red cell.'],
+		['stone', 'Dark stone with a thin gold edge', 'Takes the dark stone colour of this Spire, like the title box. Reads as a reward, and quieter than red.', 1],
+		['gem', 'Gems on the wall', 'The cells stay untouched. A gold gem replaces the right torch and goes dull once you have the reward.']] },
+	{ id: 'where', name: 'Where the reward text shows', intro: 'Always on hover, so it never takes room.', o: [
+		['none', 'Nowhere', 'Only the marker.'],
+		['cell', 'On the cell', 'Hover the last cell of a row to see what that row gives.', 1],
+		['title', 'On the title', 'Hover the stone title for a list of all ten rows. It goes under the Zone details the game already shows there.'],
+		['both', 'Both', 'One row on the cell, and the whole list on the title.']] },
+	{ id: 'text', name: 'What the text says', intro: 'No option needs its own record of finished rows. The game already saves how many Spires you have cleared and how far you are in this one.', o: [
+		['vague', 'Only that there is a reward', 'The same as the game\'s popup, where you can find it again.'],
+		['safe', 'Named once you know it', 'Names rows you have finished this run, and every row once you have cleared that Spire in an earlier run. Otherwise it says Unknown reward.', 1],
+		['all', 'Always named', 'Every reward is named from the start. Useful for planning, but it spoils a first climb.']] }
+];
+var BASE = { frame: 'wall', stone: 'violet', prog: 'torch', title: 'lives', cells: 'nosnow', boss: 'boss', mark: 'stone', where: 'cell', text: 'safe' };
+var pick = Object.assign({}, BASE);
+var KNOWN = { 1: 'Unlocks the Toughness II perk', 2: '40 Nullifium' };
+function rewardText(row, o, s) {
+	if (o.text === 'vague') return 'A larger reward';
+	if (o.text === 'all' || s.before || row <= Math.floor(s.cells / 10)) return KNOWN[row] || '<i>(named here; hidden in this mockup)</i>';
+	return 'Unknown reward';
+}
+function tipHtml(what, o, s) {
+	if (what === 'all') {
+		var h = '<b class="t">Row rewards</b><table>';
+		for (var r = 10; r >= 1; r--) h += '<tr' + (r <= Math.floor(s.cells / 10) ? ' class="got"' : '') + '><td>' + r + '</td><td>' + rewardText(r, o, s) + '</td></tr>';
+		return h + '</table>Each row also gives +2% loot until you portal.';
+	}
+	return '<b class="t">Row ' + what + ' reward</b>' + rewardText(+what, o, s) + '<br>+2% loot until you portal' + (what <= Math.floor(s.cells / 10) ? '<br>You have this one.' : '');
+}
+
+function uri(w, h, body) { return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + body + '</svg>') + '")'; }
+function rect(x, y, w, h, f) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '"/>'; }
+function block(x, y, w, h, p) { return rect(x, y, w, h, p[0]) + rect(x, y, w, 1, p[1]) + rect(x, y, 1, h, p[1]) + rect(x, y + h - 1, w, 1, p[2]); }
+function sideTile(w, p) { var a = Math.round(w * .42); return uri(w, 24, rect(0, 0, w, 24, p[3]) + block(1, 1, w - 2, 11, p) + block(1, 13, a - 1, 10, p) + block(a + 1, 13, w - a - 2, 10, p)); }
+function topTile(h, p) { var k = Math.floor(h / 2); return uri(28, h, rect(0, 0, 28, h, p[3]) + block(0, 1, 27, k - 1, p) + block(0, k + 1, 13, h - k - 2, p) + block(14, k + 1, 13, h - k - 2, p)); }
+function crenTile(p) { return uri(26, 12, rect(5, 0, 16, 12, p[3]) + block(6, 1, 14, 11, p)); }
+function turretImg(p) { return uri(30, 54, rect(14, 0, 1.5, 10, p[3]) + '<path d="M15.5 1l9 3-9 3z" fill="' + p[5] + '"/><path d="M15 8L29 28H1z" fill="' + p[2] + '" stroke="' + p[3] + '"/><path d="M15 9L8 27H2z" fill="' + p[0] + '" opacity=".6"/>' + rect(4, 28, 22, 26, p[3]) + block(5, 29, 20, 8, p) + block(5, 38, 9, 8, p) + block(15, 38, 10, 8, p) + block(5, 47, 20, 7, p) + '<path d="M13 45v-6a2 2 0 0 1 4 0v6z" fill="' + p[5] + '"/>'); }
+function torchImg(p, lit) { return uri(12, 18, (lit ? '<path d="M6 0c1 3 4 4 4 7.500a4 4 0 0 1-8 0C2 5 5 4 6 0z" fill="' + p[5] + '"/><path d="M6 4.500c.5 1.500 2 2 2 4a2 2 0 0 1-4 0c0-1.500 1.500-2 2-4z" fill="#fff6c8"/>' : rect(4, 9, 4, 2, '#111')) + rect(3, 11, 6, 2, '#15100c') + rect(4.500, 13, 3, 5, '#4a2d17')); }
+function flagImg(p) { return uri(18, 24, rect(1, 0, 2, 24, '#2b1d10') + '<path d="M3 1h14l-4 5 4 5H3z" fill="#c62839" stroke="#ffcf4a"/>'); }
+function w(css, img) { return '<div class="w" style="' + css + ';background-image:' + img.replace(/"/g, "'").replace(/'/g, '&quot;') + '"></div>'; }
+function bg(img) { return 'background-image:' + img.replace(/"/g, '&quot;'); }
+function mix(a, b, t) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')'; }
+
+function panel(o, s) {
+	var ns = document.body.classList.contains('ns'), done = s.cells, rows = Math.floor(done / 10), p = PAL[o.stone === 'per' ? (s.spire === 1 ? 'violet' : 's' + s.spire) : o.stone], html = '', r, x;
+	for (r = 9; r >= 0; r--) {
+		html += '<div class="r">';
+		for (x = 0; x < 10; x++) {
+			var n = r * 10 + x, code = CELLS[n], k = code.length > 1, icon = I[code[0]], cl = 'c', st = '';
+			if (k) cl += ' k';
+			if (n < done) { cl += ' done'; st = 'background:' + (ns ? '#38a169' : 'green'); }
+			else if (n === done) { cl += ' cur'; st = 'background:' + (ns ? '#e8b53f' : 'yellow'); }
+			else {
+				if (o.cells === 'game' && s.snow) cl += ' snow';
+				else if (o.cells === 'climb' && !k) st = 'background:' + (ns ? mix([138, 152, 175], [84, 97, 122], r / 9) : mix([176, 171, 203], [112, 105, 146], r / 9));
+				if (o.cells === 'brick') cl += ' brick';
+			}
+			if (x === 9 && n < 99 && n > done && o.mark !== 'none' && o.mark !== 'gem') cl += ' rw' + o.mark;
+			if (n === 99 && o.boss !== 'none') cl += o.boss === 'boss' && n !== done ? ' boss' : ' ring';
+			html += '<div class="' + cl + '" style="' + st + '"' + (x === 9 && (o.where === 'cell' || o.where === 'both') ? ' data-tip="' + (r + 1) + '"' : '') + '>' + (icon ? '<i class="' + icon + '" style="font-style:normal"></i>' : '') + '</div>';
+		}
+		html += '</div>';
+	}
+	var f = o.frame, pad = { none: [0, 0, 0], thin: [4, 4, 4], wall: [12, 12, 12], tower: [24, 14, 12], turret: [42, 14, 14], arc: [11, 11, 11] }[f], T = pad[0], B = pad[1], W = pad[2], L = W, out = '', cls = { none: '', thin: 'thin', wall: 'wall', tower: 'tower', turret: 'turret', arc: 'arc' }[f];
+	if (o.prog === 'num' && f !== 'none') { L = 24; cls += ' num'; }
+	if (f === 'wall') out += w('top:0;left:0;right:0;height:12px', topTile(12, p)) + w('bottom:0;left:0;right:0;height:12px', topTile(12, p));
+	if (f === 'tower' || f === 'turret') out += w('top:' + (T - 24) + 'px;left:0;right:0;height:12px;background-repeat:round no-repeat', crenTile(p)) + w('top:' + (T - 12) + 'px;left:0;right:0;height:12px', topTile(12, p)) + w('bottom:0;left:-4px;right:-4px;height:14px;box-shadow:0 2px 4px rgba(0,0,0,.45)', topTile(14, p));
+	if (f === 'wall' || f === 'tower' || f === 'turret') out += w('top:' + T + 'px;bottom:' + B + 'px;left:0;width:' + L + 'px', sideTile(L, p)) + w('top:' + T + 'px;bottom:' + B + 'px;right:0;width:' + W + 'px', sideTile(W, p));
+	if (f === 'turret') out += w('top:-12px;left:-6px;width:30px;height:54px;background-repeat:no-repeat', turretImg(p)) + w('top:-12px;right:-6px;width:30px;height:54px;background-repeat:no-repeat', turretImg(p));
+	if (f === 'arc') out += ['top:-5px;left:-5px', 'top:-5px;right:-5px', 'bottom:-5px;left:-5px', 'bottom:-5px;right:-5px'].map(function (c) { return '<div class="q" style="' + c + '"></div>'; }).join('');
+	if (f !== 'none' && o.prog !== 'none') {
+		var inner = '<div style="position:absolute;top:' + T + 'px;bottom:' + B + 'px;left:0;right:0">';
+		for (r = 0; r < 10; r++) {
+			var y = 'top:' + (95 - r * 10) + '%;', lit = r < rows, now = r === rows, big = W >= 11;
+			if (o.prog === 'torch') ['left', 'right'].forEach(function (e) {
+				if (o.mark === 'gem' && e === 'right') { inner += '<div class="gem' + (lit ? ' got' : '') + '" style="' + y + '"></div>'; return; }
+				inner += big ? '<div class="lamp' + (lit || now ? ' lit' : '') + (now ? ' now' : '') + '" style="' + y + e + ':' + (W - 12) / 2 + 'px;' + bg(torchImg(p, lit || now)) + '"></div>' : '<div class="dot' + (lit || now ? ' lit' : '') + (now ? ' lamp now' : '') + '" style="' + y + e + ':-2px;width:8px;height:8px"></div>';
+			});
+			if (o.prog === 'num') inner += '<div class="fl' + (lit ? ' lit' : '') + '" style="' + y + '">' + (r + 1) + '</div>';
+		}
+		if (o.prog === 'rise') ['left', 'right'].forEach(function (e) { inner += '<div class="rise b" style="' + e + ':0;bottom:0;width:' + W + 'px;height:' + (rows + 1) * 10 + '%"></div>'; });
+		out += inner + '</div>';
+	}
+	if (o.boss === 'flag') out += '<div class="flag" style="top:' + (T - 24 - (f === 'tower' ? 8 : 0)) + 'px;' + (f === 'turret' ? 'right:9%;' : '') + bg(flagImg(p)) + '"></div>';
+	var name = 'Spire ' + ROM[s.spire], plaque = o.title === 'plaque' ? '<div class="plaque" style="top:' + (T / 2 - 11 + (f === 'tower' || f === 'turret' ? T / 2 - 12 : 0)) + 'px">' + name.toUpperCase() + '</div>' : '', title;
+	if (o.title === 'stone' || o.title === 'lives') {
+		title = '<div class="st"' + (o.where === 'title' || o.where === 'both' ? ' data-tip="all"' : '') + '>Spire' + '<small>Row ' + Math.min(rows + 1, 10) + ' / 10</small>';
+		if (o.title === 'lives') { title += '<div class="pips" title="' + (10 - s.lost) + ' of 10 groups left">'; for (x = 0; x < 10; x++) title += '<u class="' + (x < 10 - s.lost ? '' : 'x') + '"></u>'; title += '</div><small>' + (10 - s.lost) + ' groups left</small>'; }
+		title += '</div>';
+	} else title = '<div class="t">' + (s.spire === 1 ? 'Spire' : name) + '</div>';
+	var btn = [['Fight', '#337ab7', '#3182ce'], ['AutoFight On', '#449d44', '#2f8a58'], ['Maps', '#a86d1c', '#b85a18'], ['Exit Spire', '#c9403b', '#d43f4f']].map(function (b) { return '<div style="background:' + (ns ? b[2] : b[1]) + '">' + b[0] + '</div>'; }).join('');
+	return '<div class="bpanel" style="--base:' + p[0] + ';--light:' + p[1] + ';--dark:' + p[2] + ';--glow:' + p[4] + ';--flame:' + p[5] + '"><div class="side">' + title + btn + '</div><div class="main"><div class="sf ' + cls + '">' + out + plaque + '<div class="g">' + html + '</div></div></div></div>';
+}
+function tipBox(what, o, s) { return '<div class="tip fix">' + tipHtml(what, o, s) + '</div>'; }
+function cards() {
+	document.getElementById('sections').innerHTML = D.map(function (d, i) {
+		return '<h2>' + (i + 1) + '. ' + d.name + '</h2><p class="note">' + d.intro + '</p><div class="opts">' + d.o.map(function (c, j) {
+			var o = Object.assign({}, BASE), s = { cells: 43, lost: 0, spire: 1, snow: false }, tip = ''; o[d.id] = c[0];
+			if (d.id === 'where') tip = (c[0] === 'cell' || c[0] === 'both' ? tipBox(7, o, s) : '') + (c[0] === 'title' || c[0] === 'both' ? tipBox('all', o, s) : '');
+			if (d.id === 'text') tip = tipBox(2, o, s) + tipBox(7, o, s);
+			return '<div class="opt"><h3><span class="tag">' + 'ABCDEF'[j] + '</span>' + c[1] + (c[3] ? '<span class="rec">Recommended</span>' : '') + '</h3>' + (d.id === 'text' ? '' : panel(o, s)) + tip + '<p class="desc">' + c[2] + '</p></div>';
+		}).join('') + '</div>';
+	}).join('');
+}
+function $(id) { return document.getElementById(id); }
+function state() { return { cells: +$('cells').value, lost: 0, spire: 1, snow: false, before: $('before').checked }; }
+function demo() {
+	$('cellsN').textContent = $('cells').value;
+	$('demo').innerHTML = panel(pick, state());
+	$('hover').style.display = 'none';
+}
+$('selects').innerHTML = D.map(function (d, i) { return '<label>' + (i + 1) + '. ' + d.name + ' <select data-id="' + d.id + '">' + d.o.map(function (c, j) { return '<option value="' + c[0] + '"' + (pick[d.id] === c[0] ? ' selected' : '') + '>' + 'ABCDEF'[j] + ' ' + c[1] + '</option>'; }).join('') + '</select></label>'; }).join('');
+$('selects').onchange = function (e) { pick[e.target.dataset.id] = e.target.value; demo(); };
+$('demo').onmousemove = function (e) {
+	var t = e.target.closest('[data-tip]'), h = $('hover');
+	if (!t) { h.style.display = 'none'; return; }
+	h.innerHTML = tipHtml(t.dataset.tip, pick, state()); h.style.display = 'block';
+	h.style.left = Math.min(e.clientX + 16, innerWidth - 310) + 'px'; h.style.top = Math.max(8, Math.min(e.clientY - 20, innerHeight - h.offsetHeight - 8)) + 'px';
+};
+$('demo').onmouseleave = function () { $('hover').style.display = 'none'; };
+$('situ').oninput = $('situ').onchange = demo;
+document.querySelectorAll('[data-theme]').forEach(function (b) { b.onclick = function () {
+	document.body.className = b.dataset.theme === 'ns' ? 'ns' : '';
+	document.querySelectorAll('[data-theme]').forEach(function (q) { q.classList.toggle('on', q === b); }); cards(); demo();
+}; });
+$('copy').onclick = function () {
+	var t = 'Spire row reward choices:\n' + D.map(function (d, i) { var j = d.o.findIndex(function (c) { return c[0] === pick[d.id]; }); return (i + 1) + '. ' + d.name + ': ' + 'ABCDEF'[j] + ' ' + d.o[j][1]; }).join('\n') + ($('notes').value.trim() ? '\nNotes: ' + $('notes').value.trim() : '');
+	var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); var ok = document.execCommand('copy'); a.remove();
+	$('copied').textContent = ok ? 'Copied. Paste it into the chat.' : 'Copying was blocked by the browser.';
+};
+cards(); demo();
+</script>
+</body>
+</html>
