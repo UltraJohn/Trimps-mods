@@ -1,18 +1,61 @@
-// Trimps Mod Settings 1.5.0
+// Trimps Mod Settings 1.6.0 (part of Trimps Mod Loader)
 //
-// The Settings > Mods tab from Trimps Mod Loader (https://github.com/UltraJohn/Trimps-mods), without
-// the part that loads mods. It lets those mods keep their settings when another loader, such as
-// GodNooNoo's, loads them from a link. With Trimps Mod Loader itself (mods/mods.js) you don't need it.
+// Adds a "Mods" tab to the game's Settings menu. Each mod that registers settings gets its own box
+// there, sorted by name. The settings are kept in your save, like the game's own settings.
 //
-// For loaders: this file must have run before the mods start, because they register their settings
-// when they start. So wait for it to load, or add every script with async = false, this one first.
+// Trimps Mod Loader (mods.js) loads this file before the mods, so keep both in the mods folder. Other
+// loaders can use it too: it must have run before the mods start, because they register their
+// settings when they start. So wait for it to load, or add every script with async = false, this
+// one first.
 //
-// Made from mods.js by make-mod-settings.js. Change mods.js instead of this file.
+// For mod authors: call TrimpsModLoader.register() once when your mod starts.
+//
+//   TrimpsModLoader.register({
+//       name: 'My Mod',                       // the box title in Settings > Mods
+//       options: [{
+//           key: 'mmThing',                   // key in game.options.menu; keep it unique (use a prefix)
+//           titles: ['Thing: Off', 'Thing: On'], // one button text per value; a click cycles them
+//           fallback: 1,                      // value for a new save
+//           description: 'Hover text.',       // no quotes or apostrophes (see below); no need to name
+//                                             // the mod: outside the Mods tab this file adds a
+//                                             // last line, Mod: My Mod
+//           onToggle: function () { ... },    // optional, runs after each click
+//       }],
+//   });
+//
+//   TrimpsModLoader.value('mmThing')  ->  the current value (the fallback before the save has it)
+//   TrimpsModLoader.setValue('mmThing', 2)  ->  sets it (0 up to titles.length - 1)
+//
+// Optional, for a mod with many settings:
+//   group: 'Grid'          the settings of one group are drawn together under a small heading, in
+//                          the order each group first appears; settings without a group come first
+//   parent: 'mmOtherKey'   a setting that only matters while another one (of the same mod) is on:
+//                          it is hidden while that one is at value 0, and shows again when it is not
+//
+// An option with hidden: true is kept in the save but never shown in any settings tab. Use it for
+// a value a mod remembers itself (its titles are then just the list of allowed values).
+//
+// Descriptions go inside a quoted HTML attribute, so no quotes or apostrophes. They also must not
+// contain the name of one of the game's other settings tabs (general, layout, alerts, qol,
+// performance, other): the game fills those tabs by searching every setting's text.
+//
+// The game files are never changed. At runtime two game functions are wrapped (the wrapper calls
+// the game's original and adds one step): newGame (put the mods' settings into each new game
+// object, so the game saves and loads them) and searchSettings (draw the Mods tab; every other
+// search goes to the game's own code). Before wrapping, each is compared with a fingerprint of
+// the version this file was made for. If a Trimps update changed one, that part stays off and
+// a warning names the function and its new fingerprint; set IGNORE_VERSION_CHECK = true below to
+// wrap it anyway. Without the newGame wrapper the settings are put back from the local save once
+// a second; without the searchSettings wrapper the Mods tab shows the settings the game's own way
+// (one list, and nothing at all if there are more than 12).
+//
+// Other mods may wrap the same functions. Each wrapper keeps the function it wrapped in
+// `__original`, and the fingerprint check follows that chain back to the game's own function.
 
 (function () {
 	'use strict';
 
-	// The full Trimps Mod Loader, or this file, is already running.
+	// Already running: loaded twice, or an older Trimps Mod Loader (before 1.6.0) that has this built in.
 	if (window.TrimpsModLoader) return;
 
 	// true = wrap the game functions even if a Trimps update changed them (at your own risk).
@@ -165,7 +208,7 @@
 		if (item) item.enabled = v;
 	}
 
-	window.TrimpsModLoader = { version: '1.5.0', register: register, value: value, setValue: setValue };
+	window.TrimpsModLoader = { version: '1.6.0', register: register, value: value, setValue: setValue };
 	// The old name, from when this was the Nice Mod Loader, so mods written for it keep working.
 	window.NiceModLoader = window.TrimpsModLoader;
 
