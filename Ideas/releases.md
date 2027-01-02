@@ -4,6 +4,18 @@ Status: first release 2027-01-01, as **one release with every mod as its own dow
 one release per mod as planned below). Tags are dates (`2027-01-01`). Every release must include all the files, since the
 README's download link takes `mods.js` from the latest release. The notes below are the older per-mod plan.
 
+## Mod settings for other loaders
+
+`Trimps Mod Loader/mod-settings.js` is the Settings > Mods tab without the mod loading, so the mods keep their settings in
+[GodNooNoo's loader](https://github.com/GodNooNoo/TrimpsModLoader) (tested 2027-01-02 on the Steam and web versions).
+
+- After every change to `mods.js`, run `node "Trimps Mod Loader/make-mod-settings.js"` to make it again.
+- Include `mod-settings.js` in the next release and every one after it. Players with our own loader do not need it.
+- GodNooNoo's loader needs two lines in `modLoader.js`. At the start of `loadMods()`:
+  `if (document.getElementById("ModSettings") === null) _loadScript("ModSettings", "https://github.com/UltraJohn/Trimps-mods/releases/latest/download/mod-settings.js");`
+  and in `_loadScript()`, before the script is added: `script.async = false;`
+- Graphs does not work from a link (it needs its folder), and their list already has a Graphs mod.
+
 ## Decisions so far
 
 - **Each mod keeps its own version number** (in the file's header). Unlike bundles such as

@@ -1,0 +1,378 @@
+// Trimps Mod Settings 1.5.0
+//
+// The Settings > Mods tab from Trimps Mod Loader (https://github.com/UltraJohn/Trimps-mods), without
+// the part that loads mods. It lets those mods keep their settings when another loader, such as
+// GodNooNoo's, loads them from a link. With Trimps Mod Loader itself (mods/mods.js) you don't need it.
+//
+// For loaders: this file must have run before the mods start, because they register their settings
+// when they start. So wait for it to load, or add every script with async = false, this one first.
+//
+// Made from mods.js by make-mod-settings.js. Change mods.js instead of this file.
+
+(function () {
+	'use strict';
+
+	// The full Trimps Mod Loader, or this file, is already running.
+	if (window.TrimpsModLoader) return;
+
+	// true = wrap the game functions even if a Trimps update changed them (at your own risk).
+	const IGNORE_VERSION_CHECK = false;
+
+	// Fingerprints of the wrapped game functions (Trimps 5.10.1).
+	const FINGERPRINTS = {
+		newGame: '24a892bb',
+		searchSettings: '572a3fcd',
+	};
+
+	/* ------------------------------------------------------------------ Settings */
+	const categories = []; // { name, options }, in register order
+
+	function findOption(key) {
+		for (let i = 0; i < categories.length; i++) {
+			const opt = categories[i].options.find(function (o) { return o.key === key; });
+			if (opt) return opt;
+		}
+		return null;
+	}
+
+	// Adds the options that are missing to a game object. values: key -> value to start with
+	// (missing = the option's fallback). Returns true if anything was added.
+	function addOptions(g, list, values) {
+		const menu = g && g.options && g.options.menu;
+		if (!menu) return false;
+		let added = false;
+		list.forEach(function (opt) {
+			if (menu[opt.key]) return;
+			menu[opt.key] = {
+				// 'mods' makes the game's own search find them too ("Browse All", typing a word).
+				extraTags: 'mods',
+				// The game skips locked settings everywhere it lists them, but still saves them.
+				locked: opt.hidden ? true : undefined,
+				enabled: values && values[opt.key] !== undefined ? values[opt.key] : opt.fallback,
+				// In the Mods tab the box names the mod. Browse All and the settings search list the mods'
+				// settings among the game's own, so there the hover text ends with a Mod: line (which also
+				// lets a search for the mod name find its settings). A getter, since the game reads the
+				// description again on every hover after a click.
+				get description() {
+					return modsTabShown() || !opt.mod ? opt.description
+						: opt.description + (opt.description ? '<br>' : '') + 'Mod: ' + opt.mod;
+				},
+				set description(v) { /* kept by the mod; the game never changes it */ },
+				titles: opt.titles.slice(),
+				onToggle: function () {
+					if (typeof opt.onToggle === 'function') {
+						try { opt.onToggle(); } catch (e) { console.error('[Mod settings]', e); }
+					}
+					// Settings that hang on this one show or hide: redraw the tab once the game has
+					// finished updating the clicked button.
+					if (isParent(opt.key)) setTimeout(function () { try { refreshIfShown(); } catch (e) { console.error('[Mod settings]', e); } }, 0);
+				},
+			};
+			added = true;
+		});
+		return added;
+	}
+
+	function isParent(key) {
+		return allOptions().some(function (o) { return o.parent === key; });
+	}
+
+	function allOptions() {
+		return categories.reduce(function (list, c) { return list.concat(c.options); }, []);
+	}
+
+	// For a save that loaded before a mod registered (or without the newGame wrapper): read the
+	// values from the game's local save.
+	function savedValues(list) {
+		const values = {};
+		try {
+			const text = localStorage.getItem('trimpSave1');
+			const save = text && JSON.parse(LZString.decompressFromBase64(text));
+			const menu = save && save.options && save.options.menu;
+			list.forEach(function (opt) {
+				const item = menu && menu[opt.key];
+				if (item && item.enabled >= 0 && item.enabled < opt.titles.length) values[opt.key] = item.enabled;
+			});
+		} catch (e) { /* no save yet */ }
+		return values;
+	}
+
+	function modsTabShown() {
+		const input = document.getElementById('searchSettings');
+		return !!(input && game.options.displayed && isModsSearch(input.value));
+	}
+
+	function refreshIfShown() {
+		if (modsTabShown() && typeof searchSettings === 'function') searchSettings(document.getElementById('searchSettings'));
+	}
+
+	// Safety net, once a second: puts the settings back if a new game object lacks them.
+	function ensureOptions() {
+		if (typeof game === 'undefined') return;
+		const list = allOptions();
+		if (addOptions(game, list, savedValues(list))) refreshIfShown();
+	}
+
+	function register(def) {
+		if (!def || !def.name || !Array.isArray(def.options)) {
+			console.warn('[Mod settings] register() needs { name, options: [...] }');
+			return;
+		}
+		const options = def.options.filter(function (opt) {
+			if (!opt || !opt.key || !Array.isArray(opt.titles) || !opt.titles.length) {
+				console.warn('[Mod settings] ' + def.name + ': skipped an option without key or titles');
+				return false;
+			}
+			if (findOption(opt.key)) {
+				console.warn('[Mod settings] ' + def.name + ': option key ' + opt.key + ' is already used');
+				return false;
+			}
+			return true;
+		}).map(function (opt) {
+			return {
+				// No quotes: the game puts the hover text inside a quoted HTML attribute.
+				mod: String(def.name).replace(/["'<>&]/g, ''),
+				key: opt.key,
+				titles: opt.titles.slice(),
+				fallback: opt.fallback >= 0 && opt.fallback < opt.titles.length ? opt.fallback : 0,
+				description: String(opt.description || ''),
+				onToggle: opt.onToggle,
+				hidden: !!opt.hidden,
+				group: opt.group ? String(opt.group) : '',
+				parent: opt.parent ? String(opt.parent) : '',
+			};
+		});
+		let category = categories.find(function (c) { return c.name === def.name; });
+		if (category) category.options = category.options.concat(options);
+		else categories.push({ name: String(def.name), options: options });
+		if (typeof game !== 'undefined' && addOptions(game, options, savedValues(options))) refreshIfShown();
+	}
+
+	function value(key) {
+		const item = typeof game !== 'undefined' && game.options && game.options.menu[key];
+		if (item) return item.enabled;
+		const opt = findOption(key);
+		return opt ? opt.fallback : undefined;
+	}
+
+	function setValue(key, v) {
+		const opt = findOption(key);
+		if (!opt || !(v >= 0 && v < opt.titles.length) || Math.floor(v) !== v) {
+			console.warn('[Mod settings] setValue: no option ' + key + ' with value ' + v);
+			return;
+		}
+		const item = typeof game !== 'undefined' && game.options && game.options.menu[key];
+		if (item) item.enabled = v;
+	}
+
+	window.TrimpsModLoader = { version: '1.5.0', register: register, value: value, setValue: setValue };
+	// The old name, from when this was the Nice Mod Loader, so mods written for it keep working.
+	window.NiceModLoader = window.TrimpsModLoader;
+
+	/* ------------------------------------------------------------------ Mods tab */
+	const CSS = String.raw`
+#settingSearchResults.nmlMods { height: auto; }
+.nmlBoxes { display: flex; flex-wrap: wrap; align-items: flex-start; padding: 0 1vw 0.3vw; }
+.nmlBox {
+	min-width: 0; margin: 0 0.5vw 0.4vw; padding: 0 0.3vw 0.3vw;
+	border: 1px solid rgba(128, 128, 128, 0.6); border-radius: 4px;
+}
+.nmlBox > legend {
+	width: auto; margin: 0 0 0 0.4vw; padding: 0 0.4vw; border: 0;
+	font-size: 1.1vw; line-height: inherit; color: inherit; opacity: 0.85;
+}
+.nmlBox .optionContainer { margin-left: 0.5vw; margin-right: 0.5vw; }
+/* Groups: a small heading with a line to the box edge. Flex, but no gap: the Steam build runs Chromium 69. */
+.nmlGroupHead {
+	display: flex; align-items: center; margin: 0.1vw 0.5vw 0.4vw;
+	font-size: 0.8vw; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.75;
+}
+.nmlGroupHead::after { content: ''; flex: 1 1 auto; height: 1px; margin-left: 0.6vw; background: currentColor; opacity: 0.4; }
+.nmlEmpty { padding: 0.5vw 2vw; opacity: 0.85; }
+`;
+
+	function isModsSearch(text) {
+		return String(text || '').trim().toLowerCase() === 'mods';
+	}
+
+	function escapeHtml(text) {
+		return String(text).replace(/[&<>"']/g, function (c) {
+			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+		});
+	}
+
+	// Same steps as the game's searchSettings, with one box per mod and no limit.
+	function drawModsTab(resultsElem) {
+		resultsElem.classList.add('nmlMods');
+		clearSettingTabs();
+		const tooltips = {};
+		let html = '';
+		categories.slice().sort(function (a, b) { return byName(a.name, b.name); }).forEach(function (c) {
+			// Groups in the order they first appear; settings without a group first, with no heading.
+			const groups = [''];
+			c.options.forEach(function (opt) { if (groups.indexOf(opt.group) < 0) groups.push(opt.group); });
+			let buttons = '';
+			groups.forEach(function (group) {
+				let part = '';
+				c.options.forEach(function (opt) {
+					const item = game.options.menu[opt.key];
+					if (!item || opt.hidden || opt.group !== group) return;
+					const parent = opt.parent && game.options.menu[opt.parent];
+					if (parent && parent.enabled === 0) return;
+					part += getSettingHtml(item, opt.key);
+					tooltips['toggle' + opt.key] = getSettingsHTMLTooltipArgs(opt.key);
+				});
+				if (part && group) part = '<div class="nmlGroup"><div class="nmlGroupHead">' + escapeHtml(group) + '</div>' + part + '</div>';
+				buttons += part;
+			});
+			if (buttons) html += '<fieldset class="nmlBox"><legend>' + escapeHtml(c.name) + '</legend>' + buttons + '</fieldset>';
+		});
+		resultsElem.innerHTML = html
+			? '<div class="nmlBoxes">' + html + '</div>'
+			: '<div class="nmlEmpty">No mod settings yet.</div>';
+		Object.keys(tooltips).forEach(function (id) { makeAccessibleTooltip(id, tooltips[id]); });
+		fitBoxes(resultsElem);
+	}
+
+	// A box with more buttons than fit on one line takes the full width, but its buttons wrap at
+	// a whole number of columns, which leaves a gap on the right. Shrink each box to its widest row,
+	// so the space on the right matches the space on the left.
+	function fitBoxes(resultsElem) {
+		const boxes = resultsElem.querySelectorAll('.nmlBox');
+		for (let i = 0; i < boxes.length; i++) boxes[i].style.width = '';
+		for (let i = 0; i < boxes.length; i++) {
+			const box = boxes[i];
+			const items = box.querySelectorAll('.optionContainer');
+			if (!items.length) continue;
+			const boxLeft = box.getBoundingClientRect().left;
+			const firstStyle = getComputedStyle(items[0]);
+			const leftGap = items[0].getBoundingClientRect().left - parseFloat(firstStyle.marginLeft) - boxLeft;
+			let right = 0;
+			for (let j = 0; j < items.length; j++) {
+				right = Math.max(right, items[j].getBoundingClientRect().right + parseFloat(getComputedStyle(items[j]).marginRight));
+			}
+			box.style.width = Math.ceil(right - boxLeft + leftGap) + 'px';
+		}
+	}
+
+	function ensureModsTab() {
+		if (document.getElementById('ModsTab')) return;
+		const hotkeys = document.getElementById('HotkeyTab');
+		if (!hotkeys) return;
+		const tab = document.createElement('li');
+		tab.id = 'ModsTab';
+		tab.className = 'tabNotSelected settingTab';
+		tab.setAttribute('role', 'presentation');
+		tab.setAttribute('onclick', "settingTab('Mods')");
+		tab.innerHTML = '<a>Mods</a>';
+		hotkeys.parentNode.insertBefore(tab, hotkeys);
+	}
+
+	/* ------------------------------------------------------------------ Game function wrappers */
+	// FNV-1a hash of a function's source (line endings ignored), as 8 hex digits.
+	function fingerprint(fn) {
+		while (typeof fn === 'function' && typeof fn.__original === 'function') fn = fn.__original; // skip other mods' wrappers
+		if (typeof fn !== 'function') return 'missing';
+		const text = Function.prototype.toString.call(fn).replace(/\r\n?/g, '\n');
+		let h = 0x811c9dc5;
+		for (let i = 0; i < text.length; i++) {
+			h ^= text.charCodeAt(i);
+			h = Math.imul(h, 0x01000193);
+		}
+		return (h >>> 0).toString(16).padStart(8, '0');
+	}
+
+	const changedFns = [];
+	const EFFECT_WHEN_OFF = {
+		newGame: 'mod settings may not be kept when a save is loaded or imported',
+		searchSettings: 'the Mods tab shows one list (empty with more than 12 settings)',
+	};
+	// Puts makeWrapper(original) in place of window[name] if the fingerprint matches.
+	function wrap(name, makeWrapper) {
+		const original = window[name];
+		const now = fingerprint(original);
+		if (now !== FINGERPRINTS[name]) {
+			changedFns.push({ name: name, now: now });
+			console.warn('[Mod settings] Game function ' + name + ' changed, fingerprint now ' + now);
+			if (!IGNORE_VERSION_CHECK || now === 'missing') return false;
+		}
+		const wrapper = makeWrapper(original);
+		wrapper.__original = original;
+		window[name] = wrapper;
+		return true;
+	}
+
+	function warnChanged() {
+		if (!changedFns.length) return;
+		const list = changedFns.map(function (f) { return f.name + ' (now ' + f.now + ')'; }).join(', ');
+		const effects = changedFns.map(function (f) { return EFFECT_WHEN_OFF[f.name]; }).join(', and ');
+		showWarning(IGNORE_VERSION_CHECK
+			? 'Trimps Mod Settings is running although a Trimps update changed ' + list + ' (IGNORE_VERSION_CHECK is on).'
+			: 'Trimps Mod Settings: a Trimps update changed ' + list + ', so ' + effects + '. '
+				+ 'It needs an update; to run it anyway, set IGNORE_VERSION_CHECK = true in mod-settings.js.');
+	}
+
+	// A red bar at the bottom of the screen; each warning is its own line in the same bar.
+	function showWarning(text) {
+		let bar = document.getElementById('nmlWarning');
+		if (!bar) {
+			bar = document.createElement('div');
+			bar.id = 'nmlWarning';
+			bar.style.cssText = 'position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:100000;max-width:90vw;'
+				+ 'padding:0.5em 2.2em 0.5em 1em;background:#7f1d1d;color:#fff;border:1px solid #fca5a5;border-bottom:0;';
+			const close = document.createElement('span');
+			close.textContent = '×';
+			close.title = 'Close';
+			close.style.cssText = 'position:absolute;right:0.6em;top:0.4em;cursor:pointer;';
+			close.onclick = function () { bar.remove(); };
+			bar.appendChild(close);
+			document.body.appendChild(bar);
+		}
+		const line = document.createElement('div');
+		line.textContent = text;
+		bar.appendChild(line);
+	}
+
+	function setupSettings() {
+		const style = document.createElement('style');
+		style.id = 'nmlStyle';
+		style.textContent = CSS;
+		document.head.appendChild(style);
+
+		wrap('newGame', function (original) {
+			return function () {
+				const g = original.apply(this, arguments);
+				try { addOptions(g, allOptions()); } catch (e) { console.error('[Mod settings]', e); }
+				return g;
+			};
+		});
+		wrap('searchSettings', function (original) {
+			return function (elem) {
+				const resultsElem = document.getElementById('settingSearchResults');
+				if (elem && isModsSearch(elem.value) && resultsElem) {
+					try { drawModsTab(resultsElem); return; } catch (e) { console.error('[Mod settings]', e); }
+				}
+				if (resultsElem) resultsElem.classList.remove('nmlMods');
+				return original.apply(this, arguments);
+			};
+		});
+		ensureModsTab();
+		warnChanged();
+		// The boxes are sized in pixels after drawing, so draw again when the window size changes.
+		let resizeTimer = null;
+		window.addEventListener('resize', function () {
+			clearTimeout(resizeTimer);
+			resizeTimer = setTimeout(function () { try { refreshIfShown(); } catch (e) { console.error('[Mod settings]', e); } }, 150);
+		});
+		setInterval(function () {
+			try { ensureOptions(); } catch (e) { console.error('[Mod settings]', e); }
+		}, 1000);
+	}
+
+	function byName(a, b) {
+		const x = a.toLowerCase(), y = b.toLowerCase();
+		return x < y ? -1 : x > y ? 1 : 0;
+	}
+
+	try { setupSettings(); } catch (e) { console.error('[Mod settings]', e); }
+})();
